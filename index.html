@@ -267,7 +267,11 @@ function stopShort(s){s=String(s||"");if(!/경유/.test(s))return/직항/.test(s
 function stopKind(s){s=String(s||"");if(/경유/.test(s))return"stop";if(/직항/.test(s))return"direct";return"unknown"}
 function matchStops(blk){if(settings.stops==="all")return true;return stopKind(blk.stops)===settings.stops}
 function matchDates(d){const f=settings.dateFrom,t=settings.dateTo;if(!f&&!t)return true;if(!d)return false;if(f&&iso(d.a)<f)return false;if(t&&iso(d.b)>t)return false;return true}
-function blockOf(id,o,c){if(GI[id]&&GI[id].region==="국내"){o="seoul";c="econ"}const r=routes[id];return r&&r[c==="biz"?"biz":o==="jeju"?"jeju":"econ"]}
+function blockOf(id,o,c){if(GI[id]&&GI[id].region==="국내"){o="seoul";c="econ"}const r=routes[id],b=r&&r[c==="biz"?"biz":o==="jeju"?"jeju":"econ"];return b&&(settings.dateFrom||settings.dateTo)?inDates(b):b}
+function inDates(b){if(!Array.isArray(b.months)||!b.months.length)return b;const td=iso(new Date());let best=null;
+ for(const m of b.months){if(!m||!(m.price>0)||!m.da||m.da<td||!matchDates(datesOf(m)))continue;if(!best||m.price<best.price)best=m}
+ if(!best)return b;if(b.price!=null&&matchDates(datesOf(b))&&b.price<=best.price)return b;
+ return Object.assign({},b,{price:best.price,da:best.da,db:best.db,dates:best.dates,airline:best.airline||"",stops:best.stops||"",duration:null,picked:best.m})}
 function judge(id,o=origin,c=cabin){
  const blk=blockOf(id,o,c);if(!blk)return{blk:null,match:true};
  const d=datesOf(blk),s=season(blk,d),t0=new Date();t0.setHours(0,0,0,0);const past=!!(d&&blk.price!=null&&d.a<t0),price=past?null:blk.price;

@@ -74,12 +74,18 @@ async function cheapest(origin, codes) {
   }
   return null;
 }
-// 달마다 가장 싼 값 (1년 흐름)
+// 달마다 가장 싼 값 (1년 흐름). 날짜까지 같이 남겨서 앱에서 고른 날짜 안의 제일 싼 값을 찾는다
 async function byMonth(origin, dest) {
   const j = await get("/aviasales/v3/grouped_prices", { origin, destination: dest, currency: CUR, group_by: "month", market: "kr" });
   await sleep(250);
   const d = j && j.data && typeof j.data === "object" ? j.data : {};
-  return Object.entries(d).map(([k, v]) => [k.slice(0, 7), v && +v.price]).filter(([k, v]) => /^\d{4}-\d{2}$/.test(k) && v > 0);
+  return Object.entries(d).map(([k, v]) => ({ m: k.slice(0, 7), v: v || {} })).filter(x => /^\d{4}-\d{2}$/.test(x.m) && +x.v.price > 0).sort((a, b) => a.m < b.m ? -1 : 1);
+}
+const flow = rows => rows.map(x => [x.m, +x.v.price]);
+function monthList(rows) { // 앱이 쓰는 달별 값: 출발·귀국 날짜가 있고 아직 안 지난 것만
+  return rows.filter(x => x.v.departure_at && x.v.return_at && String(x.v.departure_at).slice(0, 10) >= TODAY && okTrip(x.v.departure_at, x.v.return_at))
+    .map(x => ({ m: x.m, price: Math.round(+x.v.price), da: String(x.v.departure_at).slice(0, 10), db: String(x.v.return_at).slice(0, 10),
+      dates: `${md(x.v.departure_at)}~${md(x.v.return_at)}`, airline: airTxt(x.v.airline), stops: stopsTxt(Math.max(x.v.transfers ?? 0, x.v.return_transfers ?? 0)) }));
 }
 // 비즈니스석 최근 값
 async function business(origin, codes) {
@@ -137,7 +143,8 @@ async function main() {
         dates: `${md(x.departure_at)}~${md(x.return_at)}`, airline: airTxt(x.airline), stops: stopsTxt(Math.max(x.transfers ?? 0, x.return_transfers ?? 0)),
         duration: x.duration_to || null, priceAt: TODAY, source: "tp", code: e.dest });
       updated++;
-      const st = stats(await byMonth("SEL", e.dest)); if (st.avg) Object.assign(econ, st, { statsAt: TODAY });
+      const rows = await byMonth("SEL", e.dest), st = stats(flow(rows)); if (st.avg) Object.assign(econ, st, { statsAt: TODAY });
+      econ.months = monthList(rows);
     } else staleOut(econ);
     // 제주 출발 이코노미
     const jj = codes.includes("CJU") ? null : await cheapest("CJU", codes);
@@ -146,7 +153,8 @@ async function main() {
       Object.assign(jeju, { price: Math.round(x.price), currency: jj.cur, da: x.departure_at.slice(0, 10), db: x.return_at.slice(0, 10),
         dates: `${md(x.departure_at)}~${md(x.return_at)}`, airline: airTxt(x.airline), stops: stopsTxt(Math.max(x.transfers ?? 0, x.return_transfers ?? 0)),
         priceAt: TODAY, source: "tp", code: jj.dest });
-      const st = stats(await byMonth("CJU", jj.dest)); if (st.avg) Object.assign(jeju, st, { statsAt: TODAY });
+      const rows = await byMonth("CJU", jj.dest), st = stats(flow(rows)); if (st.avg) Object.assign(jeju, st, { statsAt: TODAY });
+      jeju.months = monthList(rows);
     } else if (r.jeju) staleOut(r.jeju);
     // 서울 출발 비즈니스
     const b = dom ? null : await business("SEL", codes);
