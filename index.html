@@ -267,7 +267,17 @@ function stopShort(s){s=String(s||"");if(!/경유/.test(s))return/직항/.test(s
 function stopKind(s){s=String(s||"");if(/경유/.test(s))return"stop";if(/직항/.test(s))return"direct";return"unknown"}
 function matchStops(blk){if(settings.stops==="all")return true;return stopKind(blk.stops)===settings.stops}
 function matchDates(d){const f=settings.dateFrom,t=settings.dateTo;if(!f&&!t)return true;if(!d)return false;if(f&&iso(d.a)<f)return false;if(t&&iso(d.b)>t)return false;return true}
-function blockOf(id,o,c){if(GI[id]&&GI[id].region==="국내"){o="seoul";c="econ"}const r=routes[id],b=r&&r[c==="biz"?"biz":o==="jeju"?"jeju":"econ"];return b&&(settings.dateFrom||settings.dateTo)?inDates(b):b}
+function blockOf(id,o,c){if(GI[id]&&GI[id].region==="국내"){o="seoul";c="econ"}const r=routes[id],b=r&&r[c==="biz"?"biz":o==="jeju"?"jeju":"econ"];if(b&&settings.dateFrom&&settings.dateTo&&c!=="biz"){const x=exactDates(id,b,o==="jeju"?"j":"s");if(x)return x}return b&&(settings.dateFrom||settings.dateTo)?inDates(b):b}
+// 가는 날·오는 날을 둘 다 고르면: 날짜별 값(dates/여행지.json)에서 그 날짜 그대로, 없으면 앞뒤 3일 안에서 가장 가까운 날짜 값
+let DT={},dtState=0;
+function loadDates(){if(!(settings.dateFrom&&settings.dateTo)||dtState)return;dtState=1;
+ fetch("dates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{DT=d&&d.routes&&typeof d.routes==="object"?d.routes:{};if(d&&d.cur)for(const v of Object.values(DT))if(v&&typeof v==="object")v.cur=d.cur;dtState=2;all()}).catch(()=>{dtState=0})}
+function exactDates(id,b,k){const d=DT[id],L=d&&d[k];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.at||""))return null;if(!Array.isArray(L)||!L.length)return Object.assign({},b,{price:null,nodate:1});
+ const base=Date.parse(d.at+"T00:00:00Z"),off=x=>Math.round((Date.parse(x+"T00:00:00Z")-base)/864e5),A=off(settings.dateFrom),B=off(settings.dateTo);let best=null,bs=1e15;
+ for(const r of L){if(!Array.isArray(r)||!(r[2]>0))continue;const da=r[0]-A,db=r[0]+r[1]-B;if(Math.abs(da)>3||Math.abs(db)>3)continue;const sc=(Math.abs(da)+Math.abs(db))*1e10+r[2];if(sc<bs){bs=sc;best=[r,da,db]}}
+ if(!best)return Object.assign({},b,{price:null,nodate:1});const[r,da,db]=best,dd=n=>{const t=new Date(base+n*864e5);return t.getUTCFullYear()+"-"+pad(t.getUTCMonth()+1)+"-"+pad(t.getUTCDate())},a=dd(r[0]),z=dd(r[0]+r[1]),sh=x=>(+x.slice(5,7))+"/"+(+x.slice(8,10)),sg=n=>n>0?"+"+n:"−"+(-n);
+ const near=da||db,dnote=near?"고른 날짜에 딱 맞는 값이 없어서 가장 가까운 날짜예요 ("+[da?"가는 날 "+sg(da)+"일":"",db?"오는 날 "+sg(db)+"일":""].filter(Boolean).join(", ")+")":"고른 날짜 그대로예요";
+ return Object.assign({},b,{price:r[2],currency:d.cur||b.currency,da:a,db:z,dates:sh(a)+"~"+sh(z)+(near?" (가까운 날)":""),airline:r[4]||"",stops:r[3]==null?"":r[3]===0?"직항":r[3]+"회 경유",duration:null,picked:null,dnote,exact:!near,priceAt:d.at})}
 function inDates(b){if(!Array.isArray(b.months)||!b.months.length)return b;const td=iso(new Date());let best=null;
  for(const m of b.months){if(!m||!(m.price>0)||!m.da||m.da<td||!matchDates(datesOf(m)))continue;if(!best||m.price<best.price)best=m}
  if(!best)return b;if(b.price!=null&&matchDates(datesOf(b))&&b.price<=best.price)return b;
@@ -321,7 +331,7 @@ function list(){
   const meta=has?[b.dates?esc(b.dates):"",j.d?j.d.nights+"박":"",b.stops?esc(stopShort(b.stops)):""].filter(Boolean).join(" · "):"";
   const tags=j.odd?'<span class="tag pk">일정이 너무 짧거나 길어요</span>':"";
   return`<button class="card${has?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 눌러 ♡ 찜하기를 눌러 보세요.":"조건에 맞는 여행지가 없어요."+(filtersOn()?" 위의 조건 버튼에서 조건을 넓혀 보세요.":"")}</p>`}
-function all(){tools();chips();if(!G.length)return;head();list()}
+function all(){tools();chips();if(!G.length)return;loadDates();head();list()}
 let lastFocus=null;
 function open(html){if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;try{history.pushState({sheet:1},"")}catch(e){}}$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open");$(".panel").scrollTop=0;document.body.style.overflow="hidden";const m=document.querySelector("main");if(m)m.inert=true;const x=$("#sheet .x");x&&x.focus()}
 function hide(){$("#sheet").classList.remove("open");document.body.style.overflow="";const m=document.querySelector("main");if(m)m.inert=false;lastFocus&&lastFocus.focus&&lastFocus.focus()}
@@ -331,8 +341,8 @@ function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if
 function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
  return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"?"/business":""}`}
 function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
- if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"국내선 값은 매일 자동으로 받기 시작하면 보여요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
- return`<div class="sec"><h3>${title}</h3><div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(b.dates||"")}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>
+ if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${b&&b.nodate?"고른 날짜(앞뒤 3일 포함)에 찾아 둔 값이 없어요. 아래 버튼으로 그 날짜를 바로 검색해 보세요.":j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"국내선 값은 매일 자동으로 받기 시작하면 보여요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
+ return`<div class="sec"><h3>${title}</h3><div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(b.dates||"")}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
  <div class="grid"><div class="box${j.deal?" hi":""}"><span>최근 최저 왕복</span><b>${esc(won(b.price,b.currency))}</b><span>${esc(offTxt(j))}</span></div>
  <div class="box"><span>이 시기 보통 값</span><b>${esc(won(j.s.usual,b.currency))}</b><span>${esc(j.s.label||"")}</span></div></div>
  ${j.limit!=null?`<p class="how" style="margin-top:6px">${esc(won(j.limit,b.currency))} 이하면 특가예요.</p>`:""}
@@ -364,12 +374,22 @@ function detail(id){const g=GI[id];if(!g)return;
  const dom=g.region==="국내";const cur=dom?"항공권 (김포 출발)":cabin==="biz"?"비즈니스석 (서울 출발)":origin==="jeju"?"제주 출발 이코노미":"서울 출발 이코노미";const others=[["seoul","econ","서울 출발 이코노미"],["seoul","biz","비즈니스석 (서울 출발)"],["jeju","econ","제주 출발 이코노미"]].filter(x=>x[2]!==cur&&!(dom&&x[1]==="biz")&&!(id==="jejudo"&&x[0]==="jeju"));
  const go=waysSec(g);
  open(`<div class="sh"><div><h2 id="sheetTitle">${esc(g.name)}</h2><p class="sub">${esc(g.region)} · ${esc(g.code)}</p><p class="sub">${ground(g)?(g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"):"✈"} ${esc(g.flight)}</p><p class="sub">추천 시기: ${esc(g.season)}</p><div class="acts">${favBtn(id)}<button data-share="${esc(id)}">공유하기</button></div><span id="shmsg" role="status" class="how"></span></div><button class="x" data-close aria-label="닫기">×</button></div>
- <nav class="jump" aria-label="바로가기"><button data-jump="j-fly">${ground(g)?"가는 법":"항공권"}</button>${hasStays(id)?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-sight">명소</button><button data-jump="j-know">알아 둘 것</button></nav>
+ <nav class="jump" aria-label="바로가기"><button data-jump="j-fly">${ground(g)?"가는 법":"항공권"}</button>${hasStays(id)?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-sight">명소</button>${GEO&&GEO.pts[id]?'<button data-jump="j-map">지도</button>':""}<button data-jump="j-know">알아 둘 것</button></nav>
  <div id="j-fly">${ground(g)?go:flightBlock(id,cur,origin,cabin)+(dom?go:"")}</div>${ground(g)||judge(id).won==null?"":`<div id="budget">${budget(id)}</div>`}${hasStays(id)?`<div id="j-stay">${staysBlock(id)}</div>`:""}${ground(g)||dom?"":otherBlock(id,others)}
  <div class="sec"><h3>어떤 곳이에요</h3><ul>${g.traits.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
  <div class="sec" id="j-food"><h3>꼭 먹어 볼 것</h3><div class="foods">${g.food.map(f=>`<div class="food"><span class="fn">${esc(f[0])}</span><span>${esc(f[1])}</span></div>`).join("")}</div></div>
  <div class="sec" id="j-sight"><h3>가 볼 만한 곳</h3>${(g.sights||[]).length?`<div class="sights">${g.sights.map(x=>`<div class="sight"><b>${esc(x.name)}${x.area?`<span class="sa">${esc(x.area)}</span>`:""}</b><p>${esc(x.desc)}</p>${okUrl(x.src)?`<a href="${esc(x.src)}" target="_blank" rel="noopener">자세히</a>`:""}</div>`).join("")}</div>`:'<p class="how">아직 명소 정보가 없어요.</p>'}</div>
- <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${g.src.filter(okUrl).length?`<p class="src" style="margin-top:10px">입국 규정 출처(2026년 12월 확인): ${g.src.filter(okUrl).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join("")}</p>`:""}</div>`)}
+ ${GEO&&GEO.pts[id]?`<div class="sec" id="j-map"><h3>지도</h3><div class="gwrap"><canvas id="pmap" class="globe" role="img" aria-label="${esc(g.name)} 지도"></canvas><div class="zoom"><button id="pin" aria-label="확대">+</button><button id="pout" aria-label="축소">−</button></div></div><p class="how">점은 ${ground(g)?"역·터미널":"공항"} 자리예요. 손가락으로 움직이고 벌리면 확대돼요. 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a></p></div>`:""}
+ <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${g.src.filter(okUrl).length?`<p class="src" style="margin-top:10px">입국 규정 출처(2026년 12월 확인): ${g.src.filter(okUrl).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join("")}</p>`:""}</div>`);placeMap(id)}
+// 여행지 자세히 보기 안의 작은 실제 지도
+function placeMap(id){const cv=$("#pmap"),ll=GEO&&GEO.pts[id];if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
+ const MIN=256*2**3/(2*Math.PI),MAX=256*2**18/(2*Math.PI);let sx=256*2**(GI[id].region==="국내"?11:10)/(2*Math.PI),lc=ll[0]*Math.PI/180,pc=mercY(ll[1]),rq=0;
+ const O=()=>[W/2-sx*lc,H/2+sx*pc],redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw);osmNote(ctx,W,H);
+  const x=ox+sx*ll[0]*Math.PI/180,y=oy-sx*mercY(ll[1]);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle=P.deal;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();label(ctx,P,GI[id].name,x+12,y+5,"700 14px system-ui,sans-serif")}
+ gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;draw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;draw()},tap(){}},"#pin","#pout");
+ draw()}
 function setSheet(){
  const inst=AUTO||deferredPrompt||standalone()?`<button class="go ghost" id="openInstall">홈 화면에 설치하기</button>`:`<p class="how">매일 자동으로 값을 받는 설정을 마치면 홈 화면에 설치할 수 있어요.</p>`;
  open(`<div class="sh"><div><h2 id="sheetTitle">설정</h2></div><button class="x" data-close aria-label="닫기">×</button></div>
@@ -383,8 +403,8 @@ function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${
  <h3>직항·경유</h3><div class="lseg" role="group" aria-label="직항 경유">${pb("s","all","모두",settings.stops==="all")}${pb("s","direct","직항만",settings.stops==="direct")}${pb("s","stop","경유만",settings.stops==="stop")}</div>
  <p class="how">비즈니스석과 제주 출발은 아직 값이 있는 곳이 적어요. 비즈니스석은 서울 출발만 있어요.</p></div>`;
  open(`<div class="sh"><div><h2 id="sheetTitle">조건</h2><p class="sub">고르면 바로 반영돼요</p></div><button class="x" data-close aria-label="닫기">×</button></div>${abroad}
- <div class="sec set"><h3>여행 날짜</h3><div class="dl"><label>이날부터 출발<input type="date" id="df" min="${today}" value="${esc(settings.dateFrom)}"></label><label>이날까지 귀국<input type="date" id="dt" min="${today}" value="${esc(settings.dateTo)}"></label></div>
- <p class="how" style="margin-top:10px">여행지를 누르면 이 날짜로 바로 검색할 수 있어요. 이 기간 밖의 값은 특가로 치지 않아요.</p>
+ <div class="sec set"><h3>여행 날짜</h3><div class="dl"><label>가는 날<input type="date" id="df" min="${today}" value="${esc(settings.dateFrom)}"></label><label>오는 날<input type="date" id="dt" min="${esc(settings.dateFrom||today)}" value="${esc(settings.dateTo)}"></label></div>
+ <p class="how" style="margin-top:10px">두 날짜를 모두 고르면 그 날짜 왕복 값을 보여 줘요. 딱 맞는 값이 없으면 앞뒤 3일 안에서 가장 가까운 날짜 값을 보여 줘요. 하나만 고르면 그날부터(또는 그날까지) 가장 싼 값을 찾아요.</p>
  <button class="go ghost" id="clearDates">조건 모두 처음으로</button><span id="msg" role="status"></span></div>`)}
 let GEO=null;
 fetch("geo.json").then(r=>r.json()).then(d=>{GEO=d}).catch(()=>{});
@@ -398,7 +418,7 @@ function canvasOf(h){const cv=$("#globe"),dpr=Math.min(2,window.devicePixelRatio
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{cv,ctx,W,H}}
 function globeSheet(){const d=dom();
  if(!window.d3||!GEO){open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도":"지구본"}</h2><p class="sub">지도를 아직 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);return}
- open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 확대돼요.":"손가락으로 돌리거나 돌리기를 누르세요. 두 손가락으로 벌리면 확대되고, 점을 눌러 골라도 돼요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 길과 동네까지 확대돼요.":"손가락으로 돌리거나 돌리기를 누르세요. 두 손가락으로 벌리면 확대되고, 점을 눌러 골라도 돼요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="gwrap"><canvas id="globe" class="globe" role="img" aria-label="${d?"국내 여행지 지도":"여행지 지구본"}"></canvas><div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div></div><button class="go" id="spin">${d?"🎲 돌리기":"🌏 돌리기"}</button><div id="pick" aria-live="polite"></div>`);
  d?koreaMap():globe()}
 let GEO2=null,geo2Req=false;
@@ -407,7 +427,7 @@ const MI={air:"✈",train:"🚆",bus:"🚌"};
 function waysHTML(g){if(!g.ways)return"";return`<ul class="ways">${g.ways.map(w=>`<li><span class="wm">${MI[w.m]||""} ${esc(w.t)}</span><span>${esc(w.from)} → ${esc(w.to)}</span><span>${w.time?`<b>${esc(w.time)}</b>`:""}${w.fare?` <span class="how">${esc(w.fare)}</span>`:""}</span></li>`).join("")}</ul>`}
 function bookBtns(g){const ms=new Set((g.ways||[]).map(w=>w.m));return(ms.has("train")||ms.has("bus"))?`<div class="btns">${ms.has("train")?'<a class="lnk" href="https://www.letskorail.com/" target="_blank" rel="noopener">기차 예매 (코레일)</a>':""}${ms.has("bus")?'<a class="lnk ghost" href="https://www.kobus.co.kr/" target="_blank" rel="noopener">고속버스 예매</a>':""}</div>`:""}
 function waysSec(g){return g.ways?`<div class="sec"><h3>서울에서 가는 방법</h3>${waysHTML(g)}<p class="how">걸리는 시간과 요금은 어른 1명 편도, 12월 15일 시간표 기준이에요.</p>${bookBtns(g)}</div>`:""}
-function gestures(cv,h){const ptrs=new Map();let drag=null,pinch=null;
+function gestures(cv,h,zi="#zin",zo="#zout"){const ptrs=new Map();let drag=null,pinch=null;
  const dist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},mid=()=>{const a=[...ptrs.values()],r=cv.getBoundingClientRect();return[(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top]};
  cv.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,m:0};h.start&&h.start()}else if(ptrs.size===2){drag=null;pinch={d:dist()||1,last:1};h.pinchStart&&h.pinchStart()}});
@@ -419,7 +439,18 @@ function gestures(cv,h){const ptrs=new Map();let drag=null,pinch=null;
   if(drag){const r=cv.getBoundingClientRect(),t=drag.m<8;drag=null;t?h.tap(e.clientX-r.left,e.clientY-r.top):h.release&&h.release()}};
  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
  cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();h.zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
- $("#zin").addEventListener("click",()=>h.zoom(1.6));$("#zout").addEventListener("click",()=>h.zoom(1/1.6))}
+ $(zi).addEventListener("click",()=>h.zoom(1.6));$(zo).addEventListener("click",()=>h.zoom(1/1.6))}
+// 실제 지도 그림(OpenStreetMap 타일)을 캔버스에 깐다. 화면 x = sx*경도(라디안)+ox, y = -sx*메르카토르y+oy
+const TILES=new Map();
+function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw){const z=Math.max(3,Math.min(18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
+ const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
+ if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;
+ for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const key=z+"/"+(((i%n)+n)%n)+"/"+j;let im=TILES.get(key);
+  if(!im){im=new Image();im.decoding="async";im.onload=redraw;im.src="https://tile.openstreetmap.org/"+key+".png";TILES.set(key,im);if(TILES.size>300)TILES.delete(TILES.keys().next().value)}
+  if(im.complete&&im.naturalWidth)ctx.drawImage(im,ox+sx*(i*TAU/n-Math.PI),oy-sx*(Math.PI-j*TAU/n),ts+.6,ts+.6);else all=false}
+ return all}
+function osmNote(ctx,W,H){ctx.font="500 10px system-ui,sans-serif";const t="© OpenStreetMap",w=ctx.measureText(t).width;ctx.fillStyle="rgba(255,255,255,.8)";ctx.fillRect(W-w-60,0,w+8,15);ctx.fillStyle="#333";ctx.fillText(t,W-w-56,11)}
+const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 function label(ctx,P,t,x,y,font){ctx.font=font;ctx.lineWidth=3;ctx.strokeStyle=P.halo;ctx.strokeText(t,x,y);ctx.fillStyle=P.ink;ctx.fillText(t,x,y);return ctx.measureText(t).width}
 function prepGeo(g){const P=Math.PI/180,rings=[],lines=[];
  const vec=pts=>{const n=pts.length,v=new Float64Array(n*3);let mx=0,my=0,mz=0;for(let i=0;i<n;i++){const l=pts[i][0]*P,f=pts[i][1]*P,c=Math.cos(f),x=c*Math.cos(l),y=c*Math.sin(l),z=Math.sin(f);v[i*3]=x;v[i*3+1]=y;v[i*3+2]=z;mx+=x;my+=y;mz+=z}return{v,n,m:[mx/n,my/n,mz/n]}};
@@ -487,18 +518,19 @@ function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,pr
  draw();requestAnimationFrame(tick)}
 function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),base=d3.geoMercator().fitExtent([[14,14],[W-14,H-14]],GEO.korea),path=d3.geoPath(base,ctx);
  const ids=G.filter(g=>g.region==="국내"&&GEO.pts[g.id]).map(g=>g.id),LEFT={gyeongju:1,tongyeong:1,yeosu:1},SEA={"동해":[130.3,37.4],"서해":[125.1,36.2],"남해":[127.5,33.95]};
- let sel=null,timer=0,k=1,tx=0,ty=0,hits=[];const S=p=>{const[x,y]=base(p);return[x*k+tx,y*k+ty]};
+ let sel=null,timer=0,k=1,tx=0,ty=0,hits=[],rq=0;const S=p=>{const[x,y]=base(p);return[x*k+tx,y*k+ty]};const redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
  const clampT=()=>{tx=Math.min(0,Math.max(W-W*k,tx));ty=Math.min(0,Math.max(H-H*k,ty))};
- function zoomAt(f,cx=W/2,cy=H/2){const nk=Math.max(1,Math.min(10,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampT();draw()}
+ function zoomAt(f,cx=W/2,cy=H/2){const nk=Math.max(1,Math.min(64,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampT();draw()}
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
   if(GEO.near){ctx.beginPath();path(GEO.near);ctx.fillStyle=P.near;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.5/k;ctx.stroke()}
   ctx.beginPath();path(GEO.korea);ctx.fillStyle=P.land;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.9/k;ctx.stroke();ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.globalAlpha=.55;for(const[n,ll]of Object.entries(SEA)){const[x,y]=S(ll);ctx.font="italic 600 13px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.fillText(n,x-13,y)}ctx.globalAlpha=1;
-  if(GEO.cities)for(const[n,ll]of Object.entries(GEO.cities)){if(k<1.6&&n!=="서울")continue;const[x,y]=S(ll);ctx.fillStyle=P.edge;ctx.fillRect(x-3,y-3,6,6);ctx.globalAlpha=.75;label(ctx,P,n,x+6,y+4,"500 11px system-ui,sans-serif");ctx.globalAlpha=1}
+  const[bx,by]=base.translate(),tiled=drawTiles(ctx,W,H,dpr,base.scale()*k,bx*k+tx,by*k+ty,redraw);
+  if(!tiled){ctx.globalAlpha=.55;for(const[n,ll]of Object.entries(SEA)){const[x,y]=S(ll);ctx.font="italic 600 13px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.fillText(n,x-13,y)}ctx.globalAlpha=1;
+  if(GEO.cities)for(const[n,ll]of Object.entries(GEO.cities)){if(k<1.6&&n!=="서울")continue;const[x,y]=S(ll);ctx.fillStyle=P.edge;ctx.fillRect(x-3,y-3,6,6);ctx.globalAlpha=.75;label(ctx,P,n,x+6,y+4,"500 11px system-ui,sans-serif");ctx.globalAlpha=1}}else osmNote(ctx,W,H);
   hits=[];for(const id of ids){const[x,y]=S(GEO.pts[id]),on=id===sel,gr=ground(GI[id]);ctx.beginPath();ctx.arc(x,y,on?9:6,0,7);ctx.fillStyle=on?P.sel:gr?P.deal:P.dot;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=P.halo;ctx.stroke();
    const t=GI[id].name,f=(on?"700 15px":"600 13px")+" system-ui,sans-serif";ctx.font=f;const w=ctx.measureText(t).width,lx=LEFT[id]&&k<2.2?x-w-11:x+11;label(ctx,P,t,lx,y+5,f);hits.push([id,x,y,lx,w])}
-  ctx.font="500 11px system-ui,sans-serif";ctx.fillStyle=P.dot;ctx.beginPath();ctx.arc(16,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("비행기",24,H-10);ctx.fillStyle=P.deal;ctx.beginPath();ctx.arc(78,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("기차·버스",86,H-10)}
+  ctx.font="500 11px system-ui,sans-serif";if(tiled){ctx.fillStyle=P.halo;ctx.globalAlpha=.85;ctx.fillRect(6,H-26,138,22);ctx.globalAlpha=1}ctx.fillStyle=P.dot;ctx.beginPath();ctx.arc(16,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("비행기",24,H-10);ctx.fillStyle=P.deal;ctx.beginPath();ctx.arc(78,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("기차·버스",86,H-10)}
  function show(id,note){sel=id;const[x,y]=S(GEO.pts[id]);if(k>1&&(x<30||y<30||x>W-30||y>H-30)){tx+=W/2-x;ty+=H/2-y;clampT()}draw();$("#pick").innerHTML=pickCard(id,note)}
  function tap(x,y){let best=null,bd=1e9;for(const[id,px,py,lx,w]of hits){const dd=Math.hypot(px-x,py-y),inL=x>=lx-6&&x<=lx+w+6&&y>=py-12&&y<=py+12;const s=inL?Math.min(dd,8):dd;if((dd<26||inL)&&s<bd){bd=s;best=id}}if(best){clearTimeout(timer);show(best,"고른 곳")}}
  gestures(cv,{pan(dx,dy){if(k<=1)return;tx+=dx;ty+=dy;clampT();draw()},zoom:zoomAt,tap});
@@ -543,7 +575,7 @@ document.addEventListener("click",e=>{const t=e.target;
 document.addEventListener("input",e=>{if(e.target.id==="pct"){$("#pctv").textContent=e.target.value}else if(e.target.id==="q"){query=e.target.value;clearTimeout(qT);qT=setTimeout(list,150)}});
 document.addEventListener("change",e=>{const id=e.target.id;if(id==="sort"){settings.sort=e.target.value;list();persist()}
  else if(id==="pct"){settings.pct=+e.target.value;all();persist();$("#msg").textContent="바꿨어요."}
- else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){$("#msg").textContent="귀국 날짜가 출발 날짜보다 빨라요.";return}settings.dateFrom=f;settings.dateTo=to;$("#msg").textContent="";all();persist()}});
+ else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){$("#msg").textContent="귀국 날짜가 출발 날짜보다 빨라요.";return}settings.dateFrom=f;settings.dateTo=to;$("#msg").textContent="";if(f)$("#dt").min=f;all();persist();loadDates()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("open"))close()});
 fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요.</p>'});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});

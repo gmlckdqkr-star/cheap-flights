@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "price-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add prices.json deals.json dates
+          git add prices.json deals.json dates.json
           git diff --cached --quiet || git commit -m "가격 갱신 $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push

@@ -1,7 +1,7 @@
 // 매일 한 번 GitHub Actions가 실행하는 가격 갱신 스크립트.
 // Travelpayouts(Aviasales) 가격 자료에서 노선별 최근 최저 왕복가를 받아 prices.json, deals.json을 고친다.
 // 필요한 것: 저장소 비밀값 TP_TOKEN (Travelpayouts 프로필 > API token).
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const TOKEN = process.env.TP_TOKEN || "";
 const API = "https://api.travelpayouts.com";
@@ -105,15 +105,18 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UT
 const dayOff = iso => Math.round((Date.parse(String(iso).slice(0, 10)) - Date.parse(TODAY)) / 864e5);
 async function allDates(origin, dest) {
   const best = new Map();
-  for (const m of MONTHS) {
-    const j = await get("/aviasales/v3/prices_for_dates", { origin, destination: dest, departure_at: m, currency: CUR, one_way: "false", direct: "false", sorting: "price", limit: 1000, market: "kr" });
+  const res = [];
+  for (let i = 0; i < MONTHS.length; i += 4) { // 4달씩 한꺼번에 물어봐서 시간을 줄인다
+    res.push(...await Promise.all(MONTHS.slice(i, i + 4).map(m => get("/aviasales/v3/prices_for_dates", { origin, destination: dest, departure_at: m, currency: CUR, one_way: "false", direct: "false", sorting: "price", limit: 1000, market: "kr" }))));
     await sleep(300);
+  }
+  for (const j of res) {
     for (const x of (j && Array.isArray(j.data) ? j.data : [])) {
       if (!x || !(x.price > 0) || !x.departure_at || !x.return_at) continue;
       const a = String(x.departure_at).slice(0, 10), b = String(x.return_at).slice(0, 10);
       if (a < TODAY || !okTrip(a, b)) continue;
       const k = a + b, p = Math.round(x.price);
-      if (!best.has(k) || best.get(k)[2] > p) best.set(k, [dayOff(a), nights(a, b), p, Math.max(x.transfers ?? 0, x.return_transfers ?? 0), x.airline || ""]);
+      if (!best.has(k) || best.get(k)[2] > p) best.set(k, [dayOff(a), nights(a, b), p, Math.max(x.transfers ?? 0, x.return_transfers ?? 0), airTxt(x.airline)]);
     }
   }
   return [...best.values()].sort((u, v) => u[0] - v[0] || u[1] - v[1]);
@@ -205,10 +208,12 @@ async function main() {
   P.routes = routes; P.updatedAt = new Date().toISOString(); P.source = "travelpayouts";
   await writeFile("prices.json", JSON.stringify(P));
   await writeFile("deals.json", JSON.stringify(deals.slice(0, 100)));
-  await mkdir("dates", { recursive: true });
-  let n = 0;
-  for (const [id, d] of Object.entries(DATES)) { await writeFile(`dates/${id}.json`, JSON.stringify({ at: TODAY, cur: CUR.toUpperCase(), ...d })); n += (d.s || []).length + (d.j || []).length; }
-  console.log(`날짜별 값 ${n}줄`);
+  // 날짜별 값은 한 파일로 (오늘 새로 못 받은 곳은 어제 것을 그대로 둔다)
+  let old = {}; try { const o = JSON.parse(await readFile("dates.json", "utf8")); if (o && o.routes) old = o.routes; } catch {}
+  const out = {};
+  for (const id of Object.keys(DEST)) { const d = DATES[id]; if (d) out[id] = { at: TODAY, ...d }; else if (old[id] && daysAgo(old[id].at) <= STALE_DAYS) out[id] = old[id]; }
+  await writeFile("dates.json", JSON.stringify({ updatedAt: new Date().toISOString(), cur: CUR.toUpperCase(), routes: out }));
+  console.log(`날짜별 값 ${Object.values(out).reduce((n, d) => n + (d.s || []).length + (d.j || []).length, 0)}줄`);
   console.log(`노선 ${Object.keys(DEST).length}곳 확인, 서울 출발 새 값 ${updated}곳, 요청 ${calls}번, 실패 ${fails}번`);
 }
 main().catch(e => { console.log(e.fatal ? "TP_TOKEN 값이 맞지 않아요. Travelpayouts 프로필의 API token을 다시 복사해 넣어 주세요." : "실패: " + e.message); process.exit(1); });
