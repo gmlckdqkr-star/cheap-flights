@@ -1,0 +1,16 @@
+{
+  "name": "싼 비행기표 알리미",
+  "short_name": "싼 비행기표",
+  "description": "서울·제주 출발 항공권 특가와 여행지 정보",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2147d6",
+  "theme_color": "#2147d6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
