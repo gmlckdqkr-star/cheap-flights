@@ -487,14 +487,14 @@ let FG1=null,FG2=null;
 function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOrthographic().translate([C,C]).clipAngle(90);
  if(!FG1)FG1=prepGeo(GEO.land);
  const ids=G.filter(g=>g.region!=="국내"&&GEO.pts[g.id]).map(g=>g.id),deals=new Set(ids.filter(id=>judge(id).deal));
- const dpr=Math.min(2,window.devicePixelRatio||1),TZ=4;let rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[];
+ const dpr=Math.min(2,window.devicePixelRatio||1),TZ=4;let inv=null,rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[];
  const MAXV=.4,FRIC=700,lat=v=>Math.max(-70,Math.min(70,v)),now=()=>performance.now();
- function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);const TM=z>=TZ,D2=Math.PI/180,lon0=((-rot[0]%360)+540)%360-180,lat0=-rot[1];let mp=null,tiled=false;ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
+ function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);const TM=z>=TZ,D2=Math.PI/180,lon0=((-rot[0]%360)+540)%360-180,lat0=-rot[1];let mp=null,tiled=false;inv=(x,y)=>proj.invert([x,y]);ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
   if(z>=1.7&&GEO2&&!FG2)FG2={rings:prepGeo(GEO2.land).rings,lines:prepGeo(GEO2.borders).lines};
   const hi=z>=1.7&&FG2;ctx.beginPath();fastRings(ctx,hi?FG2:FG1,rot,s,C,C);ctx.fillStyle=P.land;ctx.fill("evenodd");ctx.strokeStyle=P.edge;ctx.lineWidth=.7;ctx.stroke();
   if(hi){ctx.beginPath();fastLines(ctx,FG2,rot,s,C,C);ctx.strokeStyle=P.edge;ctx.lineWidth=.6;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([])}
   if(TM){const sx=s*Math.cos(lat0*D2),ox=C-sx*lon0*D2,oy=C+sx*mercY(lat0);ctx.save();ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.clip();tiled=drawTiles(ctx,W,W,dpr,sx,ox,oy,()=>{dirty=true});ctx.restore();
-   mp=ll=>{let d=ll[0]-lon0;d=d>180?d-360:d<-180?d+360:d;return[ox+sx*(lon0+d)*D2,oy-sx*mercY(ll[1])]}}
+   inv=(x,y)=>[(x-ox)/sx/D2,(2*Math.atan(Math.exp((oy-y)/sx))-Math.PI/2)/D2];mp=ll=>{let d=ll[0]-lon0;d=d>180?d-360:d<-180?d+360:d;return[ox+sx*(lon0+d)*D2,oy-sx*mercY(ll[1])]}}
   const c=[-rot[0],-rot[1]];vis=[];let lab=null;
   for(const id of ids){const ll=GEO.pts[id];if(d3.geoDistance(ll,c)>1.54)continue;const[x,y]=mp?mp(ll):proj(ll);if(x<-20||y<-20||x>W+20||y>W+20)continue;const dl=deals.has(id),on=id===sel;vis.push([id,x,y]);
    ctx.beginPath();ctx.arc(x,y,on?7:dl?4.5:3.2+Math.min(2,z/3),0,7);ctx.fillStyle=on?P.sel:dl?P.deal:P.dot;ctx.fill();if(on){ctx.lineWidth=2.5;ctx.strokeStyle=P.halo;ctx.stroke();lab=[x,y]}}
@@ -513,7 +513,9 @@ function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,pr
  gestures(cv,{start(){held=true;vx=vy=0;moving=false;samp=[[now(),rot[0],rot[1]]]},pinchStart(){held=true;vx=vy=0;moving=false;samp=[]},
   pan(dx,dy){clear();const k=57.3/(R*z),kx=z>=TZ?k/Math.max(.2,Math.cos(rot[1]*Math.PI/180)):k,t=now();rot=[rot[0]+dx*kx,lat(rot[1]-dy*k)];samp.push([t,rot[0],rot[1]]);while(samp.length>2&&t-samp[0][0]>100)samp.shift();dirty=true},
   zoom(f){z=Math.max(1,Math.min(40000,z*f));held=false;if(z>=1.7)loadGeo2();dirty=true},
-  tap(x,y){held=false;let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}if(best){sel=best;draw();$("#pick").innerHTML=pickCard(best,"고른 곳")}},
+  tap(x,y){held=false;let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}if(best){sel=best;draw();$("#pick").innerHTML=pickCard(best,"고른 곳");return}
+   const ll=inv&&inv(x,y);if(!ll||!isFinite(ll[0])||!isFinite(ll[1])||Math.hypot(x-C,y-C)>R*z)return;bd=9;for(const id of ids){const d=d3.geoDistance(GEO.pts[id],ll);if(d<bd){bd=d;best=id}}if(!best)return;
+   sel=best;draw();const km=Math.round(bd*6371/100)*100;$("#pick").innerHTML=pickCard(best,km<300?"누른 곳 바로 근처":"누른 곳에는 정보가 없어서, 약 "+km.toLocaleString("ko-KR")+"km 떨어진 가장 가까운 여행지예요")},
   release(){held=false;if(z>=TZ){vx=vy=0;moving=false;return}if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
    if(a&&b&&b!==a&&t-b[0]<80){const d=Math.max(16,b[0]-a[0]),m=MAXV/Math.sqrt(z);vx=(b[1]-a[1])/d;vy=(b[2]-a[2])/d*.6;const sp=Math.hypot(vx,vy);if(sp>m){vx*=m/sp;vy*=m/sp}}
    moving=true}});
