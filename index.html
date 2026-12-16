@@ -418,7 +418,7 @@ function canvasOf(h){const cv=$("#globe"),dpr=Math.min(2,window.devicePixelRatio
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{cv,ctx,W,H}}
 function globeSheet(){const d=dom();
  if(!window.d3||!GEO){open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도":"지구본"}</h2><p class="sub">지도를 아직 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);return}
- open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 길과 동네까지 확대돼요.":"손가락으로 돌리거나 돌리기를 누르세요. 두 손가락으로 벌리면 확대되고, 점을 눌러 골라도 돼요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 길과 동네까지 확대돼요.":"손가락으로 돌리거나 돌리기를 누르세요. 두 손가락으로 벌리면 나라, 도시, 길까지 확대되고, 점을 눌러 골라도 돼요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="gwrap"><canvas id="globe" class="globe" role="img" aria-label="${d?"국내 여행지 지도":"여행지 지구본"}"></canvas><div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div></div><button class="go" id="spin">${d?"🎲 돌리기":"🌏 돌리기"}</button><div id="pick" aria-live="polite"></div>`);
  d?koreaMap():globe()}
 let GEO2=null,geo2Req=false;
@@ -487,19 +487,22 @@ let FG1=null,FG2=null;
 function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOrthographic().translate([C,C]).clipAngle(90);
  if(!FG1)FG1=prepGeo(GEO.land);
  const ids=G.filter(g=>g.region!=="국내"&&GEO.pts[g.id]).map(g=>g.id),deals=new Set(ids.filter(id=>judge(id).deal));
- let rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[];
+ const dpr=Math.min(2,window.devicePixelRatio||1),TZ=4;let rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[];
  const MAXV=.4,FRIC=700,lat=v=>Math.max(-70,Math.min(70,v)),now=()=>performance.now();
- function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
+ function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);const TM=z>=TZ,D2=Math.PI/180,lon0=((-rot[0]%360)+540)%360-180,lat0=-rot[1];let mp=null,tiled=false;ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
   if(z>=1.7&&GEO2&&!FG2)FG2={rings:prepGeo(GEO2.land).rings,lines:prepGeo(GEO2.borders).lines};
   const hi=z>=1.7&&FG2;ctx.beginPath();fastRings(ctx,hi?FG2:FG1,rot,s,C,C);ctx.fillStyle=P.land;ctx.fill("evenodd");ctx.strokeStyle=P.edge;ctx.lineWidth=.7;ctx.stroke();
   if(hi){ctx.beginPath();fastLines(ctx,FG2,rot,s,C,C);ctx.strokeStyle=P.edge;ctx.lineWidth=.6;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([])}
+  if(TM){const sx=s*Math.cos(lat0*D2),ox=C-sx*lon0*D2,oy=C+sx*mercY(lat0);ctx.save();ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.clip();tiled=drawTiles(ctx,W,W,dpr,sx,ox,oy,()=>{dirty=true});ctx.restore();
+   mp=ll=>{let d=ll[0]-lon0;d=d>180?d-360:d<-180?d+360:d;return[ox+sx*(lon0+d)*D2,oy-sx*mercY(ll[1])]}}
   const c=[-rot[0],-rot[1]];vis=[];let lab=null;
-  for(const id of ids){const ll=GEO.pts[id];if(d3.geoDistance(ll,c)>1.54)continue;const[x,y]=proj(ll);if(x<-20||y<-20||x>W+20||y>W+20)continue;const dl=deals.has(id),on=id===sel;vis.push([id,x,y]);
+  for(const id of ids){const ll=GEO.pts[id];if(d3.geoDistance(ll,c)>1.54)continue;const[x,y]=mp?mp(ll):proj(ll);if(x<-20||y<-20||x>W+20||y>W+20)continue;const dl=deals.has(id),on=id===sel;vis.push([id,x,y]);
    ctx.beginPath();ctx.arc(x,y,on?7:dl?4.5:3.2+Math.min(2,z/3),0,7);ctx.fillStyle=on?P.sel:dl?P.deal:P.dot;ctx.fill();if(on){ctx.lineWidth=2.5;ctx.strokeStyle=P.halo;ctx.stroke();lab=[x,y]}}
   if(z>=2.2)for(const[id,x,y]of vis)if(id!==sel)label(ctx,P,GI[id].name,x+6,y+4,"500 11px system-ui,sans-serif");
   if(lab){const t=GI[sel].name;ctx.font="700 14px system-ui,sans-serif";const w=ctx.measureText(t).width,lx=Math.min(W-w-8,Math.max(8,lab[0]-w/2)),ly=lab[1]-14>16?lab[1]-14:lab[1]+24;label(ctx,P,t,lx,ly,"700 14px system-ui,sans-serif")}
   if(!sel){ctx.strokeStyle=P.ink;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(C,C,8,0,7);ctx.moveTo(C-15,C);ctx.lineTo(C-9,C);ctx.moveTo(C+9,C);ctx.lineTo(C+15,C);ctx.moveTo(C,C-15);ctx.lineTo(C,C-9);ctx.moveTo(C,C+9);ctx.lineTo(C,C+15);ctx.stroke()}
-  if(z<1.05){ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.strokeStyle=P.edge;ctx.lineWidth=1;ctx.stroke()}}
+  if(z<1.05){ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.strokeStyle=P.edge;ctx.lineWidth=1;ctx.stroke()}
+  if(TM)osmNote(ctx,W,W)}
  function stop(){moving=false;vx=vy=0;const c=[-rot[0],-rot[1]];let best=null,bd=9;for(const id of ids){const x=d3.geoDistance(GEO.pts[id],c);if(x<bd){bd=x;best=id}}sel=best;draw();
   const km=Math.round(bd*6371/100)*100;$("#pick").innerHTML=pickCard(best,km<300?"멈춘 곳 바로 근처":"멈춘 곳에서 약 "+km.toLocaleString("ko-KR")+"km, 가장 가까운 여행지")}
  const clear=()=>{if(!sel)return;sel=null;const pk=$("#pick");if(pk)pk.innerHTML=""};
@@ -508,13 +511,13 @@ function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,pr
    if(Math.hypot(vx,vy)<.004){stop();dirty=false}else dirty=true}
   if(dirty){dirty=false;draw()}requestAnimationFrame(tick)}
  gestures(cv,{start(){held=true;vx=vy=0;moving=false;samp=[[now(),rot[0],rot[1]]]},pinchStart(){held=true;vx=vy=0;moving=false;samp=[]},
-  pan(dx,dy){clear();const k=57.3/(R*z),t=now();rot=[rot[0]+dx*k,lat(rot[1]-dy*k)];samp.push([t,rot[0],rot[1]]);while(samp.length>2&&t-samp[0][0]>100)samp.shift();dirty=true},
-  zoom(f){z=Math.max(1,Math.min(8,z*f));held=false;if(z>=1.7)loadGeo2();dirty=true},
+  pan(dx,dy){clear();const k=57.3/(R*z),kx=z>=TZ?k/Math.max(.2,Math.cos(rot[1]*Math.PI/180)):k,t=now();rot=[rot[0]+dx*kx,lat(rot[1]-dy*k)];samp.push([t,rot[0],rot[1]]);while(samp.length>2&&t-samp[0][0]>100)samp.shift();dirty=true},
+  zoom(f){z=Math.max(1,Math.min(40000,z*f));held=false;if(z>=1.7)loadGeo2();dirty=true},
   tap(x,y){held=false;let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}if(best){sel=best;draw();$("#pick").innerHTML=pickCard(best,"고른 곳")}},
-  release(){held=false;if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
+  release(){held=false;if(z>=TZ){vx=vy=0;moving=false;return}if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
    if(a&&b&&b!==a&&t-b[0]<80){const d=Math.max(16,b[0]-a[0]),m=MAXV/Math.sqrt(z);vx=(b[1]-a[1])/d;vy=(b[2]-a[2])/d*.6;const sp=Math.hypot(vx,vy);if(sp>m){vx*=m/sp;vy*=m/sp}}
    moving=true}});
- $("#spin").addEventListener("click",()=>{clear();if(calm()){rot=[Math.random()*360-180,-(Math.random()*100-50)];stop();return}vx=(.22+Math.random()*.22)/Math.sqrt(z)*(Math.random()<.5?-1:1);vy=(Math.random()-.5)*.06;moving=true});
+ $("#spin").addEventListener("click",()=>{clear();z=1;if(calm()){rot=[Math.random()*360-180,-(Math.random()*100-50)];stop();return}vx=(.22+Math.random()*.22)/Math.sqrt(z)*(Math.random()<.5?-1:1);vy=(Math.random()-.5)*.06;moving=true});
  draw();requestAnimationFrame(tick)}
 function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),base=d3.geoMercator().fitExtent([[14,14],[W-14,H-14]],GEO.korea),path=d3.geoPath(base,ctx);
  const ids=G.filter(g=>g.region==="국내"&&GEO.pts[g.id]).map(g=>g.id),LEFT={gyeongju:1,tongyeong:1,yeosu:1},SEA={"동해":[130.3,37.4],"서해":[125.1,36.2],"남해":[127.5,33.95]};
