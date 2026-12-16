@@ -1,16 +1,22 @@
 // 앱을 홈 화면에 설치할 수 있게 하고, 인터넷이 끊겨도 마지막으로 받은 화면을 보여 주는 파일.
-// 항상 새로 받아 오되, 4초 안에 안 오면 저장해 둔 것을 먼저 보여 줌.
-const CACHE = "flight-v18";
+// 자주 안 바뀌는 파일(여행 정보, 지도, 아이콘)은 저장해 둔 것을 바로 보여 주고 뒤에서 새로 받음.
+// 화면과 가격은 새로 받아 오되, 1.5초 안에 안 오면 저장해 둔 것을 먼저 보여 줌.
+const CACHE = "flight-v19";
 const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "geo.json"];
+const STATIC = /\/(guides|hotels|geo|geo2)\.json$|\.(png|webmanifest)$/;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "flight-alert").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("/__alert-cfg")) return;
   const key = u.pathname.endsWith(".json") ? new Request(u.origin + u.pathname) : e.request; // 주소 뒤 꼬리표가 달라도 같은 파일로 저장
-  const net = fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return r; });
+  const net = fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(CACHE).then(x => x.put(key, c)).catch(() => {})); } return r; });
   const saved = () => caches.match(key).then(m => m || (e.request.mode === "navigate" ? caches.match("index.html") : undefined));
-  const late = new Promise(res => setTimeout(() => saved().then(m => m && res(m)), 4000));
+  if (STATIC.test(u.pathname)) {
+    e.respondWith(saved().then(m => { if (m) { e.waitUntil(net.catch(() => {})); return m; } return net; }).catch(() => Response.error()));
+    return;
+  }
+  const late = new Promise(res => setTimeout(() => saved().then(m => m && res(m)), 1500));
   e.respondWith(Promise.race([net, late]).catch(() => saved().then(m => m || Response.error())));
 });
 

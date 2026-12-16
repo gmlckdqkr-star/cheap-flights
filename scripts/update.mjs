@@ -37,7 +37,8 @@ const AIR = {KE:"대한항공",OZ:"아시아나항공",LJ:"진에어",TW:"티웨
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pad = n => String(n).padStart(2, "0");
 const today = new Date();
-const TODAY = today.toISOString().slice(0, 10);
+const TODAY = new Date(today.getTime() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
+const MINDAY = new Date(Date.parse(TODAY) + 2 * 864e5).toISOString().slice(0, 10); // 이틀 뒤부터 출발만
 const daysAgo = s => s ? (Date.parse(TODAY) - Date.parse(String(s).slice(0, 10))) / 864e5 : 1e9;
 let calls = 0, fails = 0;
 const nights = (a, b) => (Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5;
@@ -50,7 +51,7 @@ async function get(path, params) {
   for (let t = 0; t < 3; t++) {
     calls++;
     try {
-      const r = await fetch(u, { headers: { "X-Access-Token": TOKEN, "Accept-Encoding": "gzip" } });
+      const r = await fetch(u, { headers: { "X-Access-Token": TOKEN, "Accept-Encoding": "gzip" }, signal: AbortSignal.timeout(20000) });
       if (r.status === 429) { await sleep(2000 * (t + 1)); continue; }
       if (r.status === 401 || r.status === 403) throw Object.assign(new Error("token"), { fatal: true });
       if (!r.ok) { fails++; return null; }
@@ -69,7 +70,7 @@ async function cheapest(origin, codes) {
   for (const dest of codes) {
     const j = await get("/aviasales/v3/prices_for_dates", { origin, destination: dest, currency: CUR, one_way: "false", sorting: "price", limit: 30, market: "kr" });
     await sleep(250);
-    const rows = (j && Array.isArray(j.data) ? j.data : []).filter(x => x && x.price > 0 && x.departure_at && x.return_at && String(x.departure_at).slice(0, 10) >= TODAY && okTrip(x.departure_at, x.return_at));
+    const rows = (j && Array.isArray(j.data) ? j.data : []).filter(x => x && x.price > 0 && x.departure_at && x.return_at && String(x.departure_at).slice(0, 10) >= MINDAY && okTrip(x.departure_at, x.return_at));
     if (rows.length) return { dest, row: rows[0], cur: String(j.currency || CUR).toUpperCase() };
   }
   return null;
@@ -83,7 +84,7 @@ async function byMonth(origin, dest) {
 }
 const flow = rows => rows.map(x => [x.m, +x.v.price]);
 function monthList(rows) { // 앱이 쓰는 달별 값: 출발·귀국 날짜가 있고 아직 안 지난 것만
-  return rows.filter(x => x.v.departure_at && x.v.return_at && String(x.v.departure_at).slice(0, 10) >= TODAY && okTrip(x.v.departure_at, x.v.return_at))
+  return rows.filter(x => x.v.departure_at && x.v.return_at && String(x.v.departure_at).slice(0, 10) >= MINDAY && okTrip(x.v.departure_at, x.v.return_at))
     .map(x => ({ m: x.m, price: Math.round(+x.v.price), da: String(x.v.departure_at).slice(0, 10), db: String(x.v.return_at).slice(0, 10),
       dates: `${md(x.v.departure_at)}~${md(x.v.return_at)}`, airline: airTxt(x.v.airline), stops: stopsTxt(Math.max(x.v.transfers ?? 0, x.v.return_transfers ?? 0)) }));
 }
@@ -92,7 +93,7 @@ async function business(origin, codes) {
   for (const dest of codes) {
     const j = await get("/aviasales/v3/get_latest_prices", { origin, destination: dest, currency: CUR, trip_class: 1, one_way: "false", period_type: "year", sorting: "price", limit: 30, market: "kr" });
     await sleep(250);
-    const rows = (j && Array.isArray(j.data) ? j.data : []).filter(x => x && x.value > 0 && x.depart_date && x.return_date && x.depart_date >= TODAY && okTrip(x.depart_date, x.return_date));
+    const rows = (j && Array.isArray(j.data) ? j.data : []).filter(x => x && x.value > 0 && x.depart_date && x.return_date && x.depart_date >= MINDAY && okTrip(x.depart_date, x.return_date));
     if (rows.length) return { dest, row: rows[0], cur: String(j.currency || CUR).toUpperCase() };
   }
   return null;
@@ -114,7 +115,7 @@ async function allDates(origin, dest) {
     for (const x of (j && Array.isArray(j.data) ? j.data : [])) {
       if (!x || !(x.price > 0) || !x.departure_at || !x.return_at) continue;
       const a = String(x.departure_at).slice(0, 10), b = String(x.return_at).slice(0, 10);
-      if (a < TODAY || !okTrip(a, b)) continue;
+      if (a < MINDAY || !okTrip(a, b)) continue;
       const k = a + b, p = Math.round(x.price);
       if (!best.has(k) || best.get(k)[2] > p) best.set(k, [dayOff(a), nights(a, b), p, Math.max(x.transfers ?? 0, x.return_transfers ?? 0), airTxt(x.airline)]);
     }
@@ -156,6 +157,7 @@ async function main() {
   const P = JSON.parse(await readFile("prices.json", "utf8"));
   const routes = P.routes || {};
   let deals = []; try { deals = JSON.parse(await readFile("deals.json", "utf8")); } catch {}
+  if (!Array.isArray(deals)) deals = [];
   let updated = 0;
   for (const [id, codes] of Object.entries(DEST)) {
     const r = routes[id] = routes[id] || {};
@@ -170,7 +172,7 @@ async function main() {
       updated++;
       const rows = await byMonth("SEL", e.dest), st = stats(flow(rows)); if (st.avg) Object.assign(econ, st, { statsAt: TODAY });
       econ.months = monthList(rows);
-      (DATES[id] = DATES[id] || {}).s = await allDates("SEL", e.dest);
+      { const s = await allDates("SEL", e.dest); if (s && s.length) (DATES[id] = DATES[id] || {}).s = s; }
     } else staleOut(econ);
     // 제주 출발 이코노미
     const jj = codes.includes("CJU") ? null : await cheapest("CJU", codes);
@@ -181,7 +183,7 @@ async function main() {
         priceAt: TODAY, source: "tp", code: jj.dest });
       const rows = await byMonth("CJU", jj.dest), st = stats(flow(rows)); if (st.avg) Object.assign(jeju, st, { statsAt: TODAY });
       jeju.months = monthList(rows);
-      (DATES[id] = DATES[id] || {}).j = await allDates("CJU", jj.dest);
+      { const s = await allDates("CJU", jj.dest); if (s && s.length) (DATES[id] = DATES[id] || {}).j = s; }
     } else if (r.jeju) staleOut(r.jeju);
     // 서울 출발 비즈니스
     const b = dom ? null : await business("SEL", codes);
@@ -211,7 +213,9 @@ async function main() {
   // 날짜별 값은 한 파일로 (오늘 새로 못 받은 곳은 어제 것을 그대로 둔다)
   let old = {}; try { const o = JSON.parse(await readFile("dates.json", "utf8")); if (o && o.routes) old = o.routes; } catch {}
   const out = {};
-  for (const id of Object.keys(DEST)) { const d = DATES[id]; if (d) out[id] = { at: TODAY, ...d }; else if (old[id] && daysAgo(old[id].at) <= STALE_DAYS) out[id] = old[id]; }
+  // 어제 받은 날짜 목록을 오늘 기준으로 옮기고 지난 날짜는 뺀다
+  const shift = (rows, at) => { const g = Math.round(daysAgo(at)); return rows.filter(x => Array.isArray(x) && x[0] - g >= 2).map(x => [x[0] - g, ...x.slice(1)]); };
+  for (const id of Object.keys(DEST)) { const d = DATES[id]; if (d) { const o = old[id] && daysAgo(old[id].at) <= STALE_DAYS ? old[id] : {}; out[id] = { at: TODAY, ...(o.s && !d.s ? { s: shift(o.s, o.at) } : {}), ...(o.j && !d.j ? { j: shift(o.j, o.at) } : {}), ...d }; } else if (old[id] && daysAgo(old[id].at) <= STALE_DAYS) out[id] = old[id]; }
   await writeFile("dates.json", JSON.stringify({ updatedAt: new Date().toISOString(), cur: CUR.toUpperCase(), routes: out }));
   console.log(`날짜별 값 ${Object.values(out).reduce((n, d) => n + (d.s || []).length + (d.j || []).length, 0)}줄`);
   console.log(`노선 ${Object.keys(DEST).length}곳 확인, 서울 출발 새 값 ${updated}곳, 요청 ${calls}번, 실패 ${fails}번`);
