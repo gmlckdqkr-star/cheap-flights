@@ -402,7 +402,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰 알림으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요. 폰이 허락하면 앱을 열지 않아도 알려 주고, 그렇지 않은 폰에서는 앱을 열 때 알려 줘요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>앱 설치</h3>${inst}</div>
  <div class="sec"><h3>버전 정보</h3><ul class="ol"><li>앱 버전 <b>${APP_VER}</b> · ${APP_DATE} 업데이트</li><li>항공권 값 받은 날 ${esc(pricesAt||"아직 없음")}</li><li>지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</li></ul></div>`)}
-const APP_VER="1.6",APP_DATE="2026년 12월 16일";
+const APP_VER="1.7",APP_DATE="2026년 12월 16일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 읽는 저장소(flight-alert)에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -446,7 +446,7 @@ function canvasOf(h){const cv=$("#globe"),dpr=Math.min(2,window.devicePixelRatio
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{cv,ctx,W,H}}
 function globeSheet(){const d=dom();
  if(!window.d3||!GEO){open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도":"지구본"}</h2><p class="sub">지도를 아직 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);return}
- open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 길과 동네까지 확대돼요.":"손가락으로 돌리거나 돌리기를 누르세요. 두 손가락으로 벌리면 나라, 도시, 길까지 확대되고, 점을 눌러 골라도 돼요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 길과 동네까지 확대돼요.":"돌리다 멈추면 가운데 자리 설명이 아래에 저절로 나와요. 여행지 점이 가까우면 그 여행지로 붙어요. 두 손가락으로 벌리면 길까지 확대돼요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="gwrap"><canvas id="globe" class="globe" role="img" aria-label="${d?"국내 여행지 지도":"여행지 지구본"}"></canvas><div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div></div><button class="go" id="spin">${d?"🎲 돌리기":"🌏 돌리기"}</button><div id="pick" aria-live="polite"></div>`);
  d?koreaMap():globe()}
 let GEO2=null,geo2Req=false;
@@ -527,20 +527,24 @@ async function spotLook(lat,lon,zl){const key=lat.toFixed(2)+","+lon.toFixed(2)+
   if(!sum&&name&&name!==ctry)sum=await koSum(name);
   if(!sum&&ctry)sum=await koSum(ctry);
   const where=[a.city||a.town||a.county,a.state||a.province||a.region,ctry].filter((v,i,arr)=>v&&arr.indexOf(v)===i&&v!==name).join(", ");
-  res={name:name||ctry,where,sum}}
+  res={name:name||ctry,where,sum,cc:String(a.country_code||"").toLowerCase()}}
  SPOT.set(key,res);return res}
-function spotInfo(ll,best,km,z,word){const n=++spotN,pk=$("#pick");if(!pk)return;let lon=((ll[0]%360)+540)%360-180,lat=ll[1];
- const zl=z<2.5?3:z<6?5:z<40?8:z<300?10:14,near=`<p class="how" style="margin:12px 0 6px">${word}에서 약 ${km.toLocaleString("ko-KR")}km, 항공권 값이 있는 가장 가까운 여행지</p>${pickCard(best,"가장 가까운 여행지")}`;
- pk.innerHTML=`<div class="spot"><h3>📍 ${word}을 찾는 중이에요…</h3></div>`+near;
+function firstSent(t,max=140){const p=String(t||"").replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/);let o="";for(const x of p.slice(0,2)){if(o&&(o+" "+x).length>max)break;o+=(o?" ":"")+x}return o.length>max+40?o.slice(0,max)+"…":o}
+function spotInfo(ll,best,km,z,word,onName){const n=++spotN,pk=$("#pick");if(!pk)return;let lon=((ll[0]%360)+540)%360-180,lat=ll[1];const nm=v=>{if(n===spotN&&onName)onName(v)};
+ const g=GI[best],fm=flyMin(g),zl=z<2.5?3:z<6?5:z<40?8:z<300?10:14,kmT=km<30?"바로 근처예요":`직선거리로 약 ${km.toLocaleString("ko-KR")}km 더 가요`,
+  near=`<p class="how" style="margin:12px 0 6px">항공권 값이 있는 가장 가까운 여행지</p>${pickCard(best,"가장 가까운 여행지")}`,
+  how=kr=>`<p class="plabel" style="margin-top:10px">가는 방법</p>`+(kr?`<p>국내예요. 국내 지도에서 가까운 여행지와 가는 방법을 볼 수 있어요.</p><div class="btns"><button class="lnk" id="sDom">국내 지도 열기</button></div>`
+   :`<p>✈ 인천에서 ${esc(g.name)}까지 비행기로${fm!=null?" 약 "+esc(hm(fm)):""}</p><p>🚗 ${esc(g.name)}에서 ${kmT}</p>`);
+ pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>📍 찾는 중이에요…</h3></div>`+near;
  spotLook(lat,lon,zl).then(r=>{if(n!==spotN||!pk.isConnected)return;
-  if(r.sea){pk.innerHTML=`<div class="spot"><h3>🌊 바다 위에 멈췄어요</h3><p class="how">근처에 땅이 없어서 설명할 곳이 없어요.</p></div>`+near;return}
-  const S=r.sum,img=S&&S.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(S.thumbnail.source)?`<img src="${esc(S.thumbnail.source)}" alt="" loading="lazy">`:"",
-   _u=0;
-  pk.innerHTML=`<div class="spot"><h3>📍 ${esc(r.name)}</h3>${r.where?`<p class="how">${esc(r.where)}</p>`:""}${img}
-   <p>${S?esc(S.extract):"이곳은 한국어 설명을 찾지 못했어요."}</p>
-   <div class="btns">${S?'<button class="lnk" id="sMore">설명 더 읽기</button>':""}<button class="lnk ghost" id="sMap">지도 보기</button></div><div id="sBox"></div>
-   <p class="how" style="margin-top:6px">설명: 한국어 위키백과 · 지도: © OpenStreetMap 기여자</p></div>`+near;spotBtns(lat,lon,r.name||word,zl,S&&S.title)})
-  .catch(()=>{if(n!==spotN||!pk.isConnected)return;pk.innerHTML=`<div class="spot"><h3>📍 ${word}</h3><p class="how">지금은 이곳 설명을 불러오지 못했어요. 잠시 뒤에 다시 눌러 보세요.</p><div class="btns"><button class="lnk ghost" id="sMap">지도 보기</button></div><div id="sBox"></div></div>`+near;spotBtns(lat,lon,word,zl,null)})}
+  if(r.sea){nm("바다");pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>🌊 바다 위예요</h3><p class="how">근처에 땅이 없어서, 가장 가까운 여행지를 대신 보여 드려요.</p></div>`+near;return}
+  const S=r.sum,kr=r.cc==="kr",img=S&&S.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(S.thumbnail.source)?`<img src="${esc(S.thumbnail.source)}" alt="" loading="lazy">`:"";nm(r.name);
+  pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>📍 ${esc(r.name)}</h3>${r.where?`<p class="how">${esc(r.where)}</p>`:""}${img}
+   <p>${S?esc(firstSent(S.extract)):"이곳은 한국어 설명을 찾지 못했어요."}</p>${how(kr)}
+   <div class="btns">${S?'<button class="lnk ghost" id="sMore">설명 더 읽기</button>':""}<button class="lnk ghost" id="sMap">지도 보기</button></div><div id="sBox"></div>
+   <p class="how" style="margin-top:6px">설명: 한국어 위키백과 · 지도: © OpenStreetMap 기여자</p></div>`+(kr?"":near);spotBtns(lat,lon,r.name||word,zl,S&&S.title);
+  const sd=$("#sDom");sd&&sd.addEventListener("click",()=>{settings.scope="domestic";region="전체";persist();all();globeSheet()})})
+  .catch(()=>{if(n!==spotN||!pk.isConnected)return;nm("");pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>📍 설명을 못 불러왔어요</h3><p class="how">인터넷 연결을 확인하고 지구본을 살짝 다시 돌려 보세요.</p>${how(false)}<div class="btns"><button class="lnk ghost" id="sMap">지도 보기</button></div><div id="sBox"></div></div>`+near;spotBtns(lat,lon,word,zl,null)})}
 function spotBtns(lat,lon,name,zl,title){const box=$("#sBox"),lv={3:5,5:7,8:9,10:12,14:15}[zl]||8;
  const mb=$("#sMap");mb&&mb.addEventListener("click",()=>{box.innerHTML='<div class="gwrap" style="margin-top:10px"><canvas id="smap" class="globe" role="img" aria-label="멈춘 곳 지도"></canvas><div class="zoom"><button id="sin" aria-label="확대">+</button><button id="sout" aria-label="축소">−</button></div></div>';mapAt($("#smap"),[lon,lat],name,"#sin","#sout",lv);mb.remove()});
  const rb=$("#sMore");rb&&title&&rb.addEventListener("click",async()=>{rb.disabled=true;rb.textContent="불러오는 중…";
@@ -554,8 +558,8 @@ let FG1=null,FG2=null;
 function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOrthographic().translate([C,C]).clipAngle(90);
  if(!FG1)FG1=prepGeo(GEO.land);
  const ids=G.filter(g=>g.region!=="국내"&&GEO.pts[g.id]).map(g=>g.id),deals=new Set(ids.filter(id=>judge(id).deal));
- const dpr=Math.min(2,window.devicePixelRatio||1),TZ=4;let inv=null,rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[];
- const MAXV=.4,FRIC=700,lat=v=>Math.max(-70,Math.min(70,v)),now=()=>performance.now();
+ const dpr=Math.min(2,window.devicePixelRatio||1),TZ=4;let inv=null,rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[],anim=null,idleT=0,spotName="",spotTok=0,lastKey="";
+ const MAXV=.4,FRIC=700,MAG=34,MAGKM=500,lat=v=>Math.max(-70,Math.min(70,v)),now=()=>performance.now();
  function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);const TM=z>=TZ,D2=Math.PI/180,lon0=((-rot[0]%360)+540)%360-180,lat0=-rot[1];let mp=null,tiled=false;inv=(x,y)=>proj.invert([x,y]);ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
   if(z>=1.7&&GEO2&&!FG2)FG2={rings:prepGeo(GEO2.land).rings,lines:prepGeo(GEO2.borders).lines};
   const hi=z>=1.7&&FG2;ctx.beginPath();fastRings(ctx,hi?FG2:FG1,rot,s,C,C);ctx.fillStyle=P.land;ctx.fill("evenodd");ctx.strokeStyle=P.edge;ctx.lineWidth=.7;ctx.stroke();
@@ -567,23 +571,32 @@ function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,pr
    ctx.beginPath();ctx.arc(x,y,on?7:dl?4.5:3.2+Math.min(2,z/3),0,7);ctx.fillStyle=on?P.sel:dl?P.deal:P.dot;ctx.fill();if(on){ctx.lineWidth=2.5;ctx.strokeStyle=P.halo;ctx.stroke();lab=[x,y]}}
   if(z>=2.2)for(const[id,x,y]of vis)if(id!==sel)label(ctx,P,GI[id].name,x+6,y+4,"500 11px system-ui,sans-serif");
   if(lab){const t=GI[sel].name;ctx.font="700 14px system-ui,sans-serif";const w=ctx.measureText(t).width,lx=Math.min(W-w-8,Math.max(8,lab[0]-w/2)),ly=lab[1]-14>16?lab[1]-14:lab[1]+24;label(ctx,P,t,lx,ly,"700 14px system-ui,sans-serif")}
-  if(!sel){ctx.strokeStyle=P.ink;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(C,C,8,0,7);ctx.moveTo(C-15,C);ctx.lineTo(C-9,C);ctx.moveTo(C+9,C);ctx.lineTo(C+15,C);ctx.moveTo(C,C-15);ctx.lineTo(C,C-9);ctx.moveTo(C,C+9);ctx.lineTo(C,C+15);ctx.stroke()}
+  if(!sel){ctx.strokeStyle=P.ink;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(C,C,8,0,7);ctx.moveTo(C-15,C);ctx.lineTo(C-9,C);ctx.moveTo(C+9,C);ctx.lineTo(C+15,C);ctx.moveTo(C,C-15);ctx.lineTo(C,C-9);ctx.moveTo(C,C+9);ctx.lineTo(C,C+15);ctx.stroke();if(spotName){const f="700 14px system-ui,sans-serif";ctx.font=f;const w=ctx.measureText(spotName).width;label(ctx,P,spotName,Math.min(W-w-8,Math.max(8,C-w/2)),C-24,f)}}
   if(z<1.05){ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.strokeStyle=P.edge;ctx.lineWidth=1;ctx.stroke()}
   if(TM)osmNote(ctx,W,W)}
- function stop(){moving=false;vx=vy=0;const c=[-rot[0],-rot[1]];let best=null,bd=9;for(const id of ids){const x=d3.geoDistance(GEO.pts[id],c);if(x<bd){bd=x;best=id}}sel=best;draw();
-  const km=Math.round(bd*6371/100)*100;if(km<300){$("#pick").innerHTML=pickCard(best,"멈춘 곳 바로 근처");return}spotInfo(c,best,km,z,"멈춘 곳")}
- const clear=()=>{if(!sel)return;sel=null;const pk=$("#pick");if(pk)pk.innerHTML=""};
+ const unidle=()=>{clearTimeout(idleT);idleT=0},later=(w,ms)=>{unidle();idleT=setTimeout(()=>settle(w),ms)};
+ function goTo(ll,done){unidle();vx=vy=0;moving=false;let d=-ll[0]-rot[0];d=((d%360)+540)%360-180;const t1=lat(-ll[1]);
+  if(calm()){rot=[rot[0]+d,t1];anim=null;dirty=true;done&&done();return}anim={a:rot.slice(),d0:d,d1:t1-rot[1],t0:now(),dur:380,done}}
+ function settle(word){unidle();moving=false;vx=vy=0;draw();const c=[((-rot[0]%360)+540)%360-180,-rot[1]];
+  let best=null,bd=1e9;for(const[id,px,py]of vis){const d=Math.hypot(px-C,py-C);if(d<bd){bd=d;best=id}}
+  if(best&&bd<=MAG&&d3.geoDistance(GEO.pts[best],c)*6371<=MAGKM){spotN++;spotTok++;spotName="";lastKey="";if(sel!==best){sel=best;const pk=$("#pick");if(pk)pk.innerHTML=pickCard(best,word+" 가까이 있는 여행지")}goTo(GEO.pts[best]);dirty=true;return}
+  let nb=null,nd=9;for(const id of ids){const x=d3.geoDistance(GEO.pts[id],c);if(x<nd){nd=x;nb=id}}if(!nb)return;
+  const key=c[0].toFixed(2)+","+c[1].toFixed(2)+","+Math.round(Math.log2(z)*2);if(key===lastKey&&!sel)return;lastKey=key;
+  sel=null;spotName="…";dirty=true;const tok=++spotTok;spotInfo(c,nb,Math.round(nd*6371/10)*10,z,word,v=>{if(tok===spotTok){spotName=v;dirty=true}})}
+ const stop=()=>settle("멈춘 곳");
+ const clear=()=>{if(spotName){spotName="";spotTok++}lastKey="";if(!sel)return;sel=null;const pk=$("#pick");if(pk)pk.innerHTML=""};
  function tick(t){if(!cv.isConnected)return;const dt=last?Math.min(50,Math.max(1,t-last)):16;last=t;
+  if(anim&&!held){const k=Math.min(1,(t-anim.t0)/anim.dur),e=1-Math.pow(1-k,3);rot=[anim.a[0]+anim.d0*e,anim.a[1]+anim.d1*e];dirty=true;if(k>=1){const f=anim.done;anim=null;f&&f()}}
   if(!held&&moving){const r1=lat(rot[1]+vy*dt);if(r1!==rot[1]+vy*dt)vy=0;rot=[rot[0]+vx*dt,r1];vx*=Math.exp(-dt/FRIC);vy*=Math.exp(-dt/250);
-   if(Math.hypot(vx,vy)<.004){stop();dirty=false}else dirty=true}
+   if(Math.hypot(vx,vy)<.004)stop();else dirty=true}
   if(dirty){dirty=false;draw()}requestAnimationFrame(tick)}
- gestures(cv,{start(){held=true;vx=vy=0;moving=false;samp=[[now(),rot[0],rot[1]]]},pinchStart(){held=true;vx=vy=0;moving=false;samp=[]},
+ gestures(cv,{start(){held=true;anim=null;unidle();vx=vy=0;moving=false;samp=[[now(),rot[0],rot[1]]]},pinchStart(){held=true;anim=null;unidle();vx=vy=0;moving=false;samp=[]},
   pan(dx,dy){clear();const k=57.3/(R*z),kx=z>=TZ?k/Math.max(.2,Math.cos(rot[1]*Math.PI/180)):k,t=now();rot=[rot[0]+dx*kx,lat(rot[1]-dy*k)];samp.push([t,rot[0],rot[1]]);while(samp.length>2&&t-samp[0][0]>100)samp.shift();dirty=true},
-  zoom(f){z=Math.max(1,Math.min(40000,z*f));held=false;if(z>=1.7)loadGeo2();dirty=true},
-  tap(x,y){held=false;let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}if(best){sel=best;draw();$("#pick").innerHTML=pickCard(best,"고른 곳");return}
-   const ll=inv&&inv(x,y);if(!ll||!isFinite(ll[0])||!isFinite(ll[1])||Math.hypot(x-C,y-C)>R*z)return;bd=9;for(const id of ids){const d=d3.geoDistance(GEO.pts[id],ll);if(d<bd){bd=d;best=id}}if(!best)return;
-   const km=Math.round(bd*6371/100)*100;if(km<300){sel=best;draw();$("#pick").innerHTML=pickCard(best,"누른 곳 바로 근처");return}spotInfo(ll,best,km,z,"누른 곳")},
-  release(){held=false;if(z>=TZ){vx=vy=0;moving=false;return}if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
+  zoom(f){z=Math.max(1,Math.min(40000,z*f));held=false;if(z>=1.7)loadGeo2();dirty=true;if(!moving&&!anim)later("멈춘 곳",700)},
+  tap(x,y){held=false;anim=null;unidle();let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}
+   if(best){spotN++;spotTok++;spotName="";lastKey="";sel=best;$("#pick").innerHTML=pickCard(best,"고른 곳");goTo(GEO.pts[best]);return}
+   const ll=inv&&inv(x,y);if(!ll||!isFinite(ll[0])||!isFinite(ll[1])||Math.hypot(x-C,y-C)>R*z)return;clear();goTo(ll,()=>settle("누른 곳"))},
+  release(){held=false;if(z>=TZ){vx=vy=0;moving=false;later("멈춘 곳",450);return}if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
    if(a&&b&&b!==a&&t-b[0]<80){const d=Math.max(16,b[0]-a[0]),m=MAXV/Math.sqrt(z);vx=(b[1]-a[1])/d;vy=(b[2]-a[2])/d*.6;const sp=Math.hypot(vx,vy);if(sp>m){vx*=m/sp;vy*=m/sp}}
    moving=true}});
  $("#spin").addEventListener("click",()=>{clear();z=1;if(calm()){rot=[Math.random()*360-180,-(Math.random()*100-50)];stop();return}vx=(.22+Math.random()*.22)/Math.sqrt(z)*(Math.random()<.5?-1:1);vy=(Math.random()-.5)*.06;moving=true});
