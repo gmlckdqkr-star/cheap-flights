@@ -1,0 +1,96 @@
+{
+ "origin": "SEL",
+ "dest": "TYO",
+ "keys": [
+  "data",
+  "currency",
+  "success"
+ ],
+ "n": 12,
+ "sample": [
+  [
+   "2026-12",
+   {
+    "flight_number": "277",
+    "link": "/search/SEL2612TYO07011?t=ZG17983104001798318800000140ICNNRT17993121001799321700000160NRTICN_f8a75265404baf7430873f3f7da51f9e_14819&search_date=15122026&expected_price_uuid=01a278da-f21c-8031-2269-0473e9b8d8de&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=LliZSwCHSCJ3DLKHxyMzAQ&expected_price_source=share&expected_price_currency=krw&expected_price=238771",
+    "origin_airport": "ICN",
+    "destination_airport": "NRT",
+    "departure_at": "2026-12-26T18:40:00+09:00",
+    "airline": "RS",
+    "destination": "TYO",
+    "return_at": "2027-01-07T08:55:00+09:00",
+    "origin": "SEL",
+    "price": 238771,
+    "gate": "Tickets",
+    "return_transfers": 0,
+    "duration": 300,
+    "duration_to": 140,
+    "duration_back": 160,
+    "transfers": 0
+   }
+  ],
+  [
+   "2027-01",
+   {
+    "flight_number": "265",
+    "link": "/search/SEL1401TYO25011?t=BX17999409001799950200000155ICNNRT18008754001800885600000170NRTICN_dadd7b8cf506e2a2321615a5a99db0da_19965&search_date=16122026&expected_price_uuid=01a27e16-7aa6-8040-25be-3bc2cab135e6&static_fare_key=TY%7CP0%7CH0%7CL1_1_15%7CCH0%7CR0%7CTBC1&itinerary_key=fGwhPRX8s5RG4A8FvWzVwQ&expected_price_source=share&expected_price_currency=krw&expected_price=323456",
+    "origin_airport": "ICN",
+    "destination_airport": "NRT",
+    "departure_at": "2027-01-14T15:35:00+09:00",
+    "airline": "BX",
+    "destination": "TYO",
+    "return_at": "2027-01-25T11:10:00+09:00",
+    "origin": "SEL",
+    "price": 323456,
+    "gate": "Clickavia",
+    "return_transfers": 0,
+    "duration": 325,
+    "duration_to": 155,
+    "duration_back": 170,
+    "transfers": 0
+   }
+  ],
+  [
+   "2027-02",
+   {
+    "flight_number": "044",
+    "link": "/search/SEL2002TYO23021?t=ZG18031437001803152400000145ICNNRT18033801001803389700000160NRTICN_c74a33dd622ea80924fe9c29cb3a98dd_19669&search_date=16122026&expected_price_uuid=01a27c6e-cb89-8030-e323-97af53efa98b&static_fare_key=TY%7CP1%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=QpYIAlYFVge3aZW09SsCfQ&expected_price_source=share&expected_price_currency=krw&expected_price=319812",
+    "origin_airport": "ICN",
+    "destination_airport": "NRT",
+    "departure_at": "2027-02-20T17:15:00+09:00",
+    "airline": "ZG",
+    "destination": "TYO",
+    "return_at": "2027-02-23T10:55:00+09:00",
+    "origin": "SEL",
+    "price": 319812,
+    "gate": "Farera",
+    "return_transfers": 0,
+    "duration": 305,
+    "duration_to": 145,
+    "duration_back": 160,
+    "transfers": 0
+   }
+  ],
+  [
+   "2027-03",
+   {
+    "flight_number": "501",
+    "link": "/search/SEL0903TYO17031?t=ZG18045858001804593900000135ICNNRT18052809001805290500000160NRTICN_f237dfc018706642bdd6f9c0f24ebc5a_18860&search_date=14122026&expected_price_uuid=01a27344-9df9-8030-abdf-47eb967821fd&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=mMMfkCL_bNLqkvpxi0CJjA&expected_price_source=share&expected_price_currency=krw&expected_price=300761",
+    "origin_airport": "ICN",
+    "destination_airport": "NRT",
+    "departure_at": "2027-03-09T09:50:00+09:00",
+    "airline": "WE",
+    "destination": "TYO",
+    "return_at": "2027-03-17T10:55:00+09:00",
+    "origin": "SEL",
+    "price": 300762,
+    "gate": "Tickets",
+    "return_transfers": 0,
+    "duration": 295,
+    "duration_to": 135,
+    "duration_back": 160,
+    "transfers": 0
+   }
+  ]
+ ]
+}
