@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>싼 비행기표 알리미</title>
+<title>CH 어디 갈까</title>
 <meta name="theme-color" content="#2147d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="싼 비행기표">
+<meta name="apple-mobile-web-app-title" content="CH 어디 갈까">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -175,7 +175,7 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 </head>
 <body>
 <div class="top"><div class="wrap">
- <div class="bar"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>싼 비행기표 알리미</div>
+ <div class="bar"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>CH 어디 갈까</div>
  <div class="icons"><button class="ib" id="openSet">설정</button></div></div>
  <h1 class="head" id="head">항공권 살펴보는 중</h1>
  <p class="lede" id="lede">그 시기 보통 값보다 많이 싸면 알려 드려요</p>
@@ -353,7 +353,7 @@ function budget(id){const j=judge(id),n=settings.people,st=cheapStay(id);
  return`<div class="sec"><h3>여행 예산</h3>${ppl}<div class="bud"><span>항공권 ${n}명 (왕복)</span><b>${r(fl)}</b>${ho!=null?`<span>숙소 ${nt}박 · 방 ${rooms}개</span><b>${r(ho)}</b><span class="tot">합계</span><b class="tot">${r(fl+ho)}</b>`:`<span>숙소</span><b>자료 없음</b>`}</div>
  <p class="how" style="margin-top:8px">${st?"아래 숙소 가운데 가장 싼 곳을 2명에 방 1개로 잡았어요."+(st.old?" 숙소 값은 지난 가격이라 지금과 다를 수 있어요.":"")+" ":""}식비·교통비는 빠져 있어요.</p></div>`}
 async function share(id){const g=GI[id],j=judge(id),u=searchUrl(id,origin,cabin,j.d);
- const text=ground(g)?`${g.name} · ${g.code}, ${g.flight} · 싼 비행기표 알리미`:`${g.name} 왕복 ${j.won!=null?won(j.price,j.blk.currency):"값 없음"}${j.blk&&j.blk.dates?" ("+j.blk.dates+")":""} · 싼 비행기표 알리미`;
+ const text=ground(g)?`${g.name} · ${g.code}, ${g.flight} · CH 어디 갈까`:`${g.name} 왕복 ${j.won!=null?won(j.price,j.blk.currency):"값 없음"}${j.blk&&j.blk.dates?" ("+j.blk.dates+")":""} · CH 어디 갈까`;
  try{if(navigator.share){await navigator.share({title:g.name+" 항공권",text,url:u||undefined});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(text+(u?"\n"+u:""));$("#shmsg").textContent="복사했어요. 카톡 등에 붙여 넣으면 돼요."}catch(e){$("#shmsg").textContent=text}}
 function detail(id){const g=GI[id];if(!g)return;

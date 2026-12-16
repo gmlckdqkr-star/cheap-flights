@@ -1,7 +1,7 @@
 {
-  "name": "싼 비행기표 알리미",
-  "short_name": "싼 비행기표",
-  "description": "서울·제주 출발 항공권 특가와 여행지 정보",
+  "name": "CH 어디 갈까",
+  "short_name": "CH 어디 갈까",
+  "description": "항공권 특가와 해외·국내 여행지 정보",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
