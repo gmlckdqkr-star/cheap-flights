@@ -109,7 +109,7 @@ main{padding:16px 0 60px}
 .fly{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 2px}
 .fly b{font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.spot{margin-top:12px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08))}.spot h3{margin:0 0 4px;font-size:17px}.spot p{margin:6px 0;line-height:1.55}.spot img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:8px 0}
+.spot{margin-top:12px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08))}.spot h3{margin:0 0 4px;font-size:17px}.spot p{margin:6px 0;line-height:1.55}.spot .long{max-height:60vh;overflow:auto;margin-top:10px;padding-right:4px}.spot h4{margin:14px 0 4px;font-size:15px}.spot img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:8px 0}
 .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--sky);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px}
 .lnk.ghost{background:var(--soft);color:var(--link)!important;border:1px solid var(--line)}
 .stays{display:grid;gap:10px}
@@ -383,13 +383,14 @@ function detail(id){const g=GI[id];if(!g)return;
  ${GEO&&GEO.pts[id]?`<div class="sec" id="j-map"><h3>지도</h3><div class="gwrap"><canvas id="pmap" class="globe" role="img" aria-label="${esc(g.name)} 지도"></canvas><div class="zoom"><button id="pin" aria-label="확대">+</button><button id="pout" aria-label="축소">−</button></div></div><p class="how">점은 ${ground(g)?"역·터미널":"공항"} 자리예요. 손가락으로 움직이고 벌리면 확대돼요. 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a></p></div>`:""}
  <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${g.src.filter(okUrl).length?`<p class="src" style="margin-top:10px">입국 규정 출처(2026년 12월 확인): ${g.src.filter(okUrl).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join("")}</p>`:""}</div>`);placeMap(id)}
 // 여행지 자세히 보기 안의 작은 실제 지도
-function placeMap(id){const cv=$("#pmap"),ll=GEO&&GEO.pts[id];if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
+function placeMap(id){const ll=GEO&&GEO.pts[id];if(ll)mapAt($("#pmap"),ll,GI[id].name,"#pin","#pout",GI[id].region==="국내"?11:10)}
+function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
- const MIN=256*2**3/(2*Math.PI),MAX=256*2**18/(2*Math.PI);let sx=256*2**(GI[id].region==="국내"?11:10)/(2*Math.PI),lc=ll[0]*Math.PI/180,pc=mercY(ll[1]),rq=0;
+ const MIN=256*2**3/(2*Math.PI),MAX=256*2**18/(2*Math.PI);let sx=256*2**lv/(2*Math.PI),lc=ll[0]*Math.PI/180,pc=mercY(ll[1]),rq=0;
  const O=()=>[W/2-sx*lc,H/2+sx*pc],redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw);osmNote(ctx,W,H);
-  const x=ox+sx*ll[0]*Math.PI/180,y=oy-sx*mercY(ll[1]);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle=P.deal;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();label(ctx,P,GI[id].name,x+12,y+5,"700 14px system-ui,sans-serif")}
- gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;draw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;draw()},tap(){}},"#pin","#pout");
+  const x=ox+sx*ll[0]*Math.PI/180,y=oy-sx*mercY(ll[1]);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle=P.deal;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();label(ctx,P,name,x+12,y+5,"700 14px system-ui,sans-serif")}
+ gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;draw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;draw()},tap(){}},zi,zo);
  draw()}
 function setSheet(){
  const inst=AUTO||deferredPrompt||standalone()?`<button class="go ghost" id="openInstall">홈 화면에 설치하기</button>`:`<p class="how">매일 자동으로 값을 받는 설정을 마치면 홈 화면에 설치할 수 있어요.</p>`;
@@ -503,18 +504,26 @@ async function spotLook(lat,lon,zl){const key=lat.toFixed(2)+","+lon.toFixed(2)+
   res={name:name||ctry,where,sum}}
  SPOT.set(key,res);return res}
 function spotInfo(ll,best,km,z,word){const n=++spotN,pk=$("#pick");if(!pk)return;let lon=((ll[0]%360)+540)%360-180,lat=ll[1];
- const zl=z<2.5?3:z<6?5:z<40?8:z<300?10:14,near=`<p class="how" style="margin:12px 0 6px">${word}에서 약 ${km.toLocaleString("ko-KR")}km, 항공권 값이 있는 가장 가까운 여행지</p>${pickCard(best,"가장 가까운 여행지")}`,
-  map=`https://www.google.com/maps/search/?api=1&query=${lat.toFixed(4)},${lon.toFixed(4)}`;
+ const zl=z<2.5?3:z<6?5:z<40?8:z<300?10:14,near=`<p class="how" style="margin:12px 0 6px">${word}에서 약 ${km.toLocaleString("ko-KR")}km, 항공권 값이 있는 가장 가까운 여행지</p>${pickCard(best,"가장 가까운 여행지")}`;
  pk.innerHTML=`<div class="spot"><h3>📍 ${word}을 찾는 중이에요…</h3></div>`+near;
  spotLook(lat,lon,zl).then(r=>{if(n!==spotN||!pk.isConnected)return;
   if(r.sea){pk.innerHTML=`<div class="spot"><h3>🌊 바다 위에 멈췄어요</h3><p class="how">근처에 땅이 없어서 설명할 곳이 없어요.</p></div>`+near;return}
   const S=r.sum,img=S&&S.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(S.thumbnail.source)?`<img src="${esc(S.thumbnail.source)}" alt="" loading="lazy">`:"",
-   wk=S&&S.content_urls&&S.content_urls.mobile&&/^https:\/\/ko\.m\.wikipedia\.org\//.test(S.content_urls.mobile.page)?S.content_urls.mobile.page:"";
+   _u=0;
   pk.innerHTML=`<div class="spot"><h3>📍 ${esc(r.name)}</h3>${r.where?`<p class="how">${esc(r.where)}</p>`:""}${img}
    <p>${S?esc(S.extract):"이곳은 한국어 설명을 찾지 못했어요."}</p>
-   <div class="btns">${wk?`<a class="lnk" href="${esc(wk)}" target="_blank" rel="noopener">위키백과에서 더 보기</a>`:""}<a class="lnk ghost" href="${esc(map)}" target="_blank" rel="noopener">구글 지도로 보기</a></div>
-   <p class="how" style="margin-top:6px">설명: 위키백과 · 위치: © OpenStreetMap</p></div>`+near})
-  .catch(()=>{if(n!==spotN||!pk.isConnected)return;pk.innerHTML=`<div class="spot"><h3>📍 ${word}</h3><p class="how">지금은 이곳 설명을 불러오지 못했어요. 잠시 뒤에 다시 눌러 보세요.</p><div class="btns"><a class="lnk ghost" href="${esc(map)}" target="_blank" rel="noopener">구글 지도로 보기</a></div></div>`+near})}
+   <div class="btns">${S?'<button class="lnk" id="sMore">설명 더 읽기</button>':""}<button class="lnk ghost" id="sMap">지도 보기</button></div><div id="sBox"></div>
+   <p class="how" style="margin-top:6px">설명: 한국어 위키백과 · 지도: © OpenStreetMap 기여자</p></div>`+near;spotBtns(lat,lon,r.name||word,zl,S&&S.title)})
+  .catch(()=>{if(n!==spotN||!pk.isConnected)return;pk.innerHTML=`<div class="spot"><h3>📍 ${word}</h3><p class="how">지금은 이곳 설명을 불러오지 못했어요. 잠시 뒤에 다시 눌러 보세요.</p><div class="btns"><button class="lnk ghost" id="sMap">지도 보기</button></div><div id="sBox"></div></div>`+near;spotBtns(lat,lon,word,zl,null)})}
+function spotBtns(lat,lon,name,zl,title){const box=$("#sBox"),lv={3:5,5:7,8:9,10:12,14:15}[zl]||8;
+ const mb=$("#sMap");mb&&mb.addEventListener("click",()=>{box.innerHTML='<div class="gwrap" style="margin-top:10px"><canvas id="smap" class="globe" role="img" aria-label="멈춘 곳 지도"></canvas><div class="zoom"><button id="sin" aria-label="확대">+</button><button id="sout" aria-label="축소">−</button></div></div>';mapAt($("#smap"),[lon,lat],name,"#sin","#sout",lv);mb.remove()});
+ const rb=$("#sMore");rb&&title&&rb.addEventListener("click",async()=>{rb.disabled=true;rb.textContent="불러오는 중…";
+  try{const d=await jget("https://ko.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&formatversion=2&origin=*&titles="+encodeURIComponent(title)),pg=d.query&&d.query.pages&&d.query.pages[0],t=pg&&pg.extract||"";
+   if(!t)throw 0;let out="",len=0;for(const raw of t.split("\n")){const L=raw.trim();if(!L)continue;const h=L.match(/^(=+)\s*(.+?)\s*\1$/);
+    if(h){if(/같이 보기|각주|외부 링크|참고 문헌|참고 자료|출처|내용주/.test(h[2]))break;out+=`<h4>${esc(h[2])}</h4>`;continue}
+    out+=`<p>${esc(L)}</p>`;len+=L.length;if(len>6000){out+='<p class="how">설명이 길어서 앞부분만 보여 드려요.</p>';break}}
+   const w=document.createElement("div");w.className="long";w.innerHTML=out;box.prepend(w);rb.remove()}
+  catch(_){rb.disabled=false;rb.textContent="다시 불러오기"}})}
 let FG1=null,FG2=null;
 function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOrthographic().translate([C,C]).clipAngle(90);
  if(!FG1)FG1=prepGeo(GEO.land);
