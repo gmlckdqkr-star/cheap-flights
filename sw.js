@@ -1,6 +1,6 @@
 // 앱을 홈 화면에 설치할 수 있게 하고, 인터넷이 끊겨도 마지막으로 받은 화면을 보여 주는 파일.
 // 항상 새로 받아 오되, 4초 안에 안 오면 저장해 둔 것을 먼저 보여 줌.
-const CACHE = "flight-v14";
+const CACHE = "flight-v15";
 const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "geo.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

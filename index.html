@@ -109,6 +109,7 @@ main{padding:16px 0 60px}
 .fly{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 2px}
 .fly b{font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.spot{margin-top:12px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08))}.spot h3{margin:0 0 4px;font-size:17px}.spot p{margin:6px 0;line-height:1.55}.spot img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:8px 0}
 .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--sky);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px}
 .lnk.ghost{background:var(--soft);color:var(--link)!important;border:1px solid var(--line)}
 .stays{display:grid;gap:10px}
@@ -483,6 +484,37 @@ function fastLines(ctx,G,rot,s,cx,cy){const xf=fastXf(G,rot);
   for(let i=0;i<n;i++){const vi=GX[i]>0;
    if(i>0&&vi!==(GX[i-1]>0)){const j=i-1,t=GX[j]/(GX[j]-GX[i]),yy=GY[j]+t*(GY[i]-GY[j]),zz=GZ[j]+t*(GZ[i]-GZ[j]),x=cx+s*yy,y=cy-s*zz;if(on)ctx.lineTo(x,y);else ctx.moveTo(x,y);on=vi;px=x;py=y}
    if(!vi){on=false;continue}const x=cx+s*GY[i],y=cy-s*GZ[i];if(!on){ctx.moveTo(x,y);on=true;px=x;py=y}else if(Math.abs(x-px)+Math.abs(y-py)>.6){ctx.lineTo(x,y);px=x;py=y}}}}
+// 점이 없는 곳: 그 자리가 어느 나라·지역인지 OpenStreetMap에서 찾고, 한국어 위키백과 요약을 보여 준다.
+const SPOT=new Map();let spotN=0,spotT=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function jget(u){const r=await fetch(u,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function rev(lat,lon,zl){const now=Date.now(),gap=1100-(now-spotT);if(gap>0)await wait(gap);spotT=Date.now();
+ return jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&zoom=${zl}&extratags=1&accept-language=ko`)}
+async function koTitle(o){const t=o&&o.extratags||{};if(t.wikipedia&&/^ko:/.test(t.wikipedia))return t.wikipedia.slice(3);
+ if(t.wikidata&&/^Q\d+$/.test(t.wikidata)){try{const d=await jget(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${t.wikidata}&props=sitelinks&sitefilter=kowiki&format=json&origin=*`),e=d.entities&&d.entities[t.wikidata];if(e&&e.sitelinks&&e.sitelinks.kowiki)return e.sitelinks.kowiki.title}catch(_){}}return null}
+async function koSum(title){if(!title)return null;try{const d=await jget("https://ko.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")));return d&&d.type==="standard"&&d.extract?d:null}catch(_){return null}}
+async function spotLook(lat,lon,zl){const key=lat.toFixed(2)+","+lon.toFixed(2)+","+zl;if(SPOT.has(key))return SPOT.get(key);
+ const o=await rev(lat,lon,zl);let res;
+ if(!o||o.error){res={sea:1}}else{const a=o.address||{},name=o.name||a.city||a.town||a.state||a.country||"",ctry=a.country||"";
+  let sum=await koSum(await koTitle(o));
+  if(!sum&&name&&name!==ctry)sum=await koSum(name);
+  if(!sum&&ctry)sum=await koSum(ctry);
+  const where=[a.city||a.town||a.county,a.state||a.province||a.region,ctry].filter((v,i,arr)=>v&&arr.indexOf(v)===i&&v!==name).join(", ");
+  res={name:name||ctry,where,sum}}
+ SPOT.set(key,res);return res}
+function spotInfo(ll,best,km,z,word){const n=++spotN,pk=$("#pick");if(!pk)return;let lon=((ll[0]%360)+540)%360-180,lat=ll[1];
+ const zl=z<2.5?3:z<6?5:z<40?8:z<300?10:14,near=`<p class="how" style="margin:12px 0 6px">${word}에서 약 ${km.toLocaleString("ko-KR")}km, 항공권 값이 있는 가장 가까운 여행지</p>${pickCard(best,"가장 가까운 여행지")}`,
+  map=`https://www.google.com/maps/search/?api=1&query=${lat.toFixed(4)},${lon.toFixed(4)}`;
+ pk.innerHTML=`<div class="spot"><h3>📍 ${word}을 찾는 중이에요…</h3></div>`+near;
+ spotLook(lat,lon,zl).then(r=>{if(n!==spotN||!pk.isConnected)return;
+  if(r.sea){pk.innerHTML=`<div class="spot"><h3>🌊 바다 위에 멈췄어요</h3><p class="how">근처에 땅이 없어서 설명할 곳이 없어요.</p></div>`+near;return}
+  const S=r.sum,img=S&&S.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(S.thumbnail.source)?`<img src="${esc(S.thumbnail.source)}" alt="" loading="lazy">`:"",
+   wk=S&&S.content_urls&&S.content_urls.mobile&&/^https:\/\/ko\.m\.wikipedia\.org\//.test(S.content_urls.mobile.page)?S.content_urls.mobile.page:"";
+  pk.innerHTML=`<div class="spot"><h3>📍 ${esc(r.name)}</h3>${r.where?`<p class="how">${esc(r.where)}</p>`:""}${img}
+   <p>${S?esc(S.extract):"이곳은 한국어 설명을 찾지 못했어요."}</p>
+   <div class="btns">${wk?`<a class="lnk" href="${esc(wk)}" target="_blank" rel="noopener">위키백과에서 더 보기</a>`:""}<a class="lnk ghost" href="${esc(map)}" target="_blank" rel="noopener">구글 지도로 보기</a></div>
+   <p class="how" style="margin-top:6px">설명: 위키백과 · 위치: © OpenStreetMap</p></div>`+near})
+  .catch(()=>{if(n!==spotN||!pk.isConnected)return;pk.innerHTML=`<div class="spot"><h3>📍 ${word}</h3><p class="how">지금은 이곳 설명을 불러오지 못했어요. 잠시 뒤에 다시 눌러 보세요.</p><div class="btns"><a class="lnk ghost" href="${esc(map)}" target="_blank" rel="noopener">구글 지도로 보기</a></div></div>`+near})}
 let FG1=null,FG2=null;
 function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOrthographic().translate([C,C]).clipAngle(90);
  if(!FG1)FG1=prepGeo(GEO.land);
@@ -504,7 +536,7 @@ function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,pr
   if(z<1.05){ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.strokeStyle=P.edge;ctx.lineWidth=1;ctx.stroke()}
   if(TM)osmNote(ctx,W,W)}
  function stop(){moving=false;vx=vy=0;const c=[-rot[0],-rot[1]];let best=null,bd=9;for(const id of ids){const x=d3.geoDistance(GEO.pts[id],c);if(x<bd){bd=x;best=id}}sel=best;draw();
-  const km=Math.round(bd*6371/100)*100;$("#pick").innerHTML=pickCard(best,km<300?"멈춘 곳 바로 근처":"멈춘 곳에서 약 "+km.toLocaleString("ko-KR")+"km, 가장 가까운 여행지")}
+  const km=Math.round(bd*6371/100)*100;if(km<300){$("#pick").innerHTML=pickCard(best,"멈춘 곳 바로 근처");return}spotInfo(c,best,km,z,"멈춘 곳")}
  const clear=()=>{if(!sel)return;sel=null;const pk=$("#pick");if(pk)pk.innerHTML=""};
  function tick(t){if(!cv.isConnected)return;const dt=last?Math.min(50,Math.max(1,t-last)):16;last=t;
   if(!held&&moving){const r1=lat(rot[1]+vy*dt);if(r1!==rot[1]+vy*dt)vy=0;rot=[rot[0]+vx*dt,r1];vx*=Math.exp(-dt/FRIC);vy*=Math.exp(-dt/250);
@@ -515,7 +547,7 @@ function globe(){loadGeo2();const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,pr
   zoom(f){z=Math.max(1,Math.min(40000,z*f));held=false;if(z>=1.7)loadGeo2();dirty=true},
   tap(x,y){held=false;let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}if(best){sel=best;draw();$("#pick").innerHTML=pickCard(best,"고른 곳");return}
    const ll=inv&&inv(x,y);if(!ll||!isFinite(ll[0])||!isFinite(ll[1])||Math.hypot(x-C,y-C)>R*z)return;bd=9;for(const id of ids){const d=d3.geoDistance(GEO.pts[id],ll);if(d<bd){bd=d;best=id}}if(!best)return;
-   sel=best;draw();const km=Math.round(bd*6371/100)*100;$("#pick").innerHTML=pickCard(best,km<300?"누른 곳 바로 근처":"누른 곳에는 정보가 없어서, 약 "+km.toLocaleString("ko-KR")+"km 떨어진 가장 가까운 여행지예요")},
+   const km=Math.round(bd*6371/100)*100;if(km<300){sel=best;draw();$("#pick").innerHTML=pickCard(best,"누른 곳 바로 근처");return}spotInfo(ll,best,km,z,"누른 곳")},
   release(){held=false;if(z>=TZ){vx=vy=0;moving=false;return}if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
    if(a&&b&&b!==a&&t-b[0]<80){const d=Math.max(16,b[0]-a[0]),m=MAXV/Math.sqrt(z);vx=(b[1]-a[1])/d;vy=(b[2]-a[2])/d*.6;const sp=Math.hypot(vx,vy);if(sp>m){vx*=m/sp;vy*=m/sp}}
    moving=true}});
