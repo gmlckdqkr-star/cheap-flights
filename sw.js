@@ -1,7 +1,7 @@
 // 앱을 홈 화면에 설치할 수 있게 하고, 인터넷이 끊겨도 마지막으로 받은 화면을 보여 주는 파일.
 // 자주 안 바뀌는 파일(여행 정보, 지도, 아이콘)은 저장해 둔 것을 바로 보여 주고 뒤에서 새로 받음.
 // 화면과 가격은 새로 받아 오되, 1.5초 안에 안 오면 저장해 둔 것을 먼저 보여 줌.
-const CACHE = "flight-v19";
+const CACHE = "flight-v20";
 const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "geo.json"];
 const STATIC = /\/(guides|hotels|geo|geo2)\.json$|\.(png|webmanifest)$/;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

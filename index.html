@@ -300,7 +300,7 @@ const pctTxt=v=>v<0?"보통보다 "+(-v)+"% 싸요":v>0?"보통보다 "+v+"% 비
 function offTxt(j){if(j.vsSeason==null)return j.deal?"특가":"비교 자료 없음";return pctTxt(j.vsSeason)}
 function dateLabel(){const f=settings.dateFrom,t=settings.dateTo,sh=s=>s?(+s.slice(5,7))+"/"+(+s.slice(8,10)):"";if(!f&&!t)return"";return(f?sh(f):"지금")+"~"+(t?sh(t):"언제든")}
 const dom=()=>settings.scope==="domestic";
-function condParts(){const p=[],d=dateLabel();p.push(d||"날짜 고르기");if(!dom()&&settings.stops!=="all")p.push(settings.stops==="direct"?"직항만":"경유만");return p}
+function condParts(){const p=[],d=dateLabel();p.push(d||"날짜 고르기");if(!dom()&&cabin==="biz")p.push("비즈니스석");if(!dom()&&settings.stops!=="all")p.push(settings.stops==="direct"?"직항만":"경유만");return p}
 function tools(){const b=$("#openCond");b.textContent="📅 "+condParts().join(" · ");b.classList.toggle("on",filtersOn()||!!settings.dateFrom||!!settings.dateTo||(!dom()&&(origin!=="seoul"||cabin!=="econ")));$("#sort").value=settings.sort||"deal";$("#openGlobe").textContent=dom()?"🗺 지도":"🌏 지구본"}
 function ago(d){const n=Math.floor((new Date(iso(new Date())+"T00:00:00")-new Date(String(d).slice(0,10)+"T00:00:00"))/864e5);return n>=2?` (${n}일 전 값)`:""}
 function head(){if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");return}
@@ -398,6 +398,9 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
+const APP_VER="1.9",APP_DATE="2026년 12월 16일";
+// 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
+const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
 async function saveAlert(v){await(await caches.open("flight-alert")).put(AKEY,new Response(JSON.stringify(v),{headers:{"Content-Type":"application/json"}}))}
 const routeNames=()=>Object.fromEntries(G.map(g=>[g.id,g.name]));
@@ -420,11 +423,12 @@ async function alertCheck(force){if(!G.length||(!force&&Date.now()-lastAC<18e5))
  try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;r.active&&r.active.postMessage("check-deals")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alertCheck()});
 function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
+ const seat=dom()?"":`<div class="sec set"><h3>좌석</h3><div class="lseg" role="group" aria-label="좌석">${pb("c","econ","일반석",cabin==="econ")}${pb("c","biz","비즈니스석",cabin==="biz")}</div><p class="how" style="margin-top:8px">비즈니스석은 서울 출발만 있고, 고른 날짜와 상관없이 가장 싼 날 값을 보여 줘요.</p></div>`;
  const stops=dom()?"":`<div class="sec set"><h3>직항·경유</h3><div class="lseg" role="group" aria-label="직항 경유">${pb("s","all","모두",settings.stops==="all")}${pb("s","direct","직항만",settings.stops==="direct")}</div></div>`;
  open(`<div class="sh"><div><h2 id="sheetTitle">여행 날짜</h2><p class="sub">고르면 바로 반영돼요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="sec set"><div class="dl"><label>가는 날<input type="date" id="df" min="${today}" value="${esc(settings.dateFrom)}"></label><label>오는 날<input type="date" id="dt" min="${esc(settings.dateFrom||today)}" value="${esc(settings.dateTo)}"></label></div>
  <p class="how" style="margin-top:10px">두 날짜를 고르면 그 날짜 왕복 값을 보여 줘요. 딱 맞는 값이 없으면 앞뒤 3일 중 가장 가까운 날로 보여 줘요.</p>
- <button class="go ghost" id="clearDates">날짜 지우기</button><span id="msg" role="status"></span></div>${stops}`)}
+ <button class="go ghost" id="clearDates">날짜 지우기</button><span id="msg" role="status"></span></div>${seat}${stops}`)}
 let GEO=null;
 fetch("geo.json").then(r=>r.json()).then(d=>{GEO=d}).catch(()=>{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
@@ -651,7 +655,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("#openInstall")){installSheet();return}
  if(t.closest("[data-al]")){alertSet(t.closest("[data-al]").dataset.al);return}
  if(t.closest("#openCond")){condSheet();return}
- if(t.closest("#clearDates")){settings.dateFrom="";settings.dateTo="";settings.stops="all";origin="seoul";cabin="econ";all();persist();close();return}
+ if(t.closest("#clearDates")){settings.dateFrom="";settings.dateTo="";settings.stops="all";origin="seoul";all();persist();close();return}
  if(t.closest("#doInstall")){doInstall();return}
 });
 document.addEventListener("input",e=>{if(e.target.id==="pct"){$("#pctv").textContent=e.target.value}else if(e.target.id==="q"){query=e.target.value;clearTimeout(qT);qT=setTimeout(list,150)}});
@@ -662,7 +666,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
 fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.</p>'});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
 const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
-try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin="seoul";cabin="econ";const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
+try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
 fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pricesAt=String(d&&d.updatedAt||"").slice(0,10);all();setTimeout(()=>alertCheck(true),1500)}).catch(()=>{clearTimeout(timer);loadErr=true;all()});
 fetch("deals.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});
 window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}});
