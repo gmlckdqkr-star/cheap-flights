@@ -1,9 +1,9 @@
 // 앱을 홈 화면에 설치할 수 있게 하고, 인터넷이 끊겨도 마지막으로 받은 화면을 보여 주는 파일.
 // 항상 새로 받아 오되, 4초 안에 안 오면 저장해 둔 것을 먼저 보여 줌.
-const CACHE = "flight-v16";
+const CACHE = "flight-v17";
 const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "geo.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "flight-alert").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
@@ -13,3 +13,23 @@ self.addEventListener("fetch", e => {
   const late = new Promise(res => setTimeout(() => saved().then(m => m && res(m)), 4000));
   e.respondWith(Promise.race([net, late]).catch(() => saved().then(m => m || Response.error())));
 });
+
+// 특가 알림: 새 특가가 있으면 폰 알림을 띄움 (주기적 백그라운드 확인 또는 앱을 열 때)
+const AKEY = "./__alert-cfg";
+async function getCfg() { const r = await (await caches.open("flight-alert")).match(AKEY); return r ? r.json() : null; }
+async function setCfg(v) { await (await caches.open("flight-alert")).put(AKEY, new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } })); }
+async function checkDeals() {
+  const cfg = await getCfg(); if (!cfg || !cfg.on) return;
+  let d; try { d = await (await fetch("deals.json?ts=" + Date.now(), { cache: "no-store" })).json(); } catch (e) { return; }
+  if (!Array.isArray(d)) return;
+  const seen = new Set(cfg.seen || []), names = cfg.names || {}, fav = cfg.fav || [];
+  const fresh = d.filter(x => x && x.key && !seen.has(x.key) && (cfg.scope !== "fav" || fav.includes(x.route)));
+  d.forEach(x => x && x.key && seen.add(x.key)); cfg.seen = [...seen].slice(-500); await setCfg(cfg);
+  if (!fresh.length) return;
+  const money = x => x.currency === "KRW" ? Number(x.price).toLocaleString("ko-KR") + "원" : x.price + " " + (x.currency || "");
+  const body = fresh.slice(0, 3).map(x => `${names[x.route] || x.route} ${money(x)}${x.dates ? " (" + x.dates + ")" : ""}`).join("\n") + (fresh.length > 3 ? `\n외 ${fresh.length - 3}곳` : "");
+  await self.registration.showNotification(fresh.length === 1 ? "새 특가가 떴어요" : `새 특가 ${fresh.length}곳`, { body, icon: "icon-192.png", tag: "deals" });
+}
+self.addEventListener("periodicsync", e => { if (e.tag === "deals") e.waitUntil(checkDeals()); });
+self.addEventListener("message", e => { if (e.data === "check-deals") e.waitUntil(checkDeals()); });
+self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { for (const w of ws) if ("focus" in w) return w.focus(); return clients.openWindow("./"); })); });

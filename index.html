@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CH 어디 갈까</title>
-<meta name="theme-color" content="#2147d6">
+<meta name="theme-color" content="#4a6296">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CH 어디 갈까">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f0eb,#0e1118);--card:light-dark(#ffffff,#181c26);--ink:light-dark(#141821,#eef0f4);--mute:light-dark(#5f6675,#a0a7b6);--line:light-dark(#e3dfd6,#272d3b);--soft:light-dark(#f6f4ef,#1f2430);--sky:#2147d6;--sky2:#1836a8;--sun:#ff5f36;--good:light-dark(#0b7a5c,#45d3a6);--link:light-dark(#2147d6,#8fa8ff)}
-@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#f2f0eb;--card:#fff;--ink:#141821;--mute:#5f6675;--line:#e3dfd6;--soft:#f6f4ef;--good:#0b7a5c;--link:#2147d6}.off{background:#eceef3}.track{background:#ebe7df}.track .fill{background:linear-gradient(90deg,#bfe6d8,#f3d9c6)}.tag{background:#e8edff}.tag.pk{background:#fff0e9}.note{background:#fff4ef}}
+:root{color-scheme:light dark;--bg:light-dark(#ebe8e1,#121519);--card:light-dark(#f7f5f0,#1a1e25);--ink:light-dark(#2b2f37,#d4d7dd);--mute:light-dark(#6a707c,#959baa);--line:light-dark(#dcd7cc,#2a303b);--soft:light-dark(#f0ede6,#20252e);--sky:#4a6296;--sky2:#3c527f;--sun:#c9785c;--good:light-dark(#3d7a66,#7dbfa8);--link:light-dark(#4a6296,#a3b2d6)}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ebe8e1;--card:#f7f5f0;--ink:#2b2f37;--mute:#6a707c;--line:#dcd7cc;--soft:#f0ede6;--good:#3d7a66;--link:#4a6296}.off{background:#eceef3}.track{background:#ebe7df}.track .fill{background:linear-gradient(90deg,#bfe6d8,#f3d9c6)}.tag{background:#e8edff}.tag.pk{background:#fff0e9}.note{background:#fff4ef}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.top.np{padding-bottom:22px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
@@ -27,7 +27,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 .brand{font-weight:700;font-size:15px;opacity:.95;display:flex;gap:8px;align-items:center}
 .icons{display:flex;gap:6px;flex-wrap:wrap}
 .ib{background:rgba(255,255,255,.16);border:0;border-radius:12px;color:#fff;min-height:44px;padding:0 12px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
-:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+:focus-visible{outline:3px solid #dcc07e;outline-offset:2px}
 .head{font-size:clamp(30px,8.5vw,46px);margin:16px 0 6px;letter-spacing:-.02em}
 .lede{margin:0;font-size:15px;opacity:.92}
 .segs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -235,7 +235,7 @@ const PEAKS=[["2026-12-19","2027-01-03","연말연시"],["2027-02-05","2027-02-0
 // 비행 시간(분). 안내 문구에서 읽되, 직항이 없거나 경유가 기본인 곳은 대표 경유 시간.
 const FLY_FIX={larnaca:18*60,lasvegas:13*60,penang:640,maldives:12*60};
 let G=[],GI={},H={},routes={},deals=[],best=null,saveT=null,qT=null;
-let settings={pct:25,stops:"all",dateFrom:"",dateTo:"",sort:"deal",fav:[],people:2,scope:"abroad"};
+let settings={pct:25,stops:"all",dateFrom:"",dateTo:"",sort:"deal",fav:[],people:2,scope:"abroad",alert:""};
 let pricesAt="";
 const AUTO=/\.github\.io$/.test(location.hostname);
 let origin="seoul",cabin="econ",region="전체",query="";
@@ -398,7 +398,33 @@ function setSheet(){
  <div class="sec set"><h3>특가 기준</h3><label for="pct"><span>그 시기 보통 값보다 <b id="pctv">${settings.pct}</b>% 이상 싸면 특가</span></label><input type="range" id="pct" min="10" max="50" step="5" value="${settings.pct}">
  <p class="how">비수기는 비수기끼리, 성수기는 성수기끼리 비교해요. 너무 짧거나(해외 2박, 국내 1박 미만) 30박 넘는 일정은 빼요.</p><span id="msg" role="status"></span></div>
  <div class="sec"><h3>특가 기록</h3>${deals.length?`<ul class="ol">${deals.slice(-30).reverse().map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}${d.cabin==="biz"?" · 비즈니스":""}${d.origin==="jeju"?" · 제주 출발":""}${d.vsSeason!=null?" · "+esc(pctTxt(d.vsSeason)):""}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요. 매일 자동으로 값을 받기 시작하면 쌓여요.</p>'}</div>
- <div class="sec"><h3>앱 설치</h3>${inst}</div>`)}
+ <div class="sec set"><h3>특가 알림</h3><div class="lseg" role="group" aria-label="특가 알림">${[["","끄기"],["all","모든 특가"],["fav","찜한 곳만"]].map(([v,t])=>`<button data-al="${v}" aria-pressed="${settings.alert===v}">${t}</button>`).join("")}</div>
+ <p class="how" style="margin-top:8px">새 특가가 뜨면 폰 알림으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요. 폰이 허락하면 앱을 열지 않아도 알려 주고, 그렇지 않은 폰에서는 앱을 열 때 알려 줘요.</p><span id="amsg" role="status"></span></div>
+ <div class="sec"><h3>앱 설치</h3>${inst}</div>
+ <div class="sec"><h3>버전 정보</h3><ul class="ol"><li>앱 버전 <b>${APP_VER}</b> · ${APP_DATE} 업데이트</li><li>항공권 값 받은 날 ${esc(pricesAt||"아직 없음")}</li><li>지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</li></ul></div>`)}
+const APP_VER="1.6",APP_DATE="2026년 12월 16일";
+// 특가 알림: 설정은 페이지와 서비스 워커가 함께 읽는 저장소(flight-alert)에 둔다
+const AKEY="./__alert-cfg";
+async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
+async function saveAlert(v){await(await caches.open("flight-alert")).put(AKEY,new Response(JSON.stringify(v),{headers:{"Content-Type":"application/json"}}))}
+const routeNames=()=>Object.fromEntries(G.map(g=>[g.id,g.name]));
+async function alertSet(v){const m=t=>{const e=$("#amsg");if(e)e.textContent=t};
+ const mark=()=>document.querySelectorAll("[data-al]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.al===settings.alert));
+ if(!v){settings.alert="";persist();mark();const c=await alertCfg();if(c){c.on=false;await saveAlert(c)}
+  try{const r=await navigator.serviceWorker.ready;r.periodicSync&&await r.periodicSync.unregister("deals")}catch(e){}m("알림을 껐어요.");return}
+ if(!("Notification" in window)||!("serviceWorker" in navigator)||!window.caches){m("이 브라우저는 알림을 지원하지 않아요. 앱을 홈 화면에 설치하면 될 수 있어요.");return}
+ let perm=Notification.permission;if(perm!=="granted"){try{perm=await Notification.requestPermission()}catch(e){perm="denied"}}
+ if(perm!=="granted"){m("폰에서 알림 허용이 꺼져 있어서 알림을 켤 수 없어요.");return}
+ const old=await alertCfg(),seen=new Set(old&&old.seen||[]);deals.forEach(d=>d&&d.key&&seen.add(d.key));
+ settings.alert=v;persist();mark();await saveAlert({on:true,scope:v,fav:settings.fav,names:routeNames(),seen:[...seen].slice(-500)});
+ try{const r=await navigator.serviceWorker.ready;
+  if(r.periodicSync){let ok=true;try{const st=await navigator.permissions.query({name:"periodic-background-sync"});ok=st.state==="granted"}catch(e){}if(ok)await r.periodicSync.register("deals",{minInterval:12*3600e3}).catch(()=>{})}
+  await r.showNotification("특가 알림이 켜졌어요",{body:v==="fav"?"찜한 곳에 새 특가가 뜨면 알려 드릴게요.":"새 특가가 뜨면 알려 드릴게요.",icon:"icon-192.png",tag:"deals-on"})}catch(e){}
+ m(v==="fav"?"찜한 곳 특가 알림을 켰어요.":"모든 특가 알림을 켰어요.")}
+async function alertCheck(){if(!settings.alert||!("serviceWorker" in navigator)||!window.caches)return;if(window.Notification&&Notification.permission!=="granted")return;
+ const c=await alertCfg();if(!c||!c.on)return;c.scope=settings.alert;c.fav=settings.fav;c.names=routeNames();await saveAlert(c);
+ try{const r=await navigator.serviceWorker.ready;r.active&&r.active.postMessage("check-deals")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alertCheck()});
 function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
  const abroad=dom()?"":`<div class="sec set"><h3>출발 공항</h3><div class="lseg" role="group" aria-label="출발 공항">${pb("o","seoul","서울",origin==="seoul")}${pb("o","jeju","제주",origin==="jeju")}</div>
  <h3>좌석</h3><div class="lseg" role="group" aria-label="좌석">${pb("c","econ","이코노미",cabin==="econ")}${pb("c","biz","비즈니스",cabin==="biz")}</div>
@@ -411,7 +437,7 @@ function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${
 let GEO=null;
 fetch("geo.json").then(r=>r.json()).then(d=>{GEO=d}).catch(()=>{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
-const pal=()=>isDark()?{sea:"#132241",land:"#33405a",near:"#222b3f",edge:"#4b5976",dot:"#9fb3ff",deal:"#ff6a43",ink:"#eef0f4",sel:"#ffd166",halo:"#0e1118"}:{sea:"#d3e2ff",land:"#fbf7ee",near:"#e8ecf3",edge:"#a9b4c9",dot:"#2147d6",deal:"#ff5f36",ink:"#141821",sel:"#ff5f36",halo:"#ffffff"};
+const pal=()=>isDark()?{sea:"#18223a",land:"#353e52",near:"#232a3a",edge:"#4b5670",dot:"#93a3cc",deal:"#d4876a",ink:"#d4d7dd",sel:"#dcc07e",halo:"#121519"}:{sea:"#d2dbe8",land:"#f4f0e6",near:"#e4e7ec",edge:"#a9b2c3",dot:"#4a6296",deal:"#c9785c",ink:"#2b2f37",sel:"#c9785c",halo:"#f7f5f0"};
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pickCard(id,note){const g=GI[id];if(!g)return"";const j=judge(id);
  const line=ground(g)?`🚆 ${esc(g.flight)}`:j.price!=null?`<b>${esc(won(j.price,j.blk.currency))}</b> · ${esc(offTxt(j))}${j.blk.dates?" · "+esc(j.blk.dates):""}`:"항공권 값 없음";
@@ -614,6 +640,7 @@ document.addEventListener("click",e=>{const t=e.target;
  const cb=t.closest("[data-c]");if(cb){cabin=cb.dataset.c;persist();document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b===cb));if(cabin==="biz"&&origin==="jeju"){origin="seoul";document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o==="seoul"))}all();return}
  if(t.closest("#openSet")){setSheet();return}
  if(t.closest("#openInstall")){installSheet();return}
+ if(t.closest("[data-al]")){alertSet(t.closest("[data-al]").dataset.al);return}
  if(t.closest("#openCond")){condSheet();return}
  if(t.closest("#clearDates")){settings.dateFrom="";settings.dateTo="";settings.stops="all";origin="seoul";cabin="econ";all();persist();close();return}
  if(t.closest("#doInstall")){doInstall();return}
@@ -626,8 +653,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
 fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요.</p>'});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
 const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
-try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad"};origin=v.origin==="jeju"?"jeju":"seoul";cabin=v.cabin==="biz"&&origin!=="jeju"?"biz":"econ";const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
-fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pricesAt=String(d&&d.updatedAt||"").slice(0,10);all()}).catch(()=>{clearTimeout(timer);$("#pcity").textContent="가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요"});
+try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin=v.origin==="jeju"?"jeju":"seoul";cabin=v.cabin==="biz"&&origin!=="jeju"?"biz":"econ";const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
+fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pricesAt=String(d&&d.updatedAt||"").slice(0,10);all();setTimeout(alertCheck,1500)}).catch(()=>{clearTimeout(timer);$("#pcity").textContent="가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요"});
 fetch("deals.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});
 window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}});
 }
