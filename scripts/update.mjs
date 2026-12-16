@@ -78,7 +78,6 @@ async function cheapest(origin, codes) {
 async function byMonth(origin, dest) {
   const j = await get("/aviasales/v3/grouped_prices", { origin, destination: dest, currency: CUR, group_by: "month", one_way: "false", market: "kr" });
   await sleep(250);
-  if (!globalThis.__dbg && j) { globalThis.__dbg = 1; const e = Object.entries(j.data || {}).slice(0, 4); await import("node:fs/promises").then(f => f.writeFile("debug-grouped.json", JSON.stringify({ origin, dest, keys: Object.keys(j), n: Object.keys(j.data || {}).length, sample: e }, null, 1))); }
   const d = j && j.data && typeof j.data === "object" ? j.data : {};
   return Object.entries(d).map(([k, v]) => ({ m: k.slice(0, 7), v: v || {} })).filter(x => /^\d{4}-\d{2}$/.test(x.m) && +x.v.price > 0).sort((a, b) => a.m < b.m ? -1 : 1);
 }
