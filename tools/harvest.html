@@ -1,12 +1,12 @@
 <!doctype html><meta charset="utf-8"><title>harvest</title>
-<body><p id="st">start</p><pre id="out"></pre>
+<body><p id="st">start</p><pre id="log"></pre><pre id="out"></pre>
 <script>
-const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const log=m=>{document.querySelector("#log").textContent=(m+"\n"+document.querySelector("#log").textContent).slice(0,1500)},$=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[1]-a[1])*t,dg=(b[0]-a[0])*t,x=Math.sin(dl/2)**2+Math.cos(a[1]*t)*Math.cos(b[1]*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 let lastN=0;async function nom(q,vb){const d=Date.now()-lastN;if(d<1100)await wait(1100-d);lastN=Date.now();
  const u="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=ko&extratags=1&q="+encodeURIComponent(q)+(vb?"&bounded=1&viewbox="+vb:"");
- for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return await r.json();}catch(e){}await wait(2500)}return []}
-async function J(u){for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return await r.json()}catch(e){}await wait(1500)}return {}}
+ for(let i=0;i<3;i++){try{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(r.ok)return await r.json();log("nom "+r.status)}catch(e){log("nom "+e.name)}await wait(2500)}return []}
+async function J(u){for(let i=0;i<3;i++){try{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(r.ok)return await r.json();log("J "+r.status+" "+u.slice(8,40))}catch(e){log("J "+e.name+" "+u.slice(8,40))}await wait(1500)}return {}}
 const PREF={boundary:9,highway:4,railway:4,place:3};
 const pick=(rs,c,lim)=>{let best=null,bs=1e9;for(const r of rs||[]){const p=[+r.lon,+r.lat];if(!(km(p,c)<=lim))continue;const s=(PREF[r.category]??0)*10+(r.place_rank||0)/10;if(s<bs){bs=s;best=r}}return best};
 async function wdEnts(ids){if(!ids.length)return {};const j=await J("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids="+ids.join("|"));return j.entities||{}}
