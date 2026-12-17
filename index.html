@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CH 어디 갈까</title>
-<meta name="theme-color" content="#4a6296">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#53668c"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#242b38">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CH 어디 갈까">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,28 +14,28 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ebe8e1,#121519);--card:light-dark(#f7f5f0,#1a1e25);--ink:light-dark(#2b2f37,#d4d7dd);--mute:light-dark(#5f6571,#959baa);--line:light-dark(#dcd7cc,#2a303b);--soft:light-dark(#f0ede6,#20252e);--sky:#4a6296;--sky2:#3c527f;--sun:#a85a42;--good:light-dark(#3d7a66,#7dbfa8);--link:light-dark(#4a6296,#a3b2d6)}
-@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ebe8e1;--card:#f7f5f0;--ink:#2b2f37;--mute:#5f6571;--line:#dcd7cc;--soft:#f0ede6;--good:#3d7a66;--link:#4a6296}.off{background:#eceef3}.track{background:#ebe7df}.track .fill{background:linear-gradient(90deg,#bfe6d8,#f3d9c6)}.tag{background:#e8edff}.tag.pk{background:#fff0e9}.note{background:#fff4ef}}
+:root{color-scheme:light dark;--bg:light-dark(#ebe8e1,#18191d);--card:light-dark(#f3f0e9,#1f2126);--ink:light-dark(#383b42,#c5c6c9);--mute:light-dark(#5c6069,#969aa3);--line:light-dark(#dad5ca,#30333a);--soft:light-dark(#eeebe4,#262930);--sky:light-dark(#53668c,#8f9cba);--sky2:light-dark(#44567a,#313a4c);--hdr:light-dark(#53668c,#242b38);--hdr-ink:light-dark(#f4f2ec,#cfd0d4);--on:light-dark(#f4f2ec,#18191d);--sun:light-dark(#8f5544,#c99a86);--good:light-dark(#356a59,#8fb5a6);--link:light-dark(#4b5f88,#9fabc4)}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ebe8e1;--card:#f3f0e9;--ink:#383b42;--mute:#5c6069;--line:#dad5ca;--soft:#eeebe4;--sky:#53668c;--sky2:#44567a;--hdr:#53668c;--hdr-ink:#f4f2ec;--on:#f4f2ec;--sun:#8f5544;--good:#356a59;--link:#4b5f88}.off{background:#e6e3dc}.track{background:#e4e0d7}.track .fill{background:linear-gradient(90deg,#c8dcd2,#ebd9cd)}.tag{background:#e3e6ec}.tag.pk{background:#f1e5de}.note{background:#f3e9e2}.seg button{color:#e3e6ee}.seg button[aria-pressed=true]{background:#f4f2ec}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.top.np{padding-bottom:22px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
-button,input,select{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 a{color:var(--link)}
 h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.top{background:var(--sky);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 68px}
+.top{background:var(--hdr);color:var(--hdr-ink);padding:calc(14px + env(safe-area-inset-top)) 0 68px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .brand{font-weight:700;font-size:15px;opacity:.95;display:flex;gap:8px;align-items:center}
 .icons{display:flex;gap:6px;flex-wrap:wrap}
-.ib{background:rgba(255,255,255,.16);border:0;border-radius:12px;color:#fff;min-height:44px;padding:0 12px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
+.ib{background:rgba(255,255,255,.12);border:0;border-radius:12px;color:inherit;min-height:44px;padding:0 12px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
 :focus-visible{outline:3px solid #dcc07e;outline-offset:2px}
 .head{font-size:clamp(30px,8.5vw,46px);margin:16px 0 6px;letter-spacing:-.02em}
 .lede{margin:0;font-size:15px;opacity:.92}
 .segs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .seg{display:inline-flex;background:var(--sky2);border-radius:14px;padding:4px}
-.seg button{background:transparent;border:0;color:#d5ddff;border-radius:10px;min-height:44px;padding:0 14px;font-weight:500;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed=true]{background:#fff;color:var(--sky2)}
-.pass{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--card);color:var(--ink);border-radius:20px;margin:-52px 0 0;box-shadow:0 14px 40px rgba(15,25,70,.18);overflow:hidden;cursor:pointer;border:0;text-align:left;width:100%;padding:0;position:relative}
+.seg button{background:transparent;border:0;color:light-dark(#e3e6ee,#b4bac6);border-radius:10px;min-height:44px;padding:0 14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:light-dark(#f4f2ec,#c5c8cf);color:var(--sky2)}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--card);color:var(--ink);border-radius:20px;margin:-52px 0 0;box-shadow:0 14px 40px rgba(40,36,30,.14);overflow:hidden;cursor:pointer;border:0;text-align:left;width:100%;padding:0;position:relative}
 .pl{padding:16px 18px 14px}
 .pr{padding:16px 18px;border-left:2px dashed var(--line);display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;background:var(--soft)}
 .plabel{font-size:12px;color:var(--mute);font-weight:500}
@@ -46,10 +46,10 @@ h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 .pmeta{font-size:13px;color:var(--mute);margin-top:6px}
 .pprice{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
 .porig{font-size:12px;color:var(--mute);white-space:nowrap}
-.off{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:light-dark(#eceef3,#2a3040);color:var(--mute);white-space:nowrap}
-.off.deal{background:var(--sun);color:#fff}
+.off{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:light-dark(#e6e3dc,#2b2e35);color:var(--mute);white-space:nowrap}
+.off.deal{background:var(--sun);color:var(--on)}
 @media(max-width:560px){.pass{grid-template-columns:1fr}.pr{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 18px}.pr .plabel{display:none}}
-main{padding:16px 0 60px}
+main{padding:16px 0 calc(60px + env(safe-area-inset-bottom))}
 .search{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .tbtn,.sel{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 12px;font-size:14px;font-weight:500;cursor:pointer}
@@ -57,7 +57,7 @@ main{padding:16px 0 60px}
 .lseg{display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:3px}
 .lseg button{border:0;background:transparent;border-radius:9px;min-height:44px;padding:0 10px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
 .lseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:12px 16px 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -72,21 +72,21 @@ main{padding:16px 0 60px}
 .cr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .cl{flex:1 1 auto}
 .cn{font-size:18px;font-weight:700;display:block}
-.cc{font-size:12px;color:var(--mute);display:block;margin-top:1px}
+.cc{font-size:13px;color:var(--mute);display:block;margin-top:1px}
 .cp{flex:none;text-align:right;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .cp b{font-size:17px;white-space:nowrap}
 .cp small{font-size:12px;color:var(--mute);white-space:nowrap}
 .cp .off{font-size:12px}
 .cm{font-size:13px;color:var(--mute);margin-top:8px}
-.track{position:relative;height:8px;border-radius:8px;background:light-dark(#ebe7df,#262b38);margin:14px 6px 6px}
-.track .fill{position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,light-dark(#bfe6d8,#1f4b3f),light-dark(#f3d9c6,#4a3326))}
+.track{position:relative;height:8px;border-radius:8px;background:light-dark(#e4e0d7,#2a2d33);margin:14px 6px 6px}
+.track .fill{position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,light-dark(#c8dcd2,#2d4039),light-dark(#ebd9cd,#43362f))}
 .tick{position:absolute;top:-4px;width:2px;height:16px;background:var(--mute);border-radius:2px;transform:translateX(-1px)}
 .tick.u{background:var(--sky)}
 .dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%)}
 .deal .dot{background:var(--sun)}
 .legend{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin:0 4px 2px 0;background:light-dark(#e8edff,#243055);color:var(--link)}
-.tag.pk{background:light-dark(#fff0e9,#47271d);color:var(--sun)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin:0 4px 2px 0;background:light-dark(#e3e6ec,#272d3a);color:var(--link)}
+.tag.pk{background:light-dark(#f1e5de,#3a2b25);color:var(--sun)}
 .sheet{position:fixed;inset:0;z-index:20;display:none}
 .sheet.open{display:block}
 .scrim{position:absolute;inset:0;background:rgba(8,12,24,.5)}
@@ -110,8 +110,8 @@ main{padding:16px 0 60px}
 .fly{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 2px}
 .fly b{font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.spot{margin-top:12px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08))}.spot h3{margin:0 0 4px;font-size:17px}.spot p{margin:6px 0;line-height:1.55}.spot .long{max-height:60vh;overflow:auto;margin-top:10px;padding-right:4px}.spot h4{margin:14px 0 4px;font-size:15px}.spot img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:8px 0}
-.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--sky);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px}
+.spot{margin-top:12px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08))}.spot h3{margin:0 0 4px;font-size:17px}.spot p{margin:6px 0;line-height:1.55}.spot .long{margin-top:10px}.spot h4{margin:14px 0 4px;font-size:15px}.spot img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:8px 0}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--sky);color:var(--on)!important;text-decoration:none;font-weight:700;font-size:14px}
 .lnk.ghost{background:var(--soft);color:var(--link)!important;border:1px solid var(--line)}
 .stays{display:grid;gap:10px}
 .stay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
@@ -125,7 +125,7 @@ main{padding:16px 0 60px}
 .foods{display:grid;gap:8px}
 .food{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
 .fn{font-weight:700;background:var(--soft);border-radius:10px;padding:4px 10px;font-size:14px;max-width:11em}
-.note{font-size:14px;border-left:3px solid var(--sun);padding:6px 10px;background:light-dark(#fff4ef,#2a1e1a);border-radius:6px;margin:10px 0}
+.note{font-size:14px;border-left:3px solid var(--sun);padding:6px 10px;background:light-dark(#f3e9e2,#2a2421);border-radius:6px;margin:10px 0}
 .src{font-size:13px;color:var(--mute)}
 .src a{margin-right:8px}
 .set label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
@@ -138,16 +138,16 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 .wl label{justify-content:flex-start;font-size:15px}
 .rg{font-size:13px;color:var(--mute);margin:12px 0 0;display:flex;justify-content:space-between;align-items:center}
 .lk{background:none;border:0;color:var(--link);font-size:13px;min-height:44px;cursor:pointer}
-.go{background:var(--sun);color:#fff;border:0;border-radius:14px;min-height:50px;width:100%;font-weight:700;font-size:16px;cursor:pointer;margin-top:12px}
+.go{background:var(--sun);color:var(--on);border:0;border-radius:14px;min-height:50px;width:100%;font-weight:700;font-size:16px;cursor:pointer;margin-top:12px}
 .go.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
-#msg{display:block;font-size:14px;color:var(--good);margin-top:8px;min-height:20px}
+#msg,#amsg{display:block;font-size:14px;color:var(--good);margin-top:8px;min-height:20px}
 .how{font-size:14px;color:var(--mute)}
 .steps{margin:6px 0 0;padding-left:20px}
 .steps li{margin:6px 0}
 .empty{text-align:center;color:var(--mute);padding:30px 0}
 .card{transition:transform .12s ease,border-color .12s ease}
 .card:active{transform:scale(.985)}
-@media(hover:hover){.card:hover{border-color:light-dark(#c9c3b6,#3a4152)}}
+@media(hover:hover){.card:hover{border-color:light-dark(#c9c3b6,#3c3f47)}}
 .card.deal{border-color:var(--sun)}
 .sk{height:104px;border-radius:18px;background:linear-gradient(90deg,var(--card) 0%,var(--soft) 50%,var(--card) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;border:1px solid var(--line)}
 @keyframes sk{to{background-position:-200% 0}}
@@ -164,7 +164,7 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 .sight a{font-size:12px}
 .fresh{font-size:12px;color:var(--mute);margin-left:2px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
+.acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer}
 .acts button[aria-pressed=true]{border-color:var(--sun);color:var(--sun)}
 .ppl{display:flex;gap:6px;margin:8px 0 12px}
 .ppl button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;font-size:14px;cursor:pointer}
@@ -177,7 +177,7 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 </head>
 <body>
 <div class="top"><div class="wrap">
- <div class="bar"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>CH 어디 갈까</div>
+ <div class="bar"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>CH 어디 갈까</div>
  <div class="icons"><button class="ib" id="openSet">설정</button></div></div>
  <h1 class="head" id="head">항공권 살펴보는 중</h1>
  <p class="lede" id="lede">그 시기 보통 값보다 많이 싸면 알려 드려요</p>
@@ -332,7 +332,7 @@ function list(){
   const right=ground(g)?`<small>${g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"} ${esc(flyTxt(g))}</small>`:has?`<b>${esc(won(j.price,b.currency))}</b><span class="off${j.deal?" deal":""}">${esc(offTxt(j))}</span>`:`<small>${j.past?"찾아 둔 날짜가 지났어요":j.blk&&j.blk.nodate?"고른 날짜엔 값이 없어요":"값 없음"}</small>`;
   const meta=has?[b.dates?esc(b.dates):"",j.d?j.d.nights+"박":"",b.stops?esc(stopShort(b.stops)):""].filter(Boolean).join(" · "):"";
   const tags=j.odd?'<span class="tag pk">일정이 너무 짧거나 길어요</span>':"";
-  return`<button class="card${has?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 눌러 ♡ 찜하기를 눌러 보세요.":(region==="특가만"?"지금은 특가가 없어요. 새 특가가 뜨면 알려 드릴게요.":"맞는 여행지가 없어요."+(filtersOn()?" 위의 날짜 버튼에서 조건을 넓혀 보세요.":""))}</p>`}
+  return`<button class="card${has||ground(g)?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 열고 ♡ 찜하기를 눌러 보세요.":(region==="특가만"?"지금은 특가가 없어요. 새 특가가 뜨면 알려 드릴게요.":"맞는 여행지가 없어요."+(filtersOn()?" 위의 날짜 버튼에서 조건을 넓혀 보세요.":""))}</p>`}
 function all(){tools();chips();if(!G.length)return;loadDates();head();list()}
 let lastFocus=null;
 function open(html){if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;try{history.pushState({sheet:1},"")}catch(e){}}$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open");$(".panel").scrollTop=0;document.body.style.overflow="hidden";const m=document.querySelector("main");if(m)m.inert=true;const x=$("#sheet .x");x&&x.focus()}
@@ -351,7 +351,7 @@ function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
  ${j.odd?`<p class="note">${j.d.nights}박 일정이라 특가로 치지 않았어요.</p>`:""}${!j.match?`<p class="note">고른 직항·경유 조건과 다른 값이에요.</p>`:""}${j.match&&!matchDates(j.d)?`<p class="note">고른 날짜 밖의 값이라 특가로 치지 않았어요.</p>`:""}
  ${searchBtns(id,o,c,j.d,b)}<p class="src" style="margin-top:8px">${b.source==="tp"&&b.priceAt?"가격 자료 "+esc(md(b.priceAt))+" 기준":b.pageUpdated?"가격 자료 "+esc(md(b.pageUpdated)||b.pageUpdated)+" 기준":""}</p></div>`}
 function searchBtns(id,o,c,d,b){const s=searchUrl(id,o,c,d),own=settings.dateFrom&&settings.dateTo;
- const a=[];if(s)a.push(`<a class="lnk" href="${esc(s)}" target="_blank" rel="noopener">카약에서 예매하기 ↗</a>`);
+ const a=[];if(s)a.push(`<a class="lnk" href="${esc(s)}" target="_blank" rel="noopener">카약에서 찾아보기 ↗</a>`);
  return a.length?`<div class="btns">${a.join("")}</div>`:""}
 function staysBlock(id){const h=H[id];if(!h||!h.stays||!h.stays.length)return`<div class="sec"><h3>추천 숙소</h3><p class="how">아직 숙소 자료가 없어요.</p></div>`;
  const asOf=/^\d{4}-\d{2}-\d{2}/.test(h.asOf||"")?(+h.asOf.slice(0,4))+"년 "+(+h.asOf.slice(5,7))+"월 "+(+h.asOf.slice(8,10))+"일":"";const old=!asOf||Date.now()-Date.parse(h.asOf.slice(0,10))>30*864e5;
@@ -368,10 +368,10 @@ function budget(id){const j=judge(id),n=settings.people,st=cheapStay(id);
  <p class="how" style="margin-top:8px">${st?"아래 숙소 가운데 가장 싼 곳을 2명에 방 1개로 잡았어요."+(st.old?" 숙소 값은 지난 가격이라 지금과 다를 수 있어요.":"")+" ":""}식비·교통비는 빠져 있어요.</p></div>`}
 async function share(id){const g=GI[id],j=judge(id),u=searchUrl(id,origin,cabin,j.d);
  const text=ground(g)?`${g.name} · ${g.code}, ${g.flight} · CH 어디 갈까`:`${g.name} 왕복 ${j.won!=null?won(j.price,j.blk.currency):"값 없음"}${j.blk&&j.blk.dates?" ("+j.blk.dates+")":""} · CH 어디 갈까`;
- try{if(navigator.share){await navigator.share({title:g.name+" 항공권",text,url:u||undefined});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{if(navigator.share){await navigator.share({title:g.name+(ground(g)?" 가는 법":" 항공권"),text,url:u||undefined});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(text+(u?"\n"+u:""));($("#shmsg")||{}).textContent="복사했어요. 카톡 등에 붙여 넣으면 돼요."}catch(e){($("#shmsg")||{}).textContent=text}}
 function detail(id){const g=GI[id];if(!g)return;
- const dom=g.region==="국내";const cur=dom?"항공권 (김포 출발)":cabin==="biz"?"비즈니스석 (서울 출발)":origin==="jeju"?"제주 출발 이코노미":"서울 출발 이코노미";const others=[["seoul","econ","서울 출발 이코노미"],["seoul","biz","비즈니스석 (서울 출발)"],["jeju","econ","제주 출발 이코노미"]].filter(x=>x[2]!==cur&&!(dom&&x[1]==="biz")&&!(id==="jejudo"&&x[0]==="jeju"));
+ const dom=g.region==="국내";const cur=dom?"항공권 (김포 출발)":cabin==="biz"?"비즈니스석 (서울 출발)":origin==="jeju"?"제주 출발 일반석":"서울 출발 일반석";const others=[["seoul","econ","서울 출발 일반석"],["seoul","biz","비즈니스석 (서울 출발)"],["jeju","econ","제주 출발 일반석"]].filter(x=>x[2]!==cur&&!(dom&&x[1]==="biz")&&!(id==="jejudo"&&x[0]==="jeju"));
  const go=waysSec(g);
  open(`<div class="sh"><div><h2 id="sheetTitle">${esc(g.name)}</h2><p class="sub">${esc(g.region)} · ${esc(g.code)}</p><p class="sub">${ground(g)?(g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"):"✈"} ${esc(g.flight)}</p><p class="sub">추천 시기: ${esc(g.season)}</p><div class="acts">${favBtn(id)}<button data-share="${esc(id)}">공유하기</button></div><span id="shmsg" role="status" class="how"></span></div><button class="x" data-close aria-label="닫기">×</button></div>
  <nav class="jump" aria-label="바로가기"><button data-jump="j-fly">${ground(g)?"가는 법":"항공권"}</button>${hasStays(id)?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-sight">명소</button>${GEO&&GEO.pts[id]?'<button data-jump="j-map">지도</button>':""}<button data-jump="j-know">알아 둘 것</button></nav>
@@ -388,7 +388,7 @@ function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.mi
  const MIN=256*2**3/(2*Math.PI),MAX=256*2**18/(2*Math.PI);let sx=256*2**lv/(2*Math.PI),lc=ll[0]*Math.PI/180,pc=mercY(ll[1]),rq=0;
  const O=()=>[W/2-sx*lc,H/2+sx*pc],redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw);osmNote(ctx,W,H);
-  const x=ox+sx*ll[0]*Math.PI/180,y=oy-sx*mercY(ll[1]);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle=P.deal;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();label(ctx,P,name,x+12,y+5,"700 14px system-ui,sans-serif")}
+  const x=ox+sx*ll[0]*Math.PI/180,y=oy-sx*mercY(ll[1]);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle=P.deal;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=P.halo;ctx.stroke();label(ctx,P,name,x+12,y+5,"700 14px system-ui,sans-serif")}
  gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},zi,zo);
  draw()}
 function setSheet(){
@@ -398,7 +398,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="1.9",APP_DATE="2026년 12월 16일";
+const APP_VER="2.0",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -425,14 +425,14 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
  const seat=dom()?"":`<div class="sec set"><h3>좌석</h3><div class="lseg" role="group" aria-label="좌석">${pb("c","econ","일반석",cabin==="econ")}${pb("c","biz","비즈니스석",cabin==="biz")}</div><p class="how" style="margin-top:8px">비즈니스석은 서울 출발만 있고, 고른 날짜와 상관없이 가장 싼 날 값을 보여 줘요.</p></div>`;
  const stops=dom()?"":`<div class="sec set"><h3>직항·경유</h3><div class="lseg" role="group" aria-label="직항 경유">${pb("s","all","모두",settings.stops==="all")}${pb("s","direct","직항만",settings.stops==="direct")}</div></div>`;
- open(`<div class="sh"><div><h2 id="sheetTitle">여행 날짜</h2><p class="sub">고르면 바로 반영돼요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ open(`<div class="sh"><div><h2 id="sheetTitle">날짜·조건</h2><p class="sub">고르면 바로 반영돼요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="sec set"><div class="dl"><label>가는 날<input type="date" id="df" min="${today}" value="${esc(settings.dateFrom)}"></label><label>오는 날<input type="date" id="dt" min="${esc(settings.dateFrom||today)}" value="${esc(settings.dateTo)}"></label></div>
  <p class="how" style="margin-top:10px">두 날짜를 고르면 그 날짜 왕복 값을 보여 줘요. 딱 맞는 값이 없으면 앞뒤 3일 중 가장 가까운 날로 보여 줘요.</p>
  <button class="go ghost" id="clearDates">날짜 지우기</button><span id="msg" role="status"></span></div>${seat}${stops}`)}
 let GEO=null;
 fetch("geo.json").then(r=>r.json()).then(d=>{GEO=d}).catch(()=>{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
-const pal=()=>isDark()?{sea:"#18223a",land:"#353e52",near:"#232a3a",edge:"#4b5670",dot:"#93a3cc",deal:"#d4876a",good:"#7dbfa8",ink:"#d4d7dd",sel:"#dcc07e",halo:"#121519"}:{sea:"#d2dbe8",land:"#f4f0e6",near:"#e4e7ec",edge:"#a9b2c3",dot:"#4a6296",deal:"#a85a42",good:"#3d7a66",ink:"#2b2f37",sel:"#a85a42",halo:"#f7f5f0"};
+const pal=()=>isDark()?{sea:"#1b2029",land:"#373b44",near:"#262a33",edge:"#4d5361",dot:"#8f9cba",deal:"#c99a86",good:"#8fb5a6",ink:"#c5c6c9",sel:"#cdb88a",halo:"#18191d"}:{sea:"#cfd6df",land:"#e8e3d7",near:"#dfe1e4",edge:"#a7adb8",dot:"#53668c",deal:"#8f5544",good:"#356a59",ink:"#383b42",sel:"#8f5544",halo:"#f3f0e9"};
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pickCard(id,note){const g=GI[id];if(!g)return"";const j=judge(id);
  const line=ground(g)?`🚆 ${esc(g.flight)}`:j.price!=null?`<b>${esc(won(j.price,j.blk.currency))}</b> · ${esc(offTxt(j))}${j.blk.dates?" · "+esc(j.blk.dates):""}`:"항공권 값 없음";
@@ -468,15 +468,15 @@ function gestures(cv,h,zi="#zin",zo="#zout"){const ptrs=new Map();let drag=null,
 const TILES=new Map();let TINF=0;
 function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw){const z=Math.max(3,Math.min(18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
- if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;
+ if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;ctx.filter=isDark()?"brightness(.62) saturate(.55) contrast(.92)":"saturate(.75) brightness(.97)";
  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const key=z+"/"+(((i%n)+n)%n)+"/"+j;let im=TILES.get(key);
   if(im&&im.failAt&&Date.now()-im.failAt>30000){TILES.delete(key);im=null}
   if(im){TILES.delete(key);TILES.set(key,im);if(!im.complete)im.addEventListener("load",redraw,{once:true})}
   else if(TINF<8){const t=im=new Image();t.decoding="async";TINF++;const done=()=>{if(!t.dn){t.dn=1;TINF--}};t.onload=()=>{done();redraw()};t.onerror=()=>{done();t.failAt=Date.now()};t.src="https://tile.openstreetmap.org/"+key+".png";TILES.set(key,t);
    if(TILES.size>120){const k=TILES.keys().next().value,o=TILES.get(k);TILES.delete(k);if(o&&!o.complete){o.onload=null;o.src=""}}}
   if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,ox+sx*(i*TAU/n-Math.PI),oy-sx*(Math.PI-j*TAU/n),ts+.6,ts+.6);else all=false}
- return all}
-function osmNote(ctx,W,H){ctx.font="500 10px system-ui,sans-serif";const t="© OpenStreetMap",w=ctx.measureText(t).width;ctx.fillStyle="rgba(255,255,255,.8)";ctx.fillRect(W-w-60,0,w+8,15);ctx.fillStyle="#333";ctx.fillText(t,W-w-56,11)}
+ ctx.filter="none";return all}
+function osmNote(ctx,W,H){ctx.font="500 10px system-ui,sans-serif";const t="© OpenStreetMap",w=ctx.measureText(t).width;const dk=isDark();ctx.fillStyle=dk?"rgba(31,33,38,.85)":"rgba(243,240,233,.85)";ctx.fillRect(W-w-60,0,w+8,15);ctx.fillStyle=dk?"#a9adb5":"#3a3d44";ctx.fillText(t,W-w-56,11)}
 const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 function label(ctx,P,t,x,y,font){ctx.font=font;ctx.lineWidth=3;ctx.strokeStyle=P.halo;ctx.strokeText(t,x,y);ctx.fillStyle=P.ink;ctx.fillText(t,x,y);return ctx.measureText(t).width}
 function prepGeo(g){const P=Math.PI/180,rings=[],lines=[];
@@ -661,7 +661,7 @@ document.addEventListener("click",e=>{const t=e.target;
 document.addEventListener("input",e=>{if(e.target.id==="pct"){$("#pctv").textContent=e.target.value}else if(e.target.id==="q"){query=e.target.value;clearTimeout(qT);qT=setTimeout(list,150)}});
 document.addEventListener("change",e=>{const id=e.target.id;if(id==="sort"){settings.sort=e.target.value;list();persist()}
  else if(id==="pct"){settings.pct=+e.target.value;all();persist();($("#msg")||{}).textContent="바꿨어요."}
- else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){($("#msg")||{}).textContent="오는 날이 가는 날보다 빨라요.";return}settings.dateFrom=f;settings.dateTo=to;($("#msg")||{}).textContent="";if(f)$("#dt").min=f;all();persist();loadDates()}});
+ else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){($("#msg")||{}).textContent="오는 날은 가는 날 뒤로 골라 주세요.";return}settings.dateFrom=f;settings.dateTo=to;($("#msg")||{}).textContent="";if(f)$("#dt").min=f;all();persist();loadDates()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("open"))close()});
 fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.</p>'});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
