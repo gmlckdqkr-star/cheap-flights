@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>harvest</title>
+<body><p id="st">start</p><pre id="out"></pre>
+<script>
+const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[1]-a[1])*t,dg=(b[0]-a[0])*t,x=Math.sin(dl/2)**2+Math.cos(a[1]*t)*Math.cos(b[1]*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+let lastN=0;async function nom(q,vb){const d=Date.now()-lastN;if(d<1100)await wait(1100-d);lastN=Date.now();
+ const u="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=ko&extratags=1&q="+encodeURIComponent(q)+(vb?"&bounded=1&viewbox="+vb:"");
+ for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return await r.json();}catch(e){}await wait(2500)}return []}
+async function J(u){for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return await r.json()}catch(e){}await wait(1500)}return {}}
+const PREF={boundary:9,highway:4,railway:4,place:3};
+const pick=(rs,c,lim)=>{let best=null,bs=1e9;for(const r of rs||[]){const p=[+r.lon,+r.lat];if(!(km(p,c)<=lim))continue;const s=(PREF[r.category]??0)*10+(r.place_rank||0)/10;if(s<bs){bs=s;best=r}}return best};
+async function wdEnts(ids){if(!ids.length)return {};const j=await J("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids="+ids.join("|"));return j.entities||{}}
+const wdCo=e=>{try{const v=e.claims.P625[0].mainsnak.datavalue.value;return [v.longitude,v.latitude]}catch(_){return null}};
+const wdImg=e=>{try{return e.claims.P18[0].mainsnak.datavalue.value}catch(_){return ""}};
+async function wdSearch(n){const j=await J("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&type=item&limit=7&language=ko&uselang=ko&search="+encodeURIComponent(n));return (j.search||[]).map(x=>x.id)}
+const W=l=>`https://${l}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&`;
+async function koPage(t){const j=await J(W("ko")+"redirects=1&prop=coordinates|pageimages|pageprops&piprop=name&ppprop=wikibase_item&titles="+encodeURIComponent(t));const p=(j.query&&j.query.pages||[])[0];if(!p||p.missing)return null;const co=p.coordinates&&p.coordinates[0];return {t:p.title,p:co?[co.lon,co.lat]:null,img:p.pageimage||"",q:p.pageprops&&p.pageprops.wikibase_item}}
+const badImg=f=>!f||/\.svg$/i.test(f)||/map|logo|flag|location|locator|karte|plan|coat_of_arms|emblem|seal|diagram|icon/i.test(f);
+const YKX=/(역|구|시|군|현|주|동|읍|면|리|선|노선|학교|대학|대학교|캠퍼스|병원|호텔|빌딩|아파트|대사관|영사관|공항|고속도로|도로|국도|교차로|터미널|본사|은행|회사|정류장|지구|지역|구역|경찰서|소방서|청사|사건|참사|전투|사고|조약|선거구|공원묘지|묘지|빌|타워 \d)(\s*\(.*\))?$|\d{3,4}년|^\d/;
+async function near(l,c){const j=await J(W(l)+`generator=geosearch&ggsradius=10000&ggslimit=60&ggscoord=${c[1]}|${c[0]}&prop=coordinates|pageimages|langlinks&piprop=name&lllang=ko&lllimit=max&colimit=max`);return (j.query&&j.query.pages||[]).map(p=>({ko:l==="ko"?p.title:(p.langlinks&&p.langlinks[0]&&p.langlinks[0].title),img:p.pageimage||"",p:p.coordinates&&p.coordinates[0]?[p.coordinates[0].lon,p.coordinates[0].lat]:null,i:p.index||0}))}
+const r5=v=>Math.round(v*1e5)/1e5,clean=n=>n.replace(/\(.*?\)/g,"").replace(/.*·/,"").trim();
+async function one(g,a){const L=[];const vb=[a[0]-1.3,a[1]+1.3,a[0]+1.3,a[1]-1.3].map(v=>v.toFixed(3)).join(",");
+ const cn=clean(g.name);let ctr=null,src="";
+ const cr=pick(await nom(cn,vb),a,150);if(cr&&cr.category==="place"||cr&&cr.category==="boundary"){ctr=[+cr.lon,+cr.lat];src="nom"}
+ if(!ctr){const kp=await koPage(cn);if(kp&&kp.p&&km(kp.p,a)<150){ctr=kp.p;src="ko"}}
+ if(!ctr){ctr=a;src="air"}
+ L.push([g.id,"c",r5(ctr[0]),r5(ctr[1]),src].join("|"));
+ const pts=[];
+ for(const s of g.sights||[]){const n=s.name;let p=null,img="",how="",q="";
+  let r=pick(await nom(n,vb),ctr,70);if(!r)r=pick(await nom(n+" "+cn),ctr,70);
+  if(r){p=[+r.lon,+r.lat];how="nom:"+r.category+"/"+r.type;q=(r.extratags&&r.extratags.wikidata)||""}
+  let ents={};
+  if(!p||!q){const ids=await wdSearch(n);ents=await wdEnts(ids);for(const id of ids){const e=ents[id],co=e&&wdCo(e);if(co&&km(co,ctr)<70){if(!p){p=co;how="wd"}if(!q&&(!r||km(co,p)<3))q=id;break}}}
+  if(!p){const kp=await koPage(n);if(kp&&kp.p&&km(kp.p,ctr)<70){p=kp.p;how="ko";img=badImg(kp.img)?"":kp.img;q=q||kp.q||""}}
+  if(q&&!img){if(!ents[q])Object.assign(ents,await wdEnts([q]));const e=ents[q];const f=e&&wdImg(e);if(f&&!badImg(f))img=f}
+  if(p&&!img){const kp=await koPage(n);if(kp&&kp.img&&!badImg(kp.img)&&kp.p&&km(kp.p,p)<3)img=kp.img}
+  if(p)pts.push(p);
+  L.push([g.id,"s",n,p?r5(p[0]):"",p?r5(p[1]):"",img,how,q].join("|"))}
+ const seen=new Set((g.sights||[]).map(s=>s.name)),hid=[];
+ for(const l of ["en","ko"]){for(const h of await near(l,ctr)){if(hid.length>=8)break;if(!h.ko||!h.p||badImg(h.img))continue;const k=h.ko.replace(/\s*\(.*\)$/,"");if(YKX.test(h.ko)||seen.has(k))continue;if(pts.some(p=>km(p,h.p)<0.4))continue;if(hid.some(x=>km(x.p,h.p)<0.3))continue;seen.add(k);hid.push({...h,k})}}
+ for(const h of hid)L.push([g.id,"h",h.k,r5(h.p[0]),r5(h.p[1]),h.img].join("|"));
+ return L}
+(async()=>{const g=await (await fetch("../guides.json")).json(),geo=await (await fetch("../geo.json")).json();
+ const only=new URLSearchParams(location.search).get("ids");const list=g.filter(x=>!only||only.split(",").includes(x.id));
+ const out=$("#out");let i=0;for(const x of list){i++;$("#st").textContent=`working ${i}/${list.length} ${x.id}`;const a=geo.pts[x.id];if(!a){out.textContent+=x.id+"|noairport\n";continue}
+  try{out.textContent+=(await one(x,a)).join("\n")+"\n"}catch(e){out.textContent+=x.id+"|err|"+e+"\n"}}
+ $("#st").textContent="DONE "+list.length})();
+</script>
