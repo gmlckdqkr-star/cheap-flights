@@ -409,7 +409,8 @@ function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.25)",wate
  st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"#f8e6c2",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
  st:["#dfe9fb","#dcf1e6","#fde4d8","#ece1f7","#fbf1cf"]}}
 // 사진은 한 번 받으면 다시 안 받는다. 다 받으면 약도를 다시 그린다.
-function ykPic(u,redraw){if(!u)return null;let im=YKIMG.get(u);if(!im){im=new Image();im.decoding="async";im.cbs=new Set();im.onload=()=>{const c=im.cbs;im.cbs=null;c&&c.forEach(f=>f())};im.onerror=()=>{im.bad=1;im.cbs=null};im.src=u;YKIMG.set(u,im);
+const YKTRY=new Map();
+function ykPic(u,redraw){if(!u)return null;let im=YKIMG.get(u);if(!im){im=new Image();im.decoding="async";im.cbs=new Set();im.onload=()=>{const c=im.cbs;im.cbs=null;c&&c.forEach(f=>f())};im.onerror=()=>{im.bad=1;const c=im.cbs;im.cbs=null;const t=(YKTRY.get(u)||0)+1;YKTRY.set(u,t);if(t<3)setTimeout(()=>{if(YKIMG.get(u)===im)YKIMG.delete(u);c&&c.forEach(f=>f())},4000*t)};im.src=u;YKIMG.set(u,im);
   if(YKIMG.size>80){const k=YKIMG.keys().next().value;YKIMG.delete(k)}}
  if(im.complete&&im.naturalWidth)return im;if(!im.bad&&im.cbs)im.cbs.add(redraw);return null}
 function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id];if(!cv||!a)return;const P=pal(),Y=ykPal(),dpr=Math.min(2,window.devicePixelRatio||1),
@@ -422,9 +423,10 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
  const EMO="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
  // 스티커: 흰 테두리 동그라미 안에 실제 사진(없으면 그림 글자), 아래에 한글 이름. 숨은 스팟은 작게.
  function sticker(x,y,o,boxes,force){const R=o.small?14:21,fs=o.small?11:12,mx=o.small?10:13;ctx.font=`700 ${fs}px system-ui,sans-serif`;const nm=(o.small?"✨ ":"")+(o.name.length>mx?o.name.slice(0,mx-1)+"…":o.name),tw=ctx.measureText(nm).width+14,bw=Math.max(2*R+8,tw),bh=2*R+(o.small?22:26);
-  let at=null;for(const[dx,dy]of[[0,0],[0,-36],[0,36],[-48,0],[48,0],[-42,-32],[42,-32],[-42,32],[42,32],[0,-68],[0,68]]){const bx=x+dx-bw/2,by=y+dy-R-4;if(bx<3||by<3||bx+bw>W-3||by+bh>H-18)continue;
-   if(boxes.some(b=>bx<b[0]+b[2]&&b[0]<bx+bw&&by<b[1]+b[3]&&b[1]<by+bh))continue;at=[dx,dy,bx,by];break}
-  if(!at){if(!force)return false;at=[0,0,x-bw/2,y-R-4]}const[dx,dy,bx,by]=at;boxes.push([bx,by,bw,bh]);const cx=x+dx,cy=y+dy;
+  let at=null,best=null,bo=1e9;for(const[dx,dy]of[[0,0],[0,-36],[0,36],[-48,0],[48,0],[-42,-32],[42,-32],[-42,32],[42,32],[0,-68],[0,68],[-84,0],[84,0],[-70,-56],[70,-56],[-70,56],[70,56],[0,-100],[0,100]]){const bx=Math.max(3,Math.min(W-3-bw,x+dx-bw/2)),by=Math.max(3,Math.min(H-18-bh,y+dy-R-4));
+   let ov=0;for(const b of boxes){const w=Math.min(bx+bw,b[0]+b[2])-Math.max(bx,b[0]),h=Math.min(by+bh,b[1]+b[3])-Math.max(by,b[1]);if(w>0&&h>0)ov+=w*h}
+   if(!ov){at=[bx+bw/2-x,by+R+4-y,bx,by];break}if(ov<bo){bo=ov;best=[bx+bw/2-x,by+R+4-y,bx,by]}}
+  if(!at){if(!force)return false;at=best||[0,0,x-bw/2,y-R-4]}const[dx,dy,bx,by]=at;boxes.push([bx,by,bw,bh]);const cx=x+dx,cy=y+dy;
   if(dx||dy){ctx.strokeStyle=Y.roadEdge;ctx.lineWidth=1.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fillStyle=Y.roadEdge;ctx.fill()}
   ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.beginPath();ctx.arc(cx,cy,R+3,0,7);ctx.fillStyle=Y.stick;ctx.fill();ctx.restore();
   const im=ykPic(o.img,redraw);ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
@@ -462,7 +464,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="2.8",APP_DATE="2026년 12월 17일";
+const APP_VER="2.9",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
