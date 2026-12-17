@@ -389,75 +389,14 @@ function detail(id){const g=GI[id];if(!g)return;
  ${dom?sightP+mapP+todoP+stayP+foodP+traitP+flyP:flyP+stayP+traitP+foodP+sightP+mapP}
  <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="src" style="margin-top:10px">2026년 12월 기준 정보예요.</p></div>`);placeMap(id)}
 // 여행지 자세히 보기 안의 작은 실제 지도
-// 여행지 약도: 한국어 위키백과에서 명소 자리·사진과 둘레 숨은 스팟을 한 번에 받고, 큰길·철길·강은 Overpass에서 받아 그림처럼 그린다. 바탕은 글자 없는 지도라 외국 글자가 안 나온다. 받은 것은 폰에 저장해 두고 다시 안 받는다.
-const YK="yakdo3:",YKM=new Map(),YKP=new Map(),YKL=new Map(),YKIMG=new Map();let YKC=null;
-try{Object.keys(localStorage).filter(k=>k.startsWith("yakdo2:")).forEach(k=>localStorage.removeItem(k))}catch(_){}
-const tmo=ms=>AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
-async function nomQ(q,vb){const at=Math.max(Date.now(),spotT+1050);spotT=at;if(at>Date.now())await wait(at-Date.now());
- const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`,{headers:{Accept:"application/json"},signal:tmo(8000)});
- if(!r.ok)throw new Error(r.status);const d=await r.json();const o=Array.isArray(d)&&d[0];return o&&isFinite(+o.lon)&&isFinite(+o.lat)?[+o.lon,+o.lat]:null}
-const WKU="https://ko.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=coordinates%7Cpageimages&piprop=thumbnail&pithumbsize=160&pilimit=max&colimit=max&";
-async function wkQ(qs){const r=await fetch(WKU+qs,{signal:tmo(9000)});if(!r.ok)throw new Error(r.status);const j=await r.json();return(j&&j.query)||{}}
-const wkPt=p=>{const c=p&&Array.isArray(p.coordinates)&&p.coordinates[0];return c&&isFinite(c.lon)&&isFinite(c.lat)?[+c.lon,+c.lat]:null};
-const wkImg=p=>p&&p.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source||"")?p.thumbnail.source:"";
-const wkOne=p=>({p:wkPt(p),img:wkImg(p),t:p.title||""});
-// 여러 이름을 한 번에 찾는다: 이름 → {p,img,t}
-async function wkTitles(names){const q=await wkQ("titles="+encodeURIComponent(names.join("|"))),to=new Map(names.map(n=>[n,n]));
- for(const step of[q.normalized||[],q.redirects||[]])for(const x of step)for(const[k,v]of to)if(v===x.from)to.set(k,x.to);
- const pg=new Map((q.pages||[]).filter(p=>p&&!p.missing&&!p.invalid).map(p=>[p.title,p])),out=new Map();
- for(const[k,v]of to){const p=pg.get(v);if(p)out.set(k,wkOne(p))}return out}
-async function wkSearch(s){const q=await wkQ("generator=search&gsrlimit=4&gsrsearch="+encodeURIComponent(s));return(q.pages||[]).slice().sort((a,b)=>(a.index||0)-(b.index||0)).map(wkOne)}
-async function wkNear(c){const q=await wkQ(`generator=geosearch&ggsradius=10000&ggslimit=50&ggscoord=${c[1].toFixed(5)}%7C${c[0].toFixed(5)}`);return(q.pages||[]).map(wkOne)}
-// 숨은 스팟에서 뺄 것: 역·행정구역·학교·병원·회사·도로·사건 같은 이름
-const YKX=/(역|구|시|군|현|주|동|읍|면|리|선|노선|학교|대학|대학교|캠퍼스|병원|호텔|빌딩|아파트|대사관|영사관|공항|고속도로|도로|국도|교차로|터미널|본사|은행|회사|정류장|지구|지역|구역|경찰서|소방서|청사|사건|참사|전투|사고|조약|선거구)(\s*\(.*\))?$|\d{3,4}년|^\d/;
-const ykName=t=>String(t||"").replace(/\s*\(.*\)\s*$/,"");
+// 여행지 약도: 명소 자리·사진·숨은 스팟은 미리 모아 둔 yakdo.json에서 바로 꺼내 쓴다(그때그때 검색하지 않음). 바탕은 글자 없는 회색 지도(Esri)를 종이색으로 물들여 그림처럼 보이게 한다.
+const YKIMG=new Map();let YKD=null,YKDP=null;
+try{Object.keys(localStorage).filter(k=>/^yakdo\d:/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}
 const kmOf=(a,b)=>Math.hypot((a[0]-b[0])*111*Math.cos(a[1]*Math.PI/180),(a[1]-b[1])*111);
-function ykSimp(p,tol){if(p.length<6)return p;const keep=new Uint8Array(p.length/2);keep[0]=keep[keep.length-1]=1;const st=[[0,keep.length-1]];
- while(st.length){const[a,b]=st.pop();let m=-1,md=tol;const ax=p[2*a],ay=p[2*a+1],dx=p[2*b]-ax,dy=p[2*b+1]-ay,L=Math.hypot(dx,dy)||1e-12;
-  for(let i=a+1;i<b;i++){const d=Math.abs(dy*(p[2*i]-ax)-dx*(p[2*i+1]-ay))/L;if(d>md){md=d;m=i}}if(m>0){keep[m]=1;st.push([a,m],[m,b])}}
- const o=[];for(let i=0;i<keep.length;i++)if(keep[i])o.push(p[2*i],p[2*i+1]);return o}
-function ykLines(j,bb,span){const out=[];let n=0;const tol=span/700,r5=v=>Math.round(v*1e5)/1e5;
- for(const e of (j&&Array.isArray(j.elements)?j.elements:[])){if(!e||e.type!=="way"||!Array.isArray(e.geometry))continue;const t=e.tags||{};
-  const k=/^(motorway|trunk)$/.test(t.highway)?1:t.highway==="primary"?2:t.highway==="secondary"?3:t.railway==="rail"?4:/^(subway|light_rail)$/.test(t.railway)?5:t.natural==="coastline"?6:t.waterway==="river"?7:0;if(!k)continue;
-  let cur=[];const flush=()=>{if(cur.length>=4){const s=ykSimp(cur,tol).map(r5);out.push([k,s]);n+=s.length/2}cur=[]};
-  for(const g of e.geometry){if(!g||!isFinite(g.lon)||!isFinite(g.lat)){flush();continue}cur.push(g.lon,g.lat)}flush()}
- if(n>20000)return out.filter(l=>l[0]!==3);return out}
-const YKS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
-async function ykRoads(bb){const[w,s,e,n]=bb,cy=(s+n)/2,span=Math.max(kmOf([w,cy],[e,cy]),kmOf([(w+e)/2,s],[(w+e)/2,n]));
- const hw=span<9?"motorway|trunk|primary|secondary":span<40?"motorway|trunk|primary":"motorway|trunk",B=[s,w,n,e].map(v=>v.toFixed(4)).join(",");
- const q=`[out:json][timeout:15];(way[highway~"^(${hw})$"](${B});way[railway~"^(rail|subway|light_rail)$"][!service](${B});way[waterway=river](${B}););out geom(${B});`;
- for(const[i,u]of YKS.entries()){try{const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:tmo(i?10000:8000)});
-  if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.elements))return ykLines(j,bb,e-w)}catch(_){}}return null}
-// 오래 안 본 곳부터 지운다(12곳까지). 자리가 모자라면 약도만 비우고 다시 저장한다.
-function ykSave(id,d){d.t=Date.now();const all=()=>Object.keys(localStorage).filter(k=>k.startsWith(YK)&&k!==YK+id);
- try{const ks=all();if(ks.length>=12){const age=k=>{try{return JSON.parse(localStorage.getItem(k)).t||0}catch(_){return 0}};ks.sort((a,b)=>age(a)-age(b)).slice(0,ks.length-11).forEach(k=>localStorage.removeItem(k))}localStorage.setItem(YK+id,JSON.stringify(d))}
- catch(_){try{all().forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}catch(__){}}}
-function yakdoData(id,onUp){YKC=id;if(onUp)YKL.set(id,onUp);if(YKM.has(id))return Promise.resolve(YKM.get(id));
- if(YKP.has(id))return YKP.get(id).then(d=>d&&d.cut&&YKC===id?yakdoData(id):d);
- const pr=ykLoad(id,(d,r)=>{const f=YKL.get(id);f&&f(d,r)}).finally(()=>YKP.delete(id));YKP.set(id,pr);return pr}
-// 1) 위키백과에 도시와 명소 이름을 한 번에 물어 자리와 사진을 받고, 2) 길은 그 둘레로 바로 받기 시작하고, 3) 못 찾은 명소는 검색, 그래도 없으면 지도 검색으로 찾고, 4) 둘레의 숨은 스팟을 붙인다.
-async function ykLoad(id,onUp){let c=null;try{c=JSON.parse(localStorage.getItem(YK+id)||"null")}catch(_){}
- const g=GI[id],a=GEO.pts[id],S=g.sights||[],R=0.9,vb=[a[0]-R,a[1]+R,a[0]+R,a[1]-R].map(v=>v.toFixed(3)).join(",");let err=0;
- let d=c&&c.v===3&&Array.isArray(c.pts)?c:null;const up=r=>{onUp&&onUp(d,r)};
- if(!d){d={v:3,ctr:a,bb:[a[0]-.07,a[1]-.055,a[0]+.07,a[1]+.055],pts:[],hid:[],ln:null,done:0};up(0);
-  const cityN=ykName(g.name).replace(/\s*·.*$/,"");let W=new Map(),wOk=true;try{W=await wkTitles([cityN,...S.map(s=>s.name)])}catch(_){wOk=false;err++}
-  let ctr=null;const cw=W.get(cityN);if(cw&&cw.p&&kmOf(cw.p,a)<=150)ctr=cw.p;
-  if(!ctr){try{const p=await nomQ(cityN,vb);if(p&&kmOf(p,a)<=150)ctr=p}catch(_){err++}}
-  if(!ctr){const ps=S.map(s=>W.get(s.name)).filter(x=>x&&x.p).map(x=>x.p);if(ps.length>=2){const m=k=>ps.map(p=>p[k]).sort((x,y)=>x-y)[ps.length>>1];ctr=[m(0),m(1)]}}
-  ctr=ctr||a;d.ctr=ctr;d.bb=[ctr[0]-.07,ctr[1]-.055,ctr[0]+.07,ctr[1]+.055];up(0);
-  const road=ykRoads([ctr[0]-.16,ctr[1]-.12,ctr[0]+.16,ctr[1]+.12]).then(ln=>{d.ln=ln;up(1);return ln},()=>null);
-  const near=wOk?wkNear(ctr).catch(()=>{err++;return[]}):Promise.resolve([]);
-  const ok=x=>x&&x.p&&kmOf(x.p,ctr)<=45,put=(i,x)=>{d.pts.push([i,x.p[0],x.p[1],x.img||""]);ykFit(d)},miss=[];
-  S.forEach((s,i)=>{const x=W.get(s.name);if(ok(x))put(i,x);else miss.push(i)});d.done=S.length-miss.length;up(0);
-  const left=[];if(wOk)await Promise.all(miss.map(async i=>{const s=S[i];let x=null;try{const rs=await wkSearch(s.name+" "+cityN);x=rs.find(ok)||null}catch(_){err++}
-   if(x){put(i,x);d.done++;up(0)}else left.push(i)}));else left.push(...miss);
-  for(const i of left.sort((x,y)=>x-y)){if(YKC!==id){d.cut=1;break}const s=S[i];let p=null;try{p=await nomQ(s.name,vb);if(!p&&s.area&&!/배로|한가운데/.test(s.area))p=await nomQ(s.area+" "+s.name,vb)}catch(_){err++}
-   d.done++;if(p&&kmOf(p,ctr)<=45)put(i,{p,img:""});up(0)}
-  const used=new Set([cityN,...S.map(s=>s.name),...[...W.values()].map(x=>x.t)]);
-  d.hid=(await near).filter(x=>x.p&&x.img&&x.t&&!used.has(x.t)&&!YKX.test(x.t)&&ykName(x.t)!==cityN&&!d.pts.some(q=>kmOf([q[1],q[2]],x.p)<.15)).slice(0,6).map(x=>[ykName(x.t),x.p[0],x.p[1],x.img]);
-  up(0);await road}
- else if(!d.ln){up(0);const[cx,cy]=d.ctr;d.ln=await ykRoads([cx-.16,cy-.12,cx+.16,cy+.12]);up(1)}
- if(d.cut)return d;if(err)return d;if(d.ln)YKM.set(id,d);ykSave(id,d);return d}
+function yakdoAll(){if(YKD)return Promise.resolve(YKD);if(!YKDP)YKDP=fetch("yakdo.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>YKD=j).catch(e=>{YKDP=null;throw e});return YKDP}
+const ykUrl=f=>f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(String(f).replace(/ /g,"_"))+"?width=120":"";
+// 한 곳의 약도 자료: 가운데, 명소 [번호,경도,위도,사진], 숨은 스팟 [이름,경도,위도,사진]. 시내에서 45km 넘게 떨어진 명소는 뺀다.
+function yakdoData(id){return yakdoAll().then(all=>{const r=all[id],a=GEO.pts[id];const ctr=r&&r.c||a;const d={ctr,pts:(r&&r.s||[]).filter(x=>kmOf([x[1],x[2]],ctr)<=45).map(x=>[x[0],x[1],x[2],ykUrl(x[3])]),hid:(r&&r.h||[]).map(x=>[x[0],x[1],x[2],ykUrl(x[3])])};ykFit(d);return d})}
 function ykFit(d){const xs=[d.ctr[0],...d.pts.map(x=>x[1])],ys=[d.ctr[1],...d.pts.map(x=>x[2])];let w=Math.min(...xs),e=Math.max(...xs),s=Math.min(...ys),n=Math.max(...ys);
  const cx=(w+e)/2,cy=(s+n)/2,hx=Math.min(.4,Math.max(.03,(e-w)/2*1.18+.01)),hy=Math.min(.3,Math.max(.024,(n-s)/2*1.18+.008));d.bb=[cx-hx,cy-hy,cx+hx,cy+hy]}
 const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다/,"🐼"],[/병마용/,"🗿"],[/런던아이|관람차|아이$/,"🎡"],[/분수/,"⛲"],[/오페라|극장|공연장/,"🎭"],[/천문대/,"🔭"],[/열차|트램/,"🚃"],[/워크$|스카이워크/,"🎢"],[/소피아|테케/,"🕌"],[/십자가/,"⛪"],[/장성|성벽/,"🏯"],[/피크|마운트|캐니언|동굴/,"⛰️"],[/곶$|정동진|일출|해돋이/,"🌅"],[/댐$|두장옌/,"🏞️"],[/니들/,"🗼"],[/하우스|의 집|생가/,"🏠"],[/박물원|의사당|우체국|동궁|월지|전$|빠뚜싸이|개선문/,"🏛️"],[/운하|와이탄|강변|수변/,"🌊"],[/지$|데라|사원/,"🛕"],[/정$|팔대관/,"🏯"],[/타워|탑$|tower|스카이트리|전망대|케이블카|스카이/i,"🗼"],[/성당|교회|채플|사그라다|대성당|바실리카|수도원/,"⛪"],[/천수각|성$|城/,"🏯"],[/신사|도리이|이나리/,"⛩️"],[/모스크|자미/,"🕌"],
@@ -467,7 +406,7 @@ const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다
  [/광장/,"⛲"],[/동상|석상|모아이|상$/,"🗿"],[/역$|터미널/,"🚉"]];
 function ykIcon(s){const n=(s&&s.name)||"",d=(s&&s.desc)||"";for(const[r,e]of YKI)if(r.test(n))return e;for(const[r,e]of YKI)if(r.test(d))return e;return "📍"}
 function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.25)",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",hid:"#2c3340",hidInk:"#f4f1ea",
- st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"rgba(255,248,232,.28)",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
+ st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"#f8e6c2",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
  st:["#dfe9fb","#dcf1e6","#fde4d8","#ece1f7","#fbf1cf"]}}
 // 사진은 한 번 받으면 다시 안 받는다. 다 받으면 약도를 다시 그린다.
 function ykPic(u,redraw){if(!u)return null;let im=YKIMG.get(u);if(!im){im=new Image();im.decoding="async";im.cbs=new Set();im.onload=()=>{const c=im.cbs;im.cbs=null;c&&c.forEach(f=>f())};im.onerror=()=>{im.bad=1;im.cbs=null};im.src=u;YKIMG.set(u,im);
@@ -494,24 +433,18 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   if(im&&!o.small){const bx2=cx+R*.72,by2=cy+R*.72;ctx.beginPath();ctx.arc(bx2,by2,10,0,7);ctx.fillStyle=Y.stick;ctx.fill();ctx.font=`12px ${EMO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.em,bx2,by2+1)}
   ctx.font=`700 ${fs}px system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const ly=cy+R+5,lh=o.small?17:19;ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=4;ctx.shadowOffsetY=1;rr(cx-tw/2,ly,tw,lh,lh/2);ctx.fillStyle=o.small?Y.hid:Y.lab;ctx.fill();ctx.restore();
   ctx.fillStyle=o.small?Y.hidInk:Y.labInk;ctx.fillText(nm,cx,ly+lh/2+.5);ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
- function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,Math.min(1.5,dpr),sx,ox,oy,redraw,isDark()?"dark":"light");ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);
-  const z=Math.log2(sx*2*Math.PI/256),k=Math.max(.7,Math.min(1.5,(z-9)/4));ctx.lineCap=ctx.lineJoin="round";
-  if(D&&D.ln){for(const[c,p]of D.ln)if(c>=6){ctx.strokeStyle=Y.water2;ctx.lineWidth=(c===7?9:12)*k;line(p,ox,oy);ctx.strokeStyle=Y.water;ctx.lineWidth=(c===7?5.5:8)*k;line(p,ox,oy)}
-   for(const[c,p]of D.ln)if(c===4||c===5){ctx.strokeStyle=Y.rail;ctx.lineWidth=5*k;line(p,ox,oy);ctx.strokeStyle=Y.railTie;ctx.lineWidth=2*k;ctx.setLineDash([7*k,7*k]);line(p,ox,oy);ctx.setLineDash([])}
-   for(const lv of[3,2,1]){const ws=(lv===1?9:lv===2?7:4.5)*k;ctx.strokeStyle=Y.roadEdge;ctx.lineWidth=ws+3;for(const[c,p]of D.ln)if(c===lv)line(p,ox,oy)}
-   for(const lv of[3,2,1]){const ws=(lv===1?9:lv===2?7:4.5)*k;ctx.strokeStyle=lv===1?Y.road1:Y.road;ctx.lineWidth=ws;for(const[c,p]of D.ln)if(c===lv)line(p,ox,oy)}}
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,Math.min(1.5,dpr),sx,ox,oy,redraw,isDark()?"dark":"light");
+  ctx.globalCompositeOperation=isDark()?"source-over":"multiply";ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over";
   const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy);
   if(D)for(const[i,lon,lat,img]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),{em:ykIcon(s),name:s.name||"",img,tint:Y.st[i%Y.st.length]},boxes,true)}
   if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,{em:ground(g)?"🚉":"✈️",name:ground(g)?"역·터미널":"공항",img:"",tint:Y.st[0]},boxes,false);
   if(D&&D.hid)for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false);
-  ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © OpenStreetMap · CARTO  사진 위키백과",8,H-7);ctx.globalAlpha=1}
+  ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © Esri · OpenStreetMap  사진 위키미디어 공용",8,H-7);ctx.globalAlpha=1}
  gestures(cv,{pan(dx,dy){touched=true;lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){touched=true;const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout");
- const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("약도를 그리는 중이에요…");draw();
- const cb=(d,road)=>{if(!cv.isConnected)return;D=d;if(!touched)fit(d.bb);redraw();
-  if(d.done<tot)say(`명소 자리를 찾는 중이에요 (${d.done}/${tot})`);else if(!d.ln)say("길을 그리는 중이에요…")},off=()=>{if(YKL.get(id)===cb)YKL.delete(id)};
- yakdoData(id,cb).then(d=>{off();if(!cv.isConnected)return;D=d;if(!touched)fit(d.bb);redraw();
-  const miss=tot-d.pts.length,hn=(d.hid||[]).length;say((d.ln?"노란 길은 큰 도로, 흰 길은 일반 도로, 줄무늬는 철길, 파란 선은 강이에요.":"길 자료 서버가 지금 바빠서 명소만 먼저 보여 드려요. 다음에 열면 길을 다시 받아요.")+(hn?" ✨ 표시는 둘레의 숨은 스팟이에요.":"")+(miss>0?` 약도에 없는 명소 ${miss}곳은 멀리 있거나 자리를 찾지 못했어요.`:""))})
-  .catch(()=>{off();say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.")})}
+ const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("");draw();
+ yakdoData(id).then(d=>{if(!cv.isConnected)return;D=d;if(!touched)fit(d.bb);redraw();
+  const miss=tot-d.pts.length,hn=d.hid.length;say("사진 스티커는 꼭 가 볼 명소"+(hn?", ✨ 작은 스티커는 둘레의 숨은 스팟이에요.":"예요.")+(miss>0?` 명소 ${miss}곳은 시내에서 멀어 약도 밖에 있어요.`:""))})
+  .catch(()=>say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요."))}
  function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;yakdoData(id).catch(()=>{});const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
  lazy($("#pmap"),()=>mapAt($("#pmap"),ll,GI[id].name,"#pin","#pout",GI[id].region==="국내"?11:10));lazy($("#ymap"),()=>yakdo(id))}
 function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
@@ -529,7 +462,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="2.7",APP_DATE="2026년 12월 17일";
+const APP_VER="2.8",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -597,14 +530,14 @@ function gestures(cv,h,zi="#zin",zo="#zout"){const ptrs=new Map();let drag=null,
  $(zi).addEventListener("click",()=>h.zoom(1.6));$(zo).addEventListener("click",()=>h.zoom(1/1.6))}
 // 실제 지도 그림(OpenStreetMap 타일)을 캔버스에 깐다. 화면 x = sx*경도(라디안)+ox, y = -sx*메르카토르y+oy
 const TILES=new Map();let TINF=0;
-function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src){const z=Math.max(3,Math.min(18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
+function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src){const z=Math.max(3,Math.min(src?16:18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
  if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;const dim=!src&&isDark();
  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,tk=z+"/"+xi+"/"+j,key=(src||"")+tk;let im=TILES.get(key);
   if(im&&im.failAt&&Date.now()-im.failAt>30000){TILES.delete(key);im=null}
   if(im){TILES.delete(key);TILES.set(key,im);if(!im.complete&&im.cbs)im.cbs.add(redraw)}
   else if(TINF<8){const t=im=new Image();t.decoding="async";TINF++;t.cbs=new Set([redraw]);const done=()=>{if(!t.dn){t.dn=1;TINF--}};t.onload=()=>{done();const c=t.cbs;t.cbs=null;c&&c.forEach(f=>f())};t.onerror=()=>{done();t.cbs=null;t.failAt=Date.now()};
-   t.src=src?`https://${"abcd"[(xi+j)&3]}.basemaps.cartocdn.com/${src==="dark"?"dark_nolabels":"rastertiles/voyager_nolabels"}/${tk}.png`:"https://tile.openstreetmap.org/"+tk+".png";TILES.set(key,t);
+   t.src=src?`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${src==="dark"?"Dark":"Light"}_Gray_Base/MapServer/tile/${z}/${j}/${xi}`:"https://tile.openstreetmap.org/"+tk+".png";TILES.set(key,t);
    if(TILES.size>90){const k=TILES.keys().next().value,o=TILES.get(k);TILES.delete(k);if(o&&!o.complete){o.onload=null;o.cbs=null;o.src=""}}}
   if(im&&im.complete&&im.naturalWidth){const px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n);ctx.drawImage(im,px,py,ts+.6,ts+.6);if(dim){ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(px,py,ts+.6,ts+.6)}}else all=false}
  return all}
