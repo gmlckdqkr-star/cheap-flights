@@ -438,10 +438,10 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   ctx.fillStyle=o.small?Y.hidInk:Y.labInk;ctx.fillText(nm,0,ly+lh/2+.5)}ctx.restore();ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();const tdp=Math.min(1.5,dpr),ts_=isDark()?"dark":"light";drawTiles(ctx,W,H,tdp,sx,ox,oy,redraw,ts_);
   ctx.globalCompositeOperation=isDark()?"source-over":"multiply";ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over";drawTiles(ctx,W,H,tdp,sx,ox,oy,redraw,ts_,2);
-  const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy),zk=sx/sx0,sc=zk>=1?1:Math.pow(zk,.75);if(sc>=.3){
+  const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy),zk=sx/sx0,sc=zk>=1?1:Math.pow(zk,.75);if(sc>=.42){
   if(D)for(const[i,lon,lat,img]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),{em:ykIcon(s),name:s.name||"",img,tint:Y.st[i%Y.st.length]},boxes,true,sc)}
   if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,{em:ground(g)?"🚉":"✈️",name:ground(g)?"역·터미널":"공항",img:"",tint:Y.st[0]},boxes,false,sc);
-  if(D&&D.hid&&sc>=.6)for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false,sc)}
+  if(D&&D.hid&&sc>=.8)for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false,sc)}
   ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © Esri · OpenStreetMap  사진 위키미디어 공용",8,H-7);ctx.globalAlpha=1}
  gestures(cv,{pan(dx,dy){touched=true;lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){touched=true;const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout");
  const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("");draw();
@@ -465,7 +465,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.1",APP_DATE="2026년 12월 17일";
+const APP_VER="3.2",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -536,7 +536,7 @@ const TILES=new Map();let TINF=0;
 const RDIL=[[1,0],[-1,0],[0,1],[0,-1]];
 function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src,zoff=0){const z=Math.max(3,Math.min(src?16:18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))-zoff),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
- if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;const dim=!src&&isDark(),pf=ctx.filter;const maj=zoff>0,dk=src&&src.startsWith("dark");if(src)ctx.filter=maj?(dk?"brightness(2.1) contrast(7)":"brightness(.55) contrast(12)"):(dk?"brightness(1.15) contrast(.85)":"brightness(.92) contrast(.75)");if(maj)ctx.globalCompositeOperation="lighten";
+ if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;const dim=!src&&isDark(),pf=ctx.filter;const maj=zoff>0,dk=src&&src.startsWith("dark");if(src)ctx.filter=maj?(dk?"brightness(2.1) contrast(7)":"brightness(.52) contrast(28)"):(dk?"brightness(1.15) contrast(.85)":"brightness(1.08) contrast(.7)");if(maj)ctx.globalCompositeOperation="lighten";
  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,tk=z+"/"+xi+"/"+j,key=(src?(dk?"d":"l"):"")+tk;let im=TILES.get(key);
   if(im&&im.failAt&&Date.now()-im.failAt>30000){TILES.delete(key);im=null}
   if(im){TILES.delete(key);TILES.set(key,im);if(!im.complete&&im.cbs)im.cbs.add(redraw)}
