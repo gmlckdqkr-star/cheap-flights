@@ -406,7 +406,7 @@ const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다
  [/광장/,"⛲"],[/동상|석상|모아이|상$/,"🗿"],[/역$|터미널/,"🚉"]];
 function ykIcon(s){const n=(s&&s.name)||"",d=(s&&s.desc)||"";for(const[r,e]of YKI)if(r.test(n))return e;for(const[r,e]of YKI)if(r.test(d))return e;return "📍"}
 function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.12)",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",hid:"#2c3340",hidInk:"#f4f1ea",
- st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"#fdf0d8",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
+ st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"#fff4e0",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
  st:["#dfe9fb","#dcf1e6","#fde4d8","#ece1f7","#fbf1cf"]}}
 // 사진은 한 번 받으면 다시 안 받는다. 다 받으면 약도를 다시 그린다.
 const YKTRY=new Map();
@@ -532,6 +532,7 @@ function gestures(cv,h,zi="#zin",zo="#zout"){const ptrs=new Map();let drag=null,
  $(zi).addEventListener("click",()=>h.zoom(1.6));$(zo).addEventListener("click",()=>h.zoom(1/1.6))}
 // 실제 지도 그림(OpenStreetMap 타일)을 캔버스에 깐다. 화면 x = sx*경도(라디안)+ox, y = -sx*메르카토르y+oy
 const TILES=new Map();let TINF=0;
+const RDIL=[[.9,0],[-.9,0],[0,.9],[0,-.9]];
 function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src){const z=Math.max(3,Math.min(src?16:18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
  if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;const dim=!src&&isDark(),pf=ctx.filter;if(src)ctx.filter=src==="dark"?"brightness(1.55) contrast(1.35)":"brightness(.68) contrast(2.9)";
@@ -541,7 +542,7 @@ function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src){const z=Math.max(3,Math.min(
   else if(TINF<8){const t=im=new Image();t.decoding="async";TINF++;t.cbs=new Set([redraw]);const done=()=>{if(!t.dn){t.dn=1;TINF--}};t.onload=()=>{done();const c=t.cbs;t.cbs=null;c&&c.forEach(f=>f())};t.onerror=()=>{done();t.cbs=null;t.failAt=Date.now()};
    t.src=src?`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${src==="dark"?"Dark":"Light"}_Gray_Base/MapServer/tile/${z}/${j}/${xi}`:"https://tile.openstreetmap.org/"+tk+".png";TILES.set(key,t);
    if(TILES.size>90){const k=TILES.keys().next().value,o=TILES.get(k);TILES.delete(k);if(o&&!o.complete){o.onload=null;o.cbs=null;o.src=""}}}
-  if(im&&im.complete&&im.naturalWidth){const px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n);ctx.drawImage(im,px,py,ts+.6,ts+.6);if(dim){ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(px,py,ts+.6,ts+.6)}}else all=false}
+  if(im&&im.complete&&im.naturalWidth){const px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n);ctx.drawImage(im,px,py,ts+.6,ts+.6);if(src){ctx.globalCompositeOperation="lighten";for(const[dx,dy]of RDIL)ctx.drawImage(im,px+dx,py+dy,ts+.6,ts+.6);ctx.globalCompositeOperation="source-over"}if(dim){ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(px,py,ts+.6,ts+.6)}}else all=false}
  if(src)ctx.filter=pf||"none";return all}
 function osmNote(ctx,W,H){ctx.font="500 10px system-ui,sans-serif";const t="© OpenStreetMap",w=ctx.measureText(t).width;const dk=isDark();ctx.fillStyle=dk?"rgba(31,33,38,.85)":"rgba(243,240,233,.85)";ctx.fillRect(W-w-60,0,w+8,15);ctx.fillStyle=dk?"#a9adb5":"#3a3d44";ctx.fillText(t,W-w-56,11)}
 const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
