@@ -171,7 +171,7 @@ async function main() {
         duration: x.duration_to || null, priceAt: TODAY, source: "tp", code: e.dest });
       updated++;
       const rows = await byMonth("SEL", e.dest), st = stats(flow(rows)); if (st.avg) Object.assign(econ, st, { statsAt: TODAY });
-      econ.months = monthList(rows);
+      if (rows.length) econ.months = monthList(rows);
       { const s = await allDates("SEL", e.dest); if (s && s.length) (DATES[id] = DATES[id] || {}).s = s; }
     } else staleOut(econ);
     // 제주 출발 이코노미

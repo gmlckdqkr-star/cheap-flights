@@ -1,23 +1,27 @@
 // 앱을 홈 화면에 설치할 수 있게 하고, 인터넷이 끊겨도 마지막으로 받은 화면을 보여 주는 파일.
-// 자주 안 바뀌는 파일(여행 정보, 지도, 아이콘)은 저장해 둔 것을 바로 보여 주고 뒤에서 새로 받음.
-// 화면과 가격은 새로 받아 오되, 1.5초 안에 안 오면 저장해 둔 것을 먼저 보여 줌.
-const CACHE = "flight-v27";
+// 화면과 자주 안 바뀌는 파일(여행 정보, 지도, 아이콘)은 저장해 둔 것을 바로 보여 주고 뒤에서 새로 받음. 새 판이 나오면 설치할 때 통째로 새로 받음.
+// 가격은 새로 받아 오되, 1.5초 안에 안 오거나 서버가 실패하면 저장해 둔 것을 보여 줌.
+const CACHE = "flight-v28";
 const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "geo.json"];
 const STATIC = /\/(guides|hotels|geo|geo2)\.json$|\.(png|webmanifest)$/;
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "flight-alert").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("/__alert-cfg")) return;
-  const key = u.pathname.endsWith(".json") ? new Request(u.origin + u.pathname) : e.request; // 주소 뒤 꼬리표가 달라도 같은 파일로 저장
-  const net = fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(CACHE).then(x => x.put(key, c)).catch(() => {})); } return r; });
-  const saved = () => caches.match(key).then(m => m || (e.request.mode === "navigate" ? caches.match("index.html") : undefined));
-  if (STATIC.test(u.pathname)) {
-    e.respondWith(saved().then(m => { if (m) { e.waitUntil(net.catch(() => {})); return m; } return net; }).catch(() => Response.error()));
+  const nav = e.request.mode === "navigate";
+  const key = u.pathname.endsWith(".json") ? new Request(u.origin + u.pathname) : nav ? new Request(u.origin + u.pathname) : e.request; // 주소 뒤 꼬리표가 달라도 같은 파일로 저장
+  let putP = Promise.resolve();
+  const net = fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); putP = caches.open(CACHE).then(x => x.put(key, c)).catch(() => {}); } return r; });
+  e.waitUntil(net.then(() => putP, () => {}));
+  const saved = () => caches.match(key).then(m => m || (nav ? caches.match("index.html") : undefined));
+  if (nav || STATIC.test(u.pathname)) {
+    e.respondWith(saved().then(m => m || net).catch(() => net));
     return;
   }
+  const good = net.then(r => r.ok ? r : saved().then(m => m || r));
   const late = new Promise(res => setTimeout(() => saved().then(m => m && res(m)), 1500));
-  e.respondWith(Promise.race([net, late]).catch(() => saved().then(m => m || Response.error())));
+  e.respondWith(Promise.race([good, late]).catch(() => saved().then(m => m || Response.error())));
 });
 
 // 특가 알림: 새 특가가 있으면 폰 알림을 띄움 (주기적 백그라운드 확인 또는 앱을 열 때)

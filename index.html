@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2a62d6"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#223e80">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CH 어디 갈까">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest"><link rel="preload" href="guides.json" as="fetch" crossorigin>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 @supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#f3f6fb;--card:#fdfdfe;--ink:#222a3a;--mute:#4f5a6e;--line:#d9e1ec;--soft:#f6f8fc;--sky:#2a62d6;--sky2:#1f4fb5;--hdr:#2a62d6;--hdr2:#1784bf;--hdr-ink:#ffffff;--on:#ffffff;--sun:#c2411b;--good:#13805c;--link:#2558c8}:root[data-scope=domestic]{--sky:#08767d;--sky2:#086a70;--hdr:#0d8a85;--hdr2:#168a55;--link:#08737a}.off{background:#e6ecf5}.track{background:#dfe6f0}.track .fill{background:linear-gradient(90deg,#9fe3c6,#ffc8b2)}.tag{background:#dde8ff}.tag.pk{background:#ffe3d8}.note{background:#fff0e8}.seg button{color:#e9f0ff}.seg button[aria-pressed=true]{background:#ffffff}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.top.np{padding-bottom:22px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
 button,input,select{font:inherit;color:inherit}button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 a{color:var(--link)}
 h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
@@ -29,9 +29,9 @@ h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 .brand{font-weight:700;font-size:15px;opacity:.95;display:flex;gap:8px;align-items:center}
 .icons{display:flex;gap:6px;flex-wrap:wrap}
 .ib{background:rgba(255,255,255,.12);border:0;border-radius:12px;color:inherit;min-height:44px;padding:0 12px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
-:focus-visible{outline:3px solid #dcc07e;outline-offset:2px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}.top :focus-visible{outline-color:#fff}
 .head{font-size:clamp(30px,8.5vw,46px);margin:16px 0 6px;letter-spacing:-.02em}
-.lede{margin:0;font-size:15px;opacity:.92}
+.lede{margin:0;font-size:15px}
 .segs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .seg{display:inline-flex;background:var(--sky2);border-radius:14px;padding:4px}
 .seg button{background:transparent;border:0;color:light-dark(#e9f0ff,#c8d3e8);border-radius:10px;min-height:44px;padding:0 14px;font-weight:500;cursor:pointer;white-space:nowrap}
@@ -69,7 +69,7 @@ main{padding:16px 0 calc(60px + env(safe-area-inset-bottom))}
 .key i.d{width:10px;height:10px;border-radius:50%;background:var(--ink);vertical-align:0}
 .list{display:grid;gap:10px}
 .card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer}
-.card.muted{opacity:.62}
+.card.muted .cn{color:var(--mute)}
 .cr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .cl{flex:1 1 auto}
 .cn{font-size:18px;font-weight:700;display:block}
@@ -103,7 +103,7 @@ main{padding:16px 0 calc(60px + env(safe-area-inset-bottom))}
 @media(max-width:380px){.grid{grid-template-columns:1fr}}
 .box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .box span{display:block;font-size:12px;color:var(--mute)}
-.box b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3}
+.box b{display:block;font-size:clamp(16px,4.6vw,19px);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.3}
 .box.hi{border-color:var(--sun)}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
 .sec h3{font-size:17px;margin-bottom:8px}
@@ -314,7 +314,7 @@ function head(){if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").text
  best=ranked[0]||null;$("#pass").hidden=!best;$(".top").classList.toggle("np",!best);
  if(!best)return
  const [g,j]=best;$("#plab").textContent=j.deal?(AUTO?"오늘의 특가":"지금 특가"):"보통보다 가장 싼 곳";
- $("#pfrom").textContent=origin==="jeju"&&!dom()?"CJU":"SEL";$("#pto").textContent=(g.code.match(/([A-Z]{3})\s*$/)||["","---"])[1];
+ $("#pfrom").textContent=origin==="jeju"&&!dom()?"CJU":"SEL";$("#pto").textContent=destCode(g.id)||(g.code.match(/([A-Z]{3})[^A-Z]*$/)||["","---"])[1];
  $("#pcity").textContent=g.name;$("#pmeta").textContent=[j.blk.dates,j.d?j.d.nights+"박":"",stopShort(j.blk.stops),j.s.label].filter(Boolean).join(" · ");
  $("#pprice").textContent=won(j.price,j.blk.currency);$("#porig").textContent="";$("#poff").textContent=offTxt(j);$("#poff").className="off"+(j.deal?" deal":"")}
 function chips(){document.querySelectorAll("[data-sc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sc===settings.scope));const priced=G.length&&G.filter(inScope).some(g=>judge(g.id).price!=null);const all=["전체",...(priced?["특가만"]:[]),"찜한 곳",...(settings.scope==="domestic"?DOMCHIPS:REGIONS.filter(r=>r!=="국내"))];$("#chips").innerHTML=all.map(r=>`<button class="chip" aria-pressed="${r===region}" data-r="${esc(r)}">${esc(r)}</button>`).join("")}
@@ -344,7 +344,7 @@ function close(){if(history.state&&history.state.sheet){try{history.back();retur
 window.addEventListener("popstate",()=>{if($("#sheet").classList.contains("open"))hide()});
 function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if(b&&/^[A-Z]{3}$/.test(b.code||""))return b.code}for(const k of["econ","jeju","biz"]){const u=routes[id]&&routes[id][k]&&routes[id][k].url;const m=u&&String(u).match(/-([A-Z]{3})(?:[^A-Z]|$)/g);if(m){const last=m[m.length-1].match(/[A-Z]{3}/)[0];if(last!=="SEL"&&last!=="CJU")return last}}const g=GI[id];const m=g&&g.code.match(/([A-Z]{3})\s*$/);return m?m[1]:null}
 function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
- return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"?"/business":""}`}
+ return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"&&!(GI[id]&&GI[id].region==="국내")?"/business":""}`}
 function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
  if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${b&&b.nodate?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
  return`<div class="sec"><h3>${title}</h3><div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(b.dates||"")}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
@@ -389,12 +389,28 @@ function detail(id){const g=GI[id];if(!g)return;
  ${dom?sightP+mapP+todoP+stayP+foodP+traitP+flyP:flyP+stayP+traitP+foodP+sightP+mapP}
  <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="src" style="margin-top:10px">2026년 12월 기준 정보예요.</p></div>`);placeMap(id)}
 // 여행지 자세히 보기 안의 작은 실제 지도
-// 여행지 약도: 명소 자리(Nominatim)와 큰길·철길·물길(Overpass)을 받아 굵게 그린다. 한 번 받으면 폰에 저장해 두고 다시 안 받는다.
-// 여행지 약도: 명소 자리(Nominatim)와 큰길·철길·강(Overpass)을 받아 그림처럼 그린다. 받은 것은 폰에 저장해 두고 다시 안 받는다.
-const YK="yakdo2:",YKM=new Map(),YKP=new Map(),YKL=new Map();let YKC=null;
+// 여행지 약도: 한국어 위키백과에서 명소 자리·사진과 둘레 숨은 스팟을 한 번에 받고, 큰길·철길·강은 Overpass에서 받아 그림처럼 그린다. 바탕은 글자 없는 지도라 외국 글자가 안 나온다. 받은 것은 폰에 저장해 두고 다시 안 받는다.
+const YK="yakdo3:",YKM=new Map(),YKP=new Map(),YKL=new Map(),YKIMG=new Map();let YKC=null;
+try{Object.keys(localStorage).filter(k=>k.startsWith("yakdo2:")).forEach(k=>localStorage.removeItem(k))}catch(_){}
+const tmo=ms=>AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
 async function nomQ(q,vb){const at=Math.max(Date.now(),spotT+1050);spotT=at;if(at>Date.now())await wait(at-Date.now());
- const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`,{headers:{Accept:"application/json"},signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
+ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`,{headers:{Accept:"application/json"},signal:tmo(8000)});
  if(!r.ok)throw new Error(r.status);const d=await r.json();const o=Array.isArray(d)&&d[0];return o&&isFinite(+o.lon)&&isFinite(+o.lat)?[+o.lon,+o.lat]:null}
+const WKU="https://ko.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=coordinates%7Cpageimages&piprop=thumbnail&pithumbsize=160&pilimit=max&colimit=max&";
+async function wkQ(qs){const r=await fetch(WKU+qs,{signal:tmo(9000)});if(!r.ok)throw new Error(r.status);const j=await r.json();return(j&&j.query)||{}}
+const wkPt=p=>{const c=p&&Array.isArray(p.coordinates)&&p.coordinates[0];return c&&isFinite(c.lon)&&isFinite(c.lat)?[+c.lon,+c.lat]:null};
+const wkImg=p=>p&&p.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source||"")?p.thumbnail.source:"";
+const wkOne=p=>({p:wkPt(p),img:wkImg(p),t:p.title||""});
+// 여러 이름을 한 번에 찾는다: 이름 → {p,img,t}
+async function wkTitles(names){const q=await wkQ("titles="+encodeURIComponent(names.join("|"))),to=new Map(names.map(n=>[n,n]));
+ for(const step of[q.normalized||[],q.redirects||[]])for(const x of step)for(const[k,v]of to)if(v===x.from)to.set(k,x.to);
+ const pg=new Map((q.pages||[]).filter(p=>p&&!p.missing&&!p.invalid).map(p=>[p.title,p])),out=new Map();
+ for(const[k,v]of to){const p=pg.get(v);if(p)out.set(k,wkOne(p))}return out}
+async function wkSearch(s){const q=await wkQ("generator=search&gsrlimit=4&gsrsearch="+encodeURIComponent(s));return(q.pages||[]).slice().sort((a,b)=>(a.index||0)-(b.index||0)).map(wkOne)}
+async function wkNear(c){const q=await wkQ(`generator=geosearch&ggsradius=10000&ggslimit=50&ggscoord=${c[1].toFixed(5)}%7C${c[0].toFixed(5)}`);return(q.pages||[]).map(wkOne)}
+// 숨은 스팟에서 뺄 것: 역·행정구역·학교·병원·회사·도로·사건 같은 이름
+const YKX=/(역|구|시|군|현|주|동|읍|면|리|선|노선|학교|대학|대학교|캠퍼스|병원|호텔|빌딩|아파트|대사관|영사관|공항|고속도로|도로|국도|교차로|터미널|본사|은행|회사|정류장|지구|지역|구역|경찰서|소방서|청사|사건|참사|전투|사고|조약|선거구)(\s*\(.*\))?$|\d{3,4}년|^\d/;
+const ykName=t=>String(t||"").replace(/\s*\(.*\)\s*$/,"");
 const kmOf=(a,b)=>Math.hypot((a[0]-b[0])*111*Math.cos(a[1]*Math.PI/180),(a[1]-b[1])*111);
 function ykSimp(p,tol){if(p.length<6)return p;const keep=new Uint8Array(p.length/2);keep[0]=keep[keep.length-1]=1;const st=[[0,keep.length-1]];
  while(st.length){const[a,b]=st.pop();let m=-1,md=tol;const ax=p[2*a],ay=p[2*a+1],dx=p[2*b]-ax,dy=p[2*b+1]-ay,L=Math.hypot(dx,dy)||1e-12;
@@ -405,28 +421,43 @@ function ykLines(j,bb,span){const out=[];let n=0;const tol=span/700,r5=v=>Math.r
   const k=/^(motorway|trunk)$/.test(t.highway)?1:t.highway==="primary"?2:t.highway==="secondary"?3:t.railway==="rail"?4:/^(subway|light_rail)$/.test(t.railway)?5:t.natural==="coastline"?6:t.waterway==="river"?7:0;if(!k)continue;
   let cur=[];const flush=()=>{if(cur.length>=4){const s=ykSimp(cur,tol).map(r5);out.push([k,s]);n+=s.length/2}cur=[]};
   for(const g of e.geometry){if(!g||!isFinite(g.lon)||!isFinite(g.lat)){flush();continue}cur.push(g.lon,g.lat)}flush()}
- if(n>30000)return out.filter(l=>l[0]!==3);return out}
+ if(n>20000)return out.filter(l=>l[0]!==3);return out}
 const YKS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
 async function ykRoads(bb){const[w,s,e,n]=bb,cy=(s+n)/2,span=Math.max(kmOf([w,cy],[e,cy]),kmOf([(w+e)/2,s],[(w+e)/2,n]));
  const hw=span<9?"motorway|trunk|primary|secondary":span<40?"motorway|trunk|primary":"motorway|trunk",B=[s,w,n,e].map(v=>v.toFixed(4)).join(",");
- const q=`[out:json][timeout:20];(way[highway~"^(${hw})$"](${B});way[railway~"^(rail|subway|light_rail)$"][!service](${B});way[waterway=river](${B}););out geom(${B});`;
- for(const u of YKS){try{const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:AbortSignal.timeout?AbortSignal.timeout(14000):undefined});
+ const q=`[out:json][timeout:15];(way[highway~"^(${hw})$"](${B});way[railway~"^(rail|subway|light_rail)$"][!service](${B});way[waterway=river](${B}););out geom(${B});`;
+ for(const[i,u]of YKS.entries()){try{const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:tmo(i?10000:8000)});
   if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.elements))return ykLines(j,bb,e-w)}catch(_){}}return null}
-function ykSave(id,d){try{const keys=Object.keys(localStorage).filter(k=>k.startsWith(YK)&&k!==YK+id);if(keys.length>=20)keys.slice(0,keys.length-19).forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}
- catch(_){try{Object.keys(localStorage).filter(k=>k.startsWith(YK)).forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}catch(__){}}}
-function yakdoData(id,onUp){YKC=id;if(onUp)YKL.set(id,onUp);if(YKM.has(id)&&YKM.get(id).ln)return Promise.resolve(YKM.get(id));if(YKP.has(id))return YKP.get(id);const pr=ykLoad(id,(d,r)=>{const f=YKL.get(id);f&&f(d,r)}).finally(()=>YKP.delete(id));YKP.set(id,pr);return pr}
-// 도시 가운데를 먼저 찾고, 길은 그 둘레를 바로 받기 시작하고, 명소는 1초에 하나씩 찾으며 찾을 때마다 바로 보여 준다.
+// 오래 안 본 곳부터 지운다(12곳까지). 자리가 모자라면 약도만 비우고 다시 저장한다.
+function ykSave(id,d){d.t=Date.now();const all=()=>Object.keys(localStorage).filter(k=>k.startsWith(YK)&&k!==YK+id);
+ try{const ks=all();if(ks.length>=12){const age=k=>{try{return JSON.parse(localStorage.getItem(k)).t||0}catch(_){return 0}};ks.sort((a,b)=>age(a)-age(b)).slice(0,ks.length-11).forEach(k=>localStorage.removeItem(k))}localStorage.setItem(YK+id,JSON.stringify(d))}
+ catch(_){try{all().forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}catch(__){}}}
+function yakdoData(id,onUp){YKC=id;if(onUp)YKL.set(id,onUp);if(YKM.has(id))return Promise.resolve(YKM.get(id));
+ if(YKP.has(id))return YKP.get(id).then(d=>d&&d.cut&&YKC===id?yakdoData(id):d);
+ const pr=ykLoad(id,(d,r)=>{const f=YKL.get(id);f&&f(d,r)}).finally(()=>YKP.delete(id));YKP.set(id,pr);return pr}
+// 1) 위키백과에 도시와 명소 이름을 한 번에 물어 자리와 사진을 받고, 2) 길은 그 둘레로 바로 받기 시작하고, 3) 못 찾은 명소는 검색, 그래도 없으면 지도 검색으로 찾고, 4) 둘레의 숨은 스팟을 붙인다.
 async function ykLoad(id,onUp){let c=null;try{c=JSON.parse(localStorage.getItem(YK+id)||"null")}catch(_){}
- const g=GI[id],a=GEO.pts[id],R=0.7,vb=[a[0]-R,a[1]+R,a[0]+R,a[1]-R].map(v=>v.toFixed(3)).join(",");
- let d=c&&c.v===2&&Array.isArray(c.pts)?c:null;
- if(!d){let ctr=null;try{ctr=await nomQ(g.name,vb)}catch(_){}
-  const base=ctr||a,rx=.07,ry=.055;d={v:2,ctr:base,bb:[base[0]-rx,base[1]-ry,base[0]+rx,base[1]+ry],pts:[],ln:null,done:0};onUp&&onUp(d,0);
-  const road=ykRoads([base[0]-.16,base[1]-.12,base[0]+.16,base[1]+.12]).then(ln=>{d.ln=ln;onUp&&onUp(d,1);return ln});
-  for(const[i,s]of (g.sights||[]).entries()){if(YKC!==id){d.cut=1;break}let p=null;try{p=await nomQ(s.name,vb);if(!p&&s.area&&!/배로|한가운데/.test(s.area))p=await nomQ(s.area+" "+s.name,vb)}catch(_){}
-   d.done=i+1;if(p&&kmOf(p,base)<=45){d.pts.push([i,p[0],p[1]]);ykFit(d)}onUp&&onUp(d,0)}
-  await road}
- else if(!d.ln){onUp&&onUp(d,0);const[cx,cy]=d.ctr;d.ln=await ykRoads([cx-.16,cy-.12,cx+.16,cy+.12]);onUp&&onUp(d,1)}
- if(d.cut)return d;if(d.ln){YKM.set(id,d)}ykSave(id,d);return d}
+ const g=GI[id],a=GEO.pts[id],S=g.sights||[],R=0.9,vb=[a[0]-R,a[1]+R,a[0]+R,a[1]-R].map(v=>v.toFixed(3)).join(",");let err=0;
+ let d=c&&c.v===3&&Array.isArray(c.pts)?c:null;const up=r=>{onUp&&onUp(d,r)};
+ if(!d){d={v:3,ctr:a,bb:[a[0]-.07,a[1]-.055,a[0]+.07,a[1]+.055],pts:[],hid:[],ln:null,done:0};up(0);
+  const cityN=ykName(g.name).replace(/\s*·.*$/,"");let W=new Map(),wOk=true;try{W=await wkTitles([cityN,...S.map(s=>s.name)])}catch(_){wOk=false;err++}
+  let ctr=null;const cw=W.get(cityN);if(cw&&cw.p&&kmOf(cw.p,a)<=150)ctr=cw.p;
+  if(!ctr){try{const p=await nomQ(cityN,vb);if(p&&kmOf(p,a)<=150)ctr=p}catch(_){err++}}
+  if(!ctr){const ps=S.map(s=>W.get(s.name)).filter(x=>x&&x.p).map(x=>x.p);if(ps.length>=2){const m=k=>ps.map(p=>p[k]).sort((x,y)=>x-y)[ps.length>>1];ctr=[m(0),m(1)]}}
+  ctr=ctr||a;d.ctr=ctr;d.bb=[ctr[0]-.07,ctr[1]-.055,ctr[0]+.07,ctr[1]+.055];up(0);
+  const road=ykRoads([ctr[0]-.16,ctr[1]-.12,ctr[0]+.16,ctr[1]+.12]).then(ln=>{d.ln=ln;up(1);return ln},()=>null);
+  const near=wOk?wkNear(ctr).catch(()=>{err++;return[]}):Promise.resolve([]);
+  const ok=x=>x&&x.p&&kmOf(x.p,ctr)<=45,put=(i,x)=>{d.pts.push([i,x.p[0],x.p[1],x.img||""]);ykFit(d)},miss=[];
+  S.forEach((s,i)=>{const x=W.get(s.name);if(ok(x))put(i,x);else miss.push(i)});d.done=S.length-miss.length;up(0);
+  const left=[];if(wOk)await Promise.all(miss.map(async i=>{const s=S[i];let x=null;try{const rs=await wkSearch(s.name+" "+cityN);x=rs.find(ok)||null}catch(_){err++}
+   if(x){put(i,x);d.done++;up(0)}else left.push(i)}));else left.push(...miss);
+  for(const i of left.sort((x,y)=>x-y)){if(YKC!==id){d.cut=1;break}const s=S[i];let p=null;try{p=await nomQ(s.name,vb);if(!p&&s.area&&!/배로|한가운데/.test(s.area))p=await nomQ(s.area+" "+s.name,vb)}catch(_){err++}
+   d.done++;if(p&&kmOf(p,ctr)<=45)put(i,{p,img:""});up(0)}
+  const used=new Set([cityN,...S.map(s=>s.name),...[...W.values()].map(x=>x.t)]);
+  d.hid=(await near).filter(x=>x.p&&x.img&&x.t&&!used.has(x.t)&&!YKX.test(x.t)&&ykName(x.t)!==cityN&&!d.pts.some(q=>kmOf([q[1],q[2]],x.p)<.15)).slice(0,6).map(x=>[ykName(x.t),x.p[0],x.p[1],x.img]);
+  up(0);await road}
+ else if(!d.ln){up(0);const[cx,cy]=d.ctr;d.ln=await ykRoads([cx-.16,cy-.12,cx+.16,cy+.12]);up(1)}
+ if(d.cut)return d;if(err)return d;if(d.ln)YKM.set(id,d);ykSave(id,d);return d}
 function ykFit(d){const xs=[d.ctr[0],...d.pts.map(x=>x[1])],ys=[d.ctr[1],...d.pts.map(x=>x[2])];let w=Math.min(...xs),e=Math.max(...xs),s=Math.min(...ys),n=Math.max(...ys);
  const cx=(w+e)/2,cy=(s+n)/2,hx=Math.min(.4,Math.max(.03,(e-w)/2*1.18+.01)),hy=Math.min(.3,Math.max(.024,(n-s)/2*1.18+.008));d.bb=[cx-hx,cy-hy,cx+hx,cy+hy]}
 const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다/,"🐼"],[/병마용/,"🗿"],[/런던아이|관람차|아이$/,"🎡"],[/분수/,"⛲"],[/오페라|극장|공연장/,"🎭"],[/천문대/,"🔭"],[/열차|트램/,"🚃"],[/워크$|스카이워크/,"🎢"],[/소피아|테케/,"🕌"],[/십자가/,"⛪"],[/장성|성벽/,"🏯"],[/피크|마운트|캐니언|동굴/,"⛰️"],[/곶$|정동진|일출|해돋이/,"🌅"],[/댐$|두장옌/,"🏞️"],[/니들/,"🗼"],[/하우스|의 집|생가/,"🏠"],[/박물원|의사당|우체국|동궁|월지|전$|빠뚜싸이|개선문/,"🏛️"],[/운하|와이탄|강변|수변/,"🌊"],[/지$|데라|사원/,"🛕"],[/정$|팔대관/,"🏯"],[/타워|탑$|tower|스카이트리|전망대|케이블카|스카이/i,"🗼"],[/성당|교회|채플|사그라다|대성당|바실리카|수도원/,"⛪"],[/천수각|성$|城/,"🏯"],[/신사|도리이|이나리/,"⛩️"],[/모스크|자미/,"🕌"],
@@ -435,43 +466,53 @@ const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다
  [/테마파크|유니버설|디즈니|랜드$|놀이/,"🎡"],[/시장|마켓|야시장|골목|쇼핑|상점가|몰$|백화점/,"🛍️"],[/거리|길$|로$|스트리트/,"🚶"],[/항구|항$|포구|부두|마리나/,"⛵"],[/마을|한옥|가옥/,"🏘️"],[/공원|정원|숲|가든|식물원/,"🌳"],
  [/광장/,"⛲"],[/동상|석상|모아이|상$/,"🗿"],[/역$|터미널/,"🚉"]];
 function ykIcon(s){const n=(s&&s.name)||"",d=(s&&s.desc)||"";for(const[r,e]of YKI)if(r.test(n))return e;for(const[r,e]of YKI)if(r.test(d))return e;return "📍"}
-function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.55)",land:"#272c35",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",
- st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"rgba(250,245,232,.58)",land:"#efe6cf",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",
+function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.25)",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",hid:"#2c3340",hidInk:"#f4f1ea",
+ st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"rgba(255,248,232,.28)",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
  st:["#dfe9fb","#dcf1e6","#fde4d8","#ece1f7","#fbf1cf"]}}
+// 사진은 한 번 받으면 다시 안 받는다. 다 받으면 약도를 다시 그린다.
+function ykPic(u,redraw){if(!u)return null;let im=YKIMG.get(u);if(!im){im=new Image();im.decoding="async";im.cbs=new Set();im.onload=()=>{const c=im.cbs;im.cbs=null;c&&c.forEach(f=>f())};im.onerror=()=>{im.bad=1;im.cbs=null};im.src=u;YKIMG.set(u,im);
+  if(YKIMG.size>80){const k=YKIMG.keys().next().value;YKIMG.delete(k)}}
+ if(im.complete&&im.naturalWidth)return im;if(!im.bad&&im.cbs)im.cbs.add(redraw);return null}
 function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id];if(!cv||!a)return;const P=pal(),Y=ykPal(),dpr=Math.min(2,window.devicePixelRatio||1),
- W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*1.05);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
- const MIN=256*2**6/(2*Math.PI),MAX=256*2**16/(2*Math.PI);let sx=256*2**11/(2*Math.PI),lc=a[0]*Math.PI/180,pc=mercY(a[1]),rq=0,D=null;
+ W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*1.1);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
+ const MIN=256*2**6/(2*Math.PI),MAX=256*2**16/(2*Math.PI);let sx=256*2**11/(2*Math.PI),lc=a[0]*Math.PI/180,pc=mercY(a[1]),rq=0,D=null,touched=false;
  const O=()=>[W/2-sx*lc,H/2+sx*pc],X=(lon,ox)=>ox+sx*lon*Math.PI/180,Yp=(lat,oy)=>oy-sx*mercY(lat),redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
- const fit=bb=>{const[w,s,e,n]=bb,dx=(e-w)*Math.PI/180,dy=mercY(n)-mercY(s);sx=Math.max(MIN,Math.min(MAX,Math.min((W-70)/dx,(H-90)/dy)));lc=(w+e)/2*Math.PI/180;pc=(mercY(s)+mercY(n))/2};
+ const fit=bb=>{const[w,s,e,n]=bb,dx=(e-w)*Math.PI/180,dy=mercY(n)-mercY(s);sx=Math.max(MIN,Math.min(MAX,Math.min((W-80)/dx,(H-110)/dy)));lc=(w+e)/2*Math.PI/180;pc=(mercY(s)+mercY(n))/2};
  function line(p,ox,oy){ctx.beginPath();let px=X(p[0],ox),py=Yp(p[1],oy);ctx.moveTo(px,py);for(let i=2;i<p.length;i+=2){const x=X(p[i],ox),y=Yp(p[i+1],oy);if(i+2<p.length)ctx.quadraticCurveTo(x,y,(x+X(p[i+2],ox))/2,(y+Yp(p[i+3],oy))/2);else ctx.lineTo(x,y)}ctx.stroke()}
  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
- function sticker(x,y,em,name,tint,boxes,force){ctx.font="700 12px system-ui,sans-serif";const nm=name.length>12?name.slice(0,11)+"…":name,tw=ctx.measureText(nm).width+14,R=19,bw=Math.max(2*R+6,tw),bh=2*R+24;
-  let at=null;for(const[dx,dy]of[[0,0],[0,-34],[0,34],[-46,0],[46,0],[-40,-30],[40,-30],[-40,30],[40,30],[0,-64],[0,64]]){const bx=x+dx-bw/2,by=y+dy-R-3;if(bx<3||by<3||bx+bw>W-3||by+bh>H-3)continue;
-   if(boxes.some(o=>bx<o[0]+o[2]&&o[0]<bx+bw&&by<o[1]+o[3]&&o[1]<by+bh))continue;at=[dx,dy,bx,by];break}
-  if(!at){if(!force)return false;at=[0,0,x-bw/2,y-R-3]}const[dx,dy,bx,by]=at;boxes.push([bx,by,bw,bh]);const cx=x+dx,cy=y+dy;
-  if(dx||dy){ctx.strokeStyle=Y.roadEdge;ctx.lineWidth=1.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle=Y.roadEdge;ctx.fill()}
+ const EMO="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
+ // 스티커: 흰 테두리 동그라미 안에 실제 사진(없으면 그림 글자), 아래에 한글 이름. 숨은 스팟은 작게.
+ function sticker(x,y,o,boxes,force){const R=o.small?14:21,fs=o.small?11:12,mx=o.small?10:13;ctx.font=`700 ${fs}px system-ui,sans-serif`;const nm=(o.small?"✨ ":"")+(o.name.length>mx?o.name.slice(0,mx-1)+"…":o.name),tw=ctx.measureText(nm).width+14,bw=Math.max(2*R+8,tw),bh=2*R+(o.small?22:26);
+  let at=null;for(const[dx,dy]of[[0,0],[0,-36],[0,36],[-48,0],[48,0],[-42,-32],[42,-32],[-42,32],[42,32],[0,-68],[0,68]]){const bx=x+dx-bw/2,by=y+dy-R-4;if(bx<3||by<3||bx+bw>W-3||by+bh>H-18)continue;
+   if(boxes.some(b=>bx<b[0]+b[2]&&b[0]<bx+bw&&by<b[1]+b[3]&&b[1]<by+bh))continue;at=[dx,dy,bx,by];break}
+  if(!at){if(!force)return false;at=[0,0,x-bw/2,y-R-4]}const[dx,dy,bx,by]=at;boxes.push([bx,by,bw,bh]);const cx=x+dx,cy=y+dy;
+  if(dx||dy){ctx.strokeStyle=Y.roadEdge;ctx.lineWidth=1.6;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fillStyle=Y.roadEdge;ctx.fill()}
   ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.beginPath();ctx.arc(cx,cy,R+3,0,7);ctx.fillStyle=Y.stick;ctx.fill();ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle=tint;ctx.fill();
-  ctx.font="22px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(em,cx,cy+1);
-  ctx.font="700 12px system-ui,sans-serif";const ly=cy+R+4;ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=4;ctx.shadowOffsetY=1;rr(cx-tw/2,ly,tw,19,9);ctx.fillStyle=Y.lab;ctx.fill();ctx.restore();
-  ctx.fillStyle=Y.labInk;ctx.fillText(nm,cx,ly+10);ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
- function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw);ctx.filter="none";ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);
+  const im=ykPic(o.img,redraw);ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+  if(im){const s=Math.max(2*R/im.naturalWidth,2*R/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;ctx.drawImage(im,cx-iw/2,cy-ih/2,iw,ih)}
+  else{ctx.fillStyle=o.tint;ctx.fillRect(cx-R,cy-R,2*R,2*R);ctx.font=`${o.small?15:22}px ${EMO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.em,cx,cy+1)}ctx.restore();
+  if(im&&!o.small){const bx2=cx+R*.72,by2=cy+R*.72;ctx.beginPath();ctx.arc(bx2,by2,10,0,7);ctx.fillStyle=Y.stick;ctx.fill();ctx.font=`12px ${EMO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.em,bx2,by2+1)}
+  ctx.font=`700 ${fs}px system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const ly=cy+R+5,lh=o.small?17:19;ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=4;ctx.shadowOffsetY=1;rr(cx-tw/2,ly,tw,lh,lh/2);ctx.fillStyle=o.small?Y.hid:Y.lab;ctx.fill();ctx.restore();
+  ctx.fillStyle=o.small?Y.hidInk:Y.labInk;ctx.fillText(nm,cx,ly+lh/2+.5);ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,Math.min(1.5,dpr),sx,ox,oy,redraw,isDark()?"dark":"light");ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);
   const z=Math.log2(sx*2*Math.PI/256),k=Math.max(.7,Math.min(1.5,(z-9)/4));ctx.lineCap=ctx.lineJoin="round";
-  if(D&&D.ln){for(const[c,p]of D.ln)if(c>=6){ctx.strokeStyle=Y.water2;ctx.lineWidth=(c===7?11:14)*k;line(p,ox,oy);ctx.strokeStyle=Y.water;ctx.lineWidth=(c===7?7:10)*k;line(p,ox,oy)}
+  if(D&&D.ln){for(const[c,p]of D.ln)if(c>=6){ctx.strokeStyle=Y.water2;ctx.lineWidth=(c===7?9:12)*k;line(p,ox,oy);ctx.strokeStyle=Y.water;ctx.lineWidth=(c===7?5.5:8)*k;line(p,ox,oy)}
    for(const[c,p]of D.ln)if(c===4||c===5){ctx.strokeStyle=Y.rail;ctx.lineWidth=5*k;line(p,ox,oy);ctx.strokeStyle=Y.railTie;ctx.lineWidth=2*k;ctx.setLineDash([7*k,7*k]);line(p,ox,oy);ctx.setLineDash([])}
    for(const lv of[3,2,1]){const ws=(lv===1?9:lv===2?7:4.5)*k;ctx.strokeStyle=Y.roadEdge;ctx.lineWidth=ws+3;for(const[c,p]of D.ln)if(c===lv)line(p,ox,oy)}
    for(const lv of[3,2,1]){const ws=(lv===1?9:lv===2?7:4.5)*k;ctx.strokeStyle=lv===1?Y.road1:Y.road;ctx.lineWidth=ws;for(const[c,p]of D.ln)if(c===lv)line(p,ox,oy)}}
   const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy);
-  if(D)for(const[i,lon,lat]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),ykIcon(s),s.name||"",Y.st[i%Y.st.length],boxes,false)}
-  if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,ground(g)?"🚉":"✈️",ground(g)?"역·터미널":"공항",Y.st[0],boxes,false);
-  ctx.font="600 11px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("자료 © OpenStreetMap",8,H-8);ctx.globalAlpha=1}
- gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout");
- const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("약도를 그리는 중이에요…");draw();let fitted=0;
- yakdoData(id,(d,road)=>{if(!cv.isConnected)return;D=d;if(!fitted||d.pts.length!==fitted){fit(d.bb);fitted=d.pts.length||1}redraw();
-  if(d.done<tot)say(`명소 자리를 찾는 중이에요 (${d.done}/${tot})`);else if(!d.ln)say("길을 그리는 중이에요…")}).then(d=>{if(!cv.isConnected)return;D=d;fit(d.bb);redraw();
-  const miss=tot-d.pts.length;say((d.ln?"노란 길은 큰 도로, 흰 길은 일반 도로, 줄무늬는 철길, 파란 선은 강이에요.":"길 자료 서버가 지금 바빠서 바탕 지도 위에 명소만 보여 드려요. 다음에 열면 길을 다시 받아요.")+(miss>0?` 약도에 없는 명소 ${miss}곳은 멀리 있거나 자리를 찾지 못했어요.`:""))})
-  .catch(()=>{say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.")})}
-function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;yakdoData(id).catch(()=>{});const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
+  if(D)for(const[i,lon,lat,img]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),{em:ykIcon(s),name:s.name||"",img,tint:Y.st[i%Y.st.length]},boxes,true)}
+  if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,{em:ground(g)?"🚉":"✈️",name:ground(g)?"역·터미널":"공항",img:"",tint:Y.st[0]},boxes,false);
+  if(D&&D.hid)for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false);
+  ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © OpenStreetMap · CARTO  사진 위키백과",8,H-7);ctx.globalAlpha=1}
+ gestures(cv,{pan(dx,dy){touched=true;lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){touched=true;const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout");
+ const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("약도를 그리는 중이에요…");draw();
+ const cb=(d,road)=>{if(!cv.isConnected)return;D=d;if(!touched)fit(d.bb);redraw();
+  if(d.done<tot)say(`명소 자리를 찾는 중이에요 (${d.done}/${tot})`);else if(!d.ln)say("길을 그리는 중이에요…")},off=()=>{if(YKL.get(id)===cb)YKL.delete(id)};
+ yakdoData(id,cb).then(d=>{off();if(!cv.isConnected)return;D=d;if(!touched)fit(d.bb);redraw();
+  const miss=tot-d.pts.length,hn=(d.hid||[]).length;say((d.ln?"노란 길은 큰 도로, 흰 길은 일반 도로, 줄무늬는 철길, 파란 선은 강이에요.":"길 자료 서버가 지금 바빠서 명소만 먼저 보여 드려요. 다음에 열면 길을 다시 받아요.")+(hn?" ✨ 표시는 둘레의 숨은 스팟이에요.":"")+(miss>0?` 약도에 없는 명소 ${miss}곳은 멀리 있거나 자리를 찾지 못했어요.`:""))})
+  .catch(()=>{off();say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.")})}
+ function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;yakdoData(id).catch(()=>{});const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
  lazy($("#pmap"),()=>mapAt($("#pmap"),ll,GI[id].name,"#pin","#pout",GI[id].region==="국내"?11:10));lazy($("#ymap"),()=>yakdo(id))}
 function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
@@ -488,7 +529,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="2.6",APP_DATE="2026년 12월 17일";
+const APP_VER="2.7",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -556,16 +597,17 @@ function gestures(cv,h,zi="#zin",zo="#zout"){const ptrs=new Map();let drag=null,
  $(zi).addEventListener("click",()=>h.zoom(1.6));$(zo).addEventListener("click",()=>h.zoom(1/1.6))}
 // 실제 지도 그림(OpenStreetMap 타일)을 캔버스에 깐다. 화면 x = sx*경도(라디안)+ox, y = -sx*메르카토르y+oy
 const TILES=new Map();let TINF=0;
-function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw){const z=Math.max(3,Math.min(18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
+function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src){const z=Math.max(3,Math.min(18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
- if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;ctx.filter=isDark()?"brightness(.75) saturate(.9) contrast(.95)":"saturate(1.05)";
- for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const key=z+"/"+(((i%n)+n)%n)+"/"+j;let im=TILES.get(key);
+ if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;const dim=!src&&isDark();
+ for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,tk=z+"/"+xi+"/"+j,key=(src||"")+tk;let im=TILES.get(key);
   if(im&&im.failAt&&Date.now()-im.failAt>30000){TILES.delete(key);im=null}
-  if(im){TILES.delete(key);TILES.set(key,im);if(!im.complete)im.addEventListener("load",redraw,{once:true})}
-  else if(TINF<8){const t=im=new Image();t.decoding="async";TINF++;const done=()=>{if(!t.dn){t.dn=1;TINF--}};t.onload=()=>{done();redraw()};t.onerror=()=>{done();t.failAt=Date.now()};t.src="https://tile.openstreetmap.org/"+key+".png";TILES.set(key,t);
-   if(TILES.size>120){const k=TILES.keys().next().value,o=TILES.get(k);TILES.delete(k);if(o&&!o.complete){o.onload=null;o.src=""}}}
-  if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,ox+sx*(i*TAU/n-Math.PI),oy-sx*(Math.PI-j*TAU/n),ts+.6,ts+.6);else all=false}
- ctx.filter="none";return all}
+  if(im){TILES.delete(key);TILES.set(key,im);if(!im.complete&&im.cbs)im.cbs.add(redraw)}
+  else if(TINF<8){const t=im=new Image();t.decoding="async";TINF++;t.cbs=new Set([redraw]);const done=()=>{if(!t.dn){t.dn=1;TINF--}};t.onload=()=>{done();const c=t.cbs;t.cbs=null;c&&c.forEach(f=>f())};t.onerror=()=>{done();t.cbs=null;t.failAt=Date.now()};
+   t.src=src?`https://${"abcd"[(xi+j)&3]}.basemaps.cartocdn.com/${src==="dark"?"dark_nolabels":"rastertiles/voyager_nolabels"}/${tk}.png`:"https://tile.openstreetmap.org/"+tk+".png";TILES.set(key,t);
+   if(TILES.size>90){const k=TILES.keys().next().value,o=TILES.get(k);TILES.delete(k);if(o&&!o.complete){o.onload=null;o.cbs=null;o.src=""}}}
+  if(im&&im.complete&&im.naturalWidth){const px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n);ctx.drawImage(im,px,py,ts+.6,ts+.6);if(dim){ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(px,py,ts+.6,ts+.6)}}else all=false}
+ return all}
 function osmNote(ctx,W,H){ctx.font="500 10px system-ui,sans-serif";const t="© OpenStreetMap",w=ctx.measureText(t).width;const dk=isDark();ctx.fillStyle=dk?"rgba(31,33,38,.85)":"rgba(243,240,233,.85)";ctx.fillRect(W-w-60,0,w+8,15);ctx.fillStyle=dk?"#a9adb5":"#3a3d44";ctx.fillText(t,W-w-56,11)}
 const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 function label(ctx,P,t,x,y,font){ctx.font=font;ctx.lineWidth=3;ctx.strokeStyle=P.halo;ctx.strokeText(t,x,y);ctx.fillStyle=P.ink;ctx.fillText(t,x,y);return ctx.measureText(t).width}
@@ -651,7 +693,7 @@ function globe(){const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOr
  const MAXV=.4,FRIC=700,MAG=34,MAGKM=500,lat=v=>Math.max(-70,Math.min(70,v)),now=()=>performance.now();
  function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);const TM=z>=TZ,D2=Math.PI/180,lon0=((-rot[0]%360)+540)%360-180,lat0=-rot[1];let mp=null,tiled=false;inv=(x,y)=>proj.invert([x,y]);ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
   if(z>=1.7&&GEO2&&!FG2)FG2={rings:prepGeo(GEO2.land).rings,lines:prepGeo(GEO2.borders).lines};
-  const hi=z>=1.7&&FG2;ctx.beginPath();fastRings(ctx,hi?FG2:FG1,rot,s,C,C);ctx.fillStyle=P.land;ctx.fill("evenodd");ctx.strokeStyle=P.edge;ctx.lineWidth=.7;ctx.stroke();
+  const hi=z>=1.7&&FG2&&!held&&!moving&&!anim;ctx.beginPath();fastRings(ctx,hi?FG2:FG1,rot,s,C,C);ctx.fillStyle=P.land;ctx.fill("evenodd");ctx.strokeStyle=P.edge;ctx.lineWidth=.7;ctx.stroke();
   if(hi){ctx.beginPath();fastLines(ctx,FG2,rot,s,C,C);ctx.strokeStyle=P.edge;ctx.lineWidth=.6;ctx.globalAlpha=.6;ctx.stroke();ctx.globalAlpha=1}
   if(TM){const sx=s*Math.cos(lat0*D2),ox=C-sx*lon0*D2,oy=C+sx*mercY(lat0);ctx.save();ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.clip();tiled=drawTiles(ctx,W,W,dpr,sx,ox,oy,()=>{dirty=true});ctx.restore();
    inv=(x,y)=>[(x-ox)/sx/D2,(2*Math.atan(Math.exp((oy-y)/sx))-Math.PI/2)/D2];mp=ll=>{let d=ll[0]-lon0;d=d>180?d-360:d<-180?d+360:d;return[ox+sx*(lon0+d)*D2,oy-sx*mercY(ll[1])]}}
@@ -691,11 +733,11 @@ function globe(){const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOr
    moving=true}});
  $("#spin").addEventListener("click",()=>{anim=null;unidle();clear();z=1;if(calm()){rot=[Math.random()*360-180,-(Math.random()*100-50)];stop();return}vx=(.22+Math.random()*.22)/Math.sqrt(z)*(Math.random()<.5?-1:1);vy=(Math.random()-.5)*.06;moving=true});
  draw();requestAnimationFrame(tick)}
-function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),base=d3.geoMercator().fitExtent([[14,14],[W-14,H-14]],GEO.korea),path=d3.geoPath(base,ctx);
+function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,window.devicePixelRatio||1),base=d3.geoMercator().fitExtent([[14,14],[W-14,H-14]],GEO.korea),path=d3.geoPath(base,ctx);
  const ids=G.filter(g=>g.region==="국내"&&GEO.pts[g.id]).map(g=>g.id),LEFT={gyeongju:1,tongyeong:1,yeosu:1},SEA={"동해":[130.3,37.4],"서해":[125.1,36.2],"남해":[127.5,33.95]};
  let sel=null,timer=0,k=1,tx=0,ty=0,hits=[],rq=0;const S=p=>{const[x,y]=base(p);return[x*k+tx,y*k+ty]};const redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
  const clampT=()=>{tx=Math.min(0,Math.max(W-W*k,tx));ty=Math.min(0,Math.max(H-H*k,ty))};
- function zoomAt(f,cx=W/2,cy=H/2){const nk=Math.max(1,Math.min(64,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampT();draw()}
+ function zoomAt(f,cx=W/2,cy=H/2){const nk=Math.max(1,Math.min(64,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampT();cv.style.touchAction=k>1?"none":"pan-y";redraw()}
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
   if(GEO.near){ctx.beginPath();path(GEO.near);ctx.fillStyle=P.near;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.5/k;ctx.stroke()}
@@ -708,7 +750,7 @@ function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(2,windo
   ctx.font="500 11px system-ui,sans-serif";if(tiled){ctx.fillStyle=P.halo;ctx.globalAlpha=.85;ctx.fillRect(6,H-26,138,22);ctx.globalAlpha=1}ctx.fillStyle=P.dot;ctx.beginPath();ctx.arc(16,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("비행기",24,H-10);ctx.fillStyle=P.good;ctx.beginPath();ctx.arc(78,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("기차·버스",86,H-10)}
  function show(id,note){sel=id;const[x,y]=S(GEO.pts[id]);if(k>1&&(x<30||y<30||x>W-30||y>H-30)){tx+=W/2-x;ty+=H/2-y;clampT()}draw();$("#pick").innerHTML=pickCard(id,note)}
  function tap(x,y){let best=null,bd=1e9;for(const[id,px,py,lx,w]of hits){const dd=Math.hypot(px-x,py-y),inL=x>=lx-6&&x<=lx+w+6&&y>=py-12&&y<=py+12;const s=inL?Math.min(dd,8):dd;if((dd<26||inL)&&s<bd){bd=s;best=id}}if(best){clearTimeout(timer);show(best,"고른 곳")}}
- gestures(cv,{pan(dx,dy){if(k<=1)return;tx+=dx;ty+=dy;clampT();draw()},zoom:zoomAt,tap});
+ gestures(cv,{pan(dx,dy){if(k<=1)return;tx+=dx;ty+=dy;clampT();redraw()},zoom:zoomAt,tap});cv.style.touchAction="pan-y";
  $("#spin").addEventListener("click",()=>{clearTimeout(timer);const n=ids.length;let i=Math.floor(Math.random()*n),left=calm()?1:14+Math.floor(Math.random()*n),wait=55;$("#pick").innerHTML="";
   const step=()=>{if(!cv.isConnected)return;sel=ids[i%n];draw();i++;left--;if(left>0){wait*=1.13;timer=setTimeout(step,wait)}else show(sel,"이번 여행지")};step()});
  draw()}
@@ -725,6 +767,7 @@ function installSheet(){
  const and=`<div class="sec"><h3>안드로이드(갤럭시 등)</h3><ol class="steps"><li>이 화면을 <b>크롬</b>에서 열어 주세요.</li><li>오른쪽 위 <b>점 세 개</b> → <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러요.</li></ol></div>`;
  open(`<div class="sh"><div><h2 id="sheetTitle">앱처럼 설치하기</h2><p class="sub">홈 화면에 아이콘이 생기고, 누르면 바로 열려요. 로그인은 필요 없어요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>${one}${deferredPrompt?"":isIOS()?ios:and+ios}`)}
 async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();try{const r=await deferredPrompt.userChoice;($("#msg")||{}).textContent=r&&r.outcome==="accepted"?"설치했어요. 홈 화면을 확인해 보세요.":"설치를 취소했어요."}catch(e){}deferredPrompt=null}
+window.addEventListener("pagehide",()=>{if(saveT){clearTimeout(saveT);saveT=null;try{localStorage.setItem("fa-settings",JSON.stringify(settings))}catch(e){}}});
 function persist(){settings.origin=origin;settings.cabin=cabin;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("fa-settings",JSON.stringify(settings))}catch(e){}},300)}
 document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-close]")){close();return}
@@ -753,13 +796,13 @@ document.addEventListener("change",e=>{const id=e.target.id;if(id==="sort"){sett
  else if(id==="pct"){settings.pct=+e.target.value;all();persist();($("#msg")||{}).textContent="바꿨어요."}
  else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){($("#msg")||{}).textContent="오는 날은 가는 날 뒤로 골라 주세요.";return}settings.dateFrom=f;settings.dateTo=to;($("#msg")||{}).textContent="";if(f)$("#dt").min=f;all();persist();loadDates()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("open"))close()});
-fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.</p>'});
+fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.</p><p class="empty"><button class="go ghost" type="button" onclick="location.reload()">다시 불러오기</button></p>';$("#head").textContent="여행지 정보를 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인해 주세요";$("#pass").hidden=true;$(".top").classList.add("np")});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
 const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
 try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";try{scopeTheme()}catch(e){}const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
 fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pricesAt=String(d&&d.updatedAt||"").slice(0,10);all();setTimeout(()=>alertCheck(true),1500)}).catch(()=>{clearTimeout(timer);loadErr=true;all()});
 fetch("deals.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});
-window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}});
+window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator){const sw=navigator.serviceWorker;if(sw.controller){let rl=0;sw.addEventListener("controllerchange",()=>{if(!rl){rl=1;location.reload()}})}sw.register("sw.js").catch(()=>{})}}catch(e){}});
 }
 </script>
 </body>
