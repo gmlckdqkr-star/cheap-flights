@@ -390,49 +390,54 @@ function detail(id){const g=GI[id];if(!g)return;
  <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="src" style="margin-top:10px">2026년 12월 기준 정보예요.</p></div>`);placeMap(id)}
 // 여행지 자세히 보기 안의 작은 실제 지도
 // 여행지 약도: 명소 자리(Nominatim)와 큰길·철길·물길(Overpass)을 받아 굵게 그린다. 한 번 받으면 폰에 저장해 두고 다시 안 받는다.
-const YK="yakdo1:",YKM=new Map(),YKP=new Map();
-async function nomQ(q,vb){const at=Math.max(Date.now(),spotT+1100);spotT=at;if(at>Date.now())await wait(at-Date.now());
- const d=await jget(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`);
- const o=Array.isArray(d)&&d[0];return o&&isFinite(+o.lon)&&isFinite(+o.lat)?[+o.lon,+o.lat]:null}
+// 여행지 약도: 명소 자리(Nominatim)와 큰길·철길·강(Overpass)을 받아 그림처럼 그린다. 받은 것은 폰에 저장해 두고 다시 안 받는다.
+const YK="yakdo2:",YKM=new Map(),YKP=new Map(),YKL=new Map();let YKC=null;
+async function nomQ(q,vb){const at=Math.max(Date.now(),spotT+1050);spotT=at;if(at>Date.now())await wait(at-Date.now());
+ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`,{headers:{Accept:"application/json"},signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
+ if(!r.ok)throw new Error(r.status);const d=await r.json();const o=Array.isArray(d)&&d[0];return o&&isFinite(+o.lon)&&isFinite(+o.lat)?[+o.lon,+o.lat]:null}
 const kmOf=(a,b)=>Math.hypot((a[0]-b[0])*111*Math.cos(a[1]*Math.PI/180),(a[1]-b[1])*111);
 function ykSimp(p,tol){if(p.length<6)return p;const keep=new Uint8Array(p.length/2);keep[0]=keep[keep.length-1]=1;const st=[[0,keep.length-1]];
  while(st.length){const[a,b]=st.pop();let m=-1,md=tol;const ax=p[2*a],ay=p[2*a+1],dx=p[2*b]-ax,dy=p[2*b+1]-ay,L=Math.hypot(dx,dy)||1e-12;
   for(let i=a+1;i<b;i++){const d=Math.abs(dy*(p[2*i]-ax)-dx*(p[2*i+1]-ay))/L;if(d>md){md=d;m=i}}if(m>0){keep[m]=1;st.push([a,m],[m,b])}}
  const o=[];for(let i=0;i<keep.length;i++)if(keep[i])o.push(p[2*i],p[2*i+1]);return o}
-function ykLines(j,bb,span){const out=[];let n=0;const tol=span/900,r5=v=>Math.round(v*1e5)/1e5;
+function ykLines(j,bb,span){const out=[];let n=0;const tol=span/700,r5=v=>Math.round(v*1e5)/1e5;
  for(const e of (j&&Array.isArray(j.elements)?j.elements:[])){if(!e||e.type!=="way"||!Array.isArray(e.geometry))continue;const t=e.tags||{};
   const k=/^(motorway|trunk)$/.test(t.highway)?1:t.highway==="primary"?2:t.highway==="secondary"?3:t.railway==="rail"?4:/^(subway|light_rail)$/.test(t.railway)?5:t.natural==="coastline"?6:t.waterway==="river"?7:0;if(!k)continue;
   let cur=[];const flush=()=>{if(cur.length>=4){const s=ykSimp(cur,tol).map(r5);out.push([k,s]);n+=s.length/2}cur=[]};
   for(const g of e.geometry){if(!g||!isFinite(g.lon)||!isFinite(g.lat)){flush();continue}cur.push(g.lon,g.lat)}flush()}
  if(n>30000)return out.filter(l=>l[0]!==3);return out}
-function yakdoData(id,onPts){if(YKM.has(id)&&YKM.get(id).ln)return Promise.resolve(YKM.get(id));if(YKP.has(id))return YKP.get(id);const pr=ykLoad(id,onPts).finally(()=>YKP.delete(id));YKP.set(id,pr);return pr}
-async function ykLoad(id,onPts){let c=null;try{c=JSON.parse(localStorage.getItem(YK+id)||"null")}catch(_){}
- if(c&&c.v===1&&Array.isArray(c.ln)){YKM.set(id,c);return c}
+const YKS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+async function ykRoads(bb){const[w,s,e,n]=bb,cy=(s+n)/2,span=Math.max(kmOf([w,cy],[e,cy]),kmOf([(w+e)/2,s],[(w+e)/2,n]));
+ const hw=span<9?"motorway|trunk|primary|secondary":span<40?"motorway|trunk|primary":"motorway|trunk",B=[s,w,n,e].map(v=>v.toFixed(4)).join(",");
+ const q=`[out:json][timeout:20];(way[highway~"^(${hw})$"](${B});way[railway~"^(rail|subway|light_rail)$"][!service](${B});way[waterway=river](${B}););out geom(${B});`;
+ for(const u of YKS){try{const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:AbortSignal.timeout?AbortSignal.timeout(14000):undefined});
+  if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.elements))return ykLines(j,bb,e-w)}catch(_){}}return null}
+function ykSave(id,d){try{const keys=Object.keys(localStorage).filter(k=>k.startsWith(YK)&&k!==YK+id);if(keys.length>=20)keys.slice(0,keys.length-19).forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}
+ catch(_){try{Object.keys(localStorage).filter(k=>k.startsWith(YK)).forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}catch(__){}}}
+function yakdoData(id,onUp){YKC=id;if(onUp)YKL.set(id,onUp);if(YKM.has(id)&&YKM.get(id).ln)return Promise.resolve(YKM.get(id));if(YKP.has(id))return YKP.get(id);const pr=ykLoad(id,(d,r)=>{const f=YKL.get(id);f&&f(d,r)}).finally(()=>YKP.delete(id));YKP.set(id,pr);return pr}
+// 도시 가운데를 먼저 찾고, 길은 그 둘레를 바로 받기 시작하고, 명소는 1초에 하나씩 찾으며 찾을 때마다 바로 보여 준다.
+async function ykLoad(id,onUp){let c=null;try{c=JSON.parse(localStorage.getItem(YK+id)||"null")}catch(_){}
  const g=GI[id],a=GEO.pts[id],R=0.7,vb=[a[0]-R,a[1]+R,a[0]+R,a[1]-R].map(v=>v.toFixed(3)).join(",");
- let ctr=null;try{ctr=await nomQ(g.name,vb)}catch(_){}
- const raw=[];for(const[i,s]of (g.sights||[]).entries()){let p=null;try{p=await nomQ(s.name,vb);if(!p&&s.area&&!/배로|한가운데/.test(s.area))p=await nomQ(s.area+" "+s.name,vb)}catch(_){}if(p)raw.push([i,p[0],p[1]])}
- const base=ctr||(raw.length?[raw.map(x=>x[1]).sort((u,v)=>u-v)[raw.length>>1],raw.map(x=>x[2]).sort((u,v)=>u-v)[raw.length>>1]]:a);
- const pts=raw.filter(x=>kmOf([x[1],x[2]],base)<=60);
- const xs=[base[0],...pts.map(x=>x[1])],ys=[base[1],...pts.map(x=>x[2])];let w=Math.min(...xs),e=Math.max(...xs),s=Math.min(...ys),n=Math.max(...ys);
- const cx=(w+e)/2,cy=(s+n)/2,hx=Math.min(.45,Math.max(.025,(e-w)/2*1.2+.008)),hy=Math.min(.35,Math.max(.02,(n-s)/2*1.2+.006));w=cx-hx;e=cx+hx;s=cy-hy;n=cy+hy;
- const bb=[w,s,e,n],span=Math.max(kmOf([w,cy],[e,cy]),kmOf([cx,s],[cx,n]));
- const d={v:1,at:Date.now(),bb,ctr:base,pts,ln:null};onPts&&onPts(d);
- const hw=span<14?"motorway|trunk|primary|secondary":span<45?"motorway|trunk|primary":"motorway|trunk",rw=span<45?"rail|subway|light_rail":"rail",B=[s,w,n,e].map(v=>v.toFixed(4)).join(",");
- const q=`[out:json][timeout:25];(way[highway~"^(${hw})$"](${B});way[railway~"^(${rw})$"][!service](${B});way[natural=coastline](${B});way[waterway=river](${B}););out geom(${B});`;
- try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});if(!r.ok)throw 0;
-  d.ln=ykLines(await r.json(),bb,(e-w));
-  try{const keys=Object.keys(localStorage).filter(k=>k.startsWith(YK));if(keys.length>=20)keys.slice(0,keys.length-19).forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}catch(_){try{Object.keys(localStorage).filter(k=>k.startsWith(YK)).forEach(k=>localStorage.removeItem(k));localStorage.setItem(YK+id,JSON.stringify(d))}catch(__){}}}
- catch(_){d.ln=null}
- if(d.ln)YKM.set(id,d);return d}
+ let d=c&&c.v===2&&Array.isArray(c.pts)?c:null;
+ if(!d){let ctr=null;try{ctr=await nomQ(g.name,vb)}catch(_){}
+  const base=ctr||a,rx=.07,ry=.055;d={v:2,ctr:base,bb:[base[0]-rx,base[1]-ry,base[0]+rx,base[1]+ry],pts:[],ln:null,done:0};onUp&&onUp(d,0);
+  const road=ykRoads([base[0]-.16,base[1]-.12,base[0]+.16,base[1]+.12]).then(ln=>{d.ln=ln;onUp&&onUp(d,1);return ln});
+  for(const[i,s]of (g.sights||[]).entries()){if(YKC!==id){d.cut=1;break}let p=null;try{p=await nomQ(s.name,vb);if(!p&&s.area&&!/배로|한가운데/.test(s.area))p=await nomQ(s.area+" "+s.name,vb)}catch(_){}
+   d.done=i+1;if(p&&kmOf(p,base)<=45){d.pts.push([i,p[0],p[1]]);ykFit(d)}onUp&&onUp(d,0)}
+  await road}
+ else if(!d.ln){onUp&&onUp(d,0);const[cx,cy]=d.ctr;d.ln=await ykRoads([cx-.16,cy-.12,cx+.16,cy+.12]);onUp&&onUp(d,1)}
+ if(d.cut)return d;if(d.ln){YKM.set(id,d)}ykSave(id,d);return d}
+function ykFit(d){const xs=[d.ctr[0],...d.pts.map(x=>x[1])],ys=[d.ctr[1],...d.pts.map(x=>x[2])];let w=Math.min(...xs),e=Math.max(...xs),s=Math.min(...ys),n=Math.max(...ys);
+ const cx=(w+e)/2,cy=(s+n)/2,hx=Math.min(.4,Math.max(.03,(e-w)/2*1.18+.01)),hy=Math.min(.3,Math.max(.024,(n-s)/2*1.18+.008));d.bb=[cx-hx,cy-hy,cx+hx,cy+hy]}
 const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다/,"🐼"],[/병마용/,"🗿"],[/런던아이|관람차|아이$/,"🎡"],[/분수/,"⛲"],[/오페라|극장|공연장/,"🎭"],[/천문대/,"🔭"],[/열차|트램/,"🚃"],[/워크$|스카이워크/,"🎢"],[/소피아|테케/,"🕌"],[/십자가/,"⛪"],[/장성|성벽/,"🏯"],[/피크|마운트|캐니언|동굴/,"⛰️"],[/곶$|정동진|일출|해돋이/,"🌅"],[/댐$|두장옌/,"🏞️"],[/니들/,"🗼"],[/하우스|의 집|생가/,"🏠"],[/박물원|의사당|우체국|동궁|월지|전$|빠뚜싸이|개선문/,"🏛️"],[/운하|와이탄|강변|수변/,"🌊"],[/지$|데라|사원/,"🛕"],[/정$|팔대관/,"🏯"],[/타워|탑$|tower|스카이트리|전망대|케이블카|스카이/i,"🗼"],[/성당|교회|채플|사그라다|대성당|바실리카|수도원/,"⛪"],[/천수각|성$|城/,"🏯"],[/신사|도리이|이나리/,"⛩️"],[/모스크|자미/,"🕌"],
  [/사원|사찰|암자|암$|사$|왓 |파고다|불탑|불상|대불/,"🛕"],[/박물관|미술관|갤러리|뮤지엄|기념관/,"🏛️"],[/궁$|궁전|왕궁|궁 |신전|유적|콜로세움|서원|향교|릉|능$|성곽|첨성대|요새/,"🏛️"],[/대교|다리|브리지|교$/,"🌉"],
  [/해변|해수욕장|비치|해안|바닷가/,"🏖️"],[/폭포|호수|계곡|호$/,"🏞️"],[/온천/,"♨️"],[/화산/,"🌋"],[/오름|산$|봉$|봉우리|언덕|고원/,"⛰️"],[/섬|도$/,"🏝️"],[/동물원|아쿠아|수족관/,"🐠"],
  [/테마파크|유니버설|디즈니|랜드$|놀이/,"🎡"],[/시장|마켓|야시장|골목|쇼핑|상점가|몰$|백화점/,"🛍️"],[/거리|길$|로$|스트리트/,"🚶"],[/항구|항$|포구|부두|마리나/,"⛵"],[/마을|한옥|가옥/,"🏘️"],[/공원|정원|숲|가든|식물원/,"🌳"],
  [/광장/,"⛲"],[/동상|석상|모아이|상$/,"🗿"],[/역$|터미널/,"🚉"]];
 function ykIcon(s){const n=(s&&s.name)||"",d=(s&&s.desc)||"";for(const[r,e]of YKI)if(r.test(n))return e;for(const[r,e]of YKI)if(r.test(d))return e;return "📍"}
-function ykPal(){return isDark()?{paper:"#20242c",land:"#272c35",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",
- st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",land:"#efe6cf",water:"#9fd2f6",water2:"#6aaee0",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffc94d",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",
- st:["#cfe0ff","#c6f0dc","#ffd6c4","#e3d3fb","#ffe9a3"]}}
+function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.55)",land:"#272c35",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",
+ st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"rgba(250,245,232,.58)",land:"#efe6cf",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",
+ st:["#dfe9fb","#dcf1e6","#fde4d8","#ece1f7","#fbf1cf"]}}
 function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id];if(!cv||!a)return;const P=pal(),Y=ykPal(),dpr=Math.min(2,window.devicePixelRatio||1),
  W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*1.05);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
  const MIN=256*2**6/(2*Math.PI),MAX=256*2**16/(2*Math.PI);let sx=256*2**11/(2*Math.PI),lc=a[0]*Math.PI/180,pc=mercY(a[1]),rq=0,D=null;
@@ -450,7 +455,7 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   ctx.font="22px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(em,cx,cy+1);
   ctx.font="700 12px system-ui,sans-serif";const ly=cy+R+4;ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=4;ctx.shadowOffsetY=1;rr(cx-tw/2,ly,tw,19,9);ctx.fillStyle=Y.lab;ctx.fill();ctx.restore();
   ctx.fillStyle=Y.labInk;ctx.fillText(nm,cx,ly+10);ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
- function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw);ctx.filter="none";ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);
   const z=Math.log2(sx*2*Math.PI/256),k=Math.max(.7,Math.min(1.5,(z-9)/4));ctx.lineCap=ctx.lineJoin="round";
   if(D&&D.ln){for(const[c,p]of D.ln)if(c>=6){ctx.strokeStyle=Y.water2;ctx.lineWidth=(c===7?11:14)*k;line(p,ox,oy);ctx.strokeStyle=Y.water;ctx.lineWidth=(c===7?7:10)*k;line(p,ox,oy)}
    for(const[c,p]of D.ln)if(c===4||c===5){ctx.strokeStyle=Y.rail;ctx.lineWidth=5*k;line(p,ox,oy);ctx.strokeStyle=Y.railTie;ctx.lineWidth=2*k;ctx.setLineDash([7*k,7*k]);line(p,ox,oy);ctx.setLineDash([])}
@@ -461,11 +466,12 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,ground(g)?"🚉":"✈️",ground(g)?"역·터미널":"공항",Y.st[0],boxes,false);
   ctx.font="600 11px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("자료 © OpenStreetMap",8,H-8);ctx.globalAlpha=1}
  gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout");
- const say=t=>{if(msg)msg.textContent=t};say("명소 자리를 찾는 중이에요…");draw();
- yakdoData(id,d=>{if(!cv.isConnected)return;D=d;fit(d.bb);say("길을 그리는 중이에요…");redraw()}).then(d=>{if(!cv.isConnected)return;D=d;fit(d.bb);redraw();
-  const miss=(g.sights||[]).length-d.pts.length;say((d.ln?"노란 길은 큰 도로, 흰 길은 일반 도로, 줄무늬는 철길, 파란 선은 강과 바닷가예요.":"길 자료를 못 받아 명소만 보여 드려요. 다음에 열면 다시 받아요.")+(miss>0?` 약도에 없는 명소 ${miss}곳은 멀리 있거나 자리를 찾지 못했어요.`:""))})
+ const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("약도를 그리는 중이에요…");draw();let fitted=0;
+ yakdoData(id,(d,road)=>{if(!cv.isConnected)return;D=d;if(!fitted||d.pts.length!==fitted){fit(d.bb);fitted=d.pts.length||1}redraw();
+  if(d.done<tot)say(`명소 자리를 찾는 중이에요 (${d.done}/${tot})`);else if(!d.ln)say("길을 그리는 중이에요…")}).then(d=>{if(!cv.isConnected)return;D=d;fit(d.bb);redraw();
+  const miss=tot-d.pts.length;say((d.ln?"노란 길은 큰 도로, 흰 길은 일반 도로, 줄무늬는 철길, 파란 선은 강이에요.":"길 자료 서버가 지금 바빠서 바탕 지도 위에 명소만 보여 드려요. 다음에 열면 길을 다시 받아요.")+(miss>0?` 약도에 없는 명소 ${miss}곳은 멀리 있거나 자리를 찾지 못했어요.`:""))})
   .catch(()=>{say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.")})}
-function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
+function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;yakdoData(id).catch(()=>{});const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
  lazy($("#pmap"),()=>mapAt($("#pmap"),ll,GI[id].name,"#pin","#pout",GI[id].region==="국내"?11:10));lazy($("#ymap"),()=>yakdo(id))}
 function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
@@ -482,7 +488,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="2.5",APP_DATE="2026년 12월 17일";
+const APP_VER="2.6",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
