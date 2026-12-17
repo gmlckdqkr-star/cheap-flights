@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CH 어디 갈까</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#53668c"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#242b38">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#4d6595"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#27304a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CH 어디 갈까">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,8 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ebe8e1,#18191d);--card:light-dark(#f3f0e9,#1f2126);--ink:light-dark(#383b42,#c5c6c9);--mute:light-dark(#5c6069,#969aa3);--line:light-dark(#dad5ca,#30333a);--soft:light-dark(#eeebe4,#262930);--sky:light-dark(#53668c,#8f9cba);--sky2:light-dark(#44567a,#313a4c);--hdr:light-dark(#53668c,#242b38);--hdr-ink:light-dark(#f4f2ec,#cfd0d4);--on:light-dark(#f4f2ec,#18191d);--sun:light-dark(#8f5544,#c99a86);--good:light-dark(#356a59,#8fb5a6);--link:light-dark(#4b5f88,#9fabc4)}
-@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ebe8e1;--card:#f3f0e9;--ink:#383b42;--mute:#5c6069;--line:#dad5ca;--soft:#eeebe4;--sky:#53668c;--sky2:#44567a;--hdr:#53668c;--hdr-ink:#f4f2ec;--on:#f4f2ec;--sun:#8f5544;--good:#356a59;--link:#4b5f88}.off{background:#e6e3dc}.track{background:#e4e0d7}.track .fill{background:linear-gradient(90deg,#c8dcd2,#ebd9cd)}.tag{background:#e3e6ec}.tag.pk{background:#f1e5de}.note{background:#f3e9e2}.seg button{color:#e3e6ee}.seg button[aria-pressed=true]{background:#f4f2ec}}
+:root{color-scheme:light dark;--bg:light-dark(#ebe8e1,#18191d);--card:light-dark(#f3f0e9,#1f2126);--ink:light-dark(#383b42,#c5c6c9);--mute:light-dark(#5c6069,#969aa3);--line:light-dark(#dad5ca,#30333a);--soft:light-dark(#eeebe4,#262930);--sky:light-dark(#4d6595,#93a3c6);--sky2:light-dark(#3f5582,#313b52);--hdr:light-dark(#4d6595,#27304a);--hdr-ink:light-dark(#f4f2ec,#cfd0d4);--on:light-dark(#f4f2ec,#18191d);--sun:light-dark(#9a5843,#d09d86);--good:light-dark(#33705b,#8cbca9);--link:light-dark(#465f92,#a0aecb)}
+:root[data-scope=domestic]{--sky:light-dark(#3c7584,#8cbcc6);--sky2:light-dark(#30616d,#28414a);--hdr:light-dark(#3c7584,#203a42);--link:light-dark(#356a78,#93c0ca)}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#ebe8e1;--card:#f3f0e9;--ink:#383b42;--mute:#5c6069;--line:#dad5ca;--soft:#eeebe4;--sky:#4d6595;--sky2:#3f5582;--hdr:#4d6595;--hdr-ink:#f4f2ec;--on:#f4f2ec;--sun:#9a5843;--good:#33705b;--link:#465f92}:root[data-scope=domestic]{--sky:#3c7584;--sky2:#30616d;--hdr:#3c7584;--link:#356a78}.off{background:#e6e3dc}.track{background:#e4e0d7}.track .fill{background:linear-gradient(90deg,#c8dcd2,#ebd9cd)}.tag{background:#e3e6ec}.tag.pk{background:#f1e5de}.note{background:#f3e9e2}.seg button{color:#e3e6ee}.seg button[aria-pressed=true]{background:#f4f2ec}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.top.np{padding-bottom:22px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
@@ -333,7 +334,8 @@ function list(){
   const meta=has?[b.dates?esc(b.dates):"",j.d?j.d.nights+"박":"",b.stops?esc(stopShort(b.stops)):""].filter(Boolean).join(" · "):"";
   const tags=j.odd?'<span class="tag pk">일정이 너무 짧거나 길어요</span>':"";
   return`<button class="card${has||ground(g)?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 열고 ♡ 찜하기를 눌러 보세요.":(region==="특가만"?"지금은 특가가 없어요. 새 특가가 뜨면 알려 드릴게요.":"맞는 여행지가 없어요."+(filtersOn()?" 위의 날짜 버튼에서 조건을 넓혀 보세요.":""))}</p>`}
-function all(){tools();chips();if(!G.length)return;loadDates();head();list()}
+function scopeTheme(){const d=settings.scope==="domestic";document.documentElement.dataset.scope=d?"domestic":"abroad";document.querySelectorAll("meta[name=theme-color]").forEach(m=>{m.content=/dark/.test(m.media)?(d?"#203a42":"#27304a"):(d?"#3c7584":"#4d6595")})}
+function all(){scopeTheme();tools();chips();if(!G.length)return;loadDates();head();list()}
 let lastFocus=null;
 function open(html){if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;try{history.pushState({sheet:1},"")}catch(e){}}$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open");$(".panel").scrollTop=0;document.body.style.overflow="hidden";const m=document.querySelector("main");if(m)m.inert=true;const x=$("#sheet .x");x&&x.focus()}
 function hide(){$("#sheet").classList.remove("open");setTimeout(()=>{if(!$("#sheet").classList.contains("open"))$("#sheetBody").innerHTML=""},400);document.body.style.overflow="";const m=document.querySelector("main");if(m)m.inert=false;lastFocus&&lastFocus.focus&&lastFocus.focus()}
@@ -398,7 +400,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="2.0",APP_DATE="2026년 12월 17일";
+const APP_VER="2.1",APP_DATE="2026년 12월 17일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -432,7 +434,7 @@ function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${
 let GEO=null;
 fetch("geo.json").then(r=>r.json()).then(d=>{GEO=d}).catch(()=>{});
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
-const pal=()=>isDark()?{sea:"#1b2029",land:"#373b44",near:"#262a33",edge:"#4d5361",dot:"#8f9cba",deal:"#c99a86",good:"#8fb5a6",ink:"#c5c6c9",sel:"#cdb88a",halo:"#18191d"}:{sea:"#cfd6df",land:"#e8e3d7",near:"#dfe1e4",edge:"#a7adb8",dot:"#53668c",deal:"#8f5544",good:"#356a59",ink:"#383b42",sel:"#8f5544",halo:"#f3f0e9"};
+const pal=()=>isDark()?{sea:"#1b2029",land:"#373b44",near:"#262a33",edge:"#4d5361",dot:settings.scope==="domestic"?"#8cbcc6":"#93a3c6",deal:"#d09d86",good:"#8cbca9",ink:"#c5c6c9",sel:"#cdb88a",halo:"#18191d"}:{sea:"#cfd6df",land:"#e8e3d7",near:"#dfe1e4",edge:"#a7adb8",dot:settings.scope==="domestic"?"#3c7584":"#4d6595",deal:"#9a5843",good:"#33705b",ink:"#383b42",sel:"#9a5843",halo:"#f3f0e9"};
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pickCard(id,note){const g=GI[id];if(!g)return"";const j=judge(id);
  const line=ground(g)?`🚆 ${esc(g.flight)}`:j.price!=null?`<b>${esc(won(j.price,j.blk.currency))}</b> · ${esc(offTxt(j))}${j.blk.dates?" · "+esc(j.blk.dates):""}`:"항공권 값 없음";
@@ -666,7 +668,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
 fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.</p>'});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
 const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
-try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
+try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";try{scopeTheme()}catch(e){}const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
 fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pricesAt=String(d&&d.updatedAt||"").slice(0,10);all();setTimeout(()=>alertCheck(true),1500)}).catch(()=>{clearTimeout(timer);loadErr=true;all()});
 fetch("deals.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});
 window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}});
