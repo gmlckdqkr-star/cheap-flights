@@ -472,7 +472,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.15",APP_DATE="2026년 12월 18일";
+const APP_VER="3.16",APP_DATE="2026년 12월 18일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -781,7 +781,7 @@ document.addEventListener("click",e=>{const t=e.target;
  const c=t.closest(".card");if(c){detail(c.dataset.id);return}
  if(t.closest("#pass")){if(best)detail(best[0].id);return}
  const sc=t.closest("[data-sc]");if(sc){settings.scope=sc.dataset.sc;region="전체";persist();all();return}
- const ch=t.closest(".chip");if(ch){region=ch.dataset.r;chips();list();return}
+ const ch=t.closest("#chips .chip");if(ch){region=ch.dataset.r;chips();list();return}
  const s=t.closest("[data-s]");if(s){settings.stops=s.dataset.s;document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",b===s));all();persist();return}
  const o=t.closest("[data-o]");if(o){origin=o.dataset.o;persist();document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b===o));if(origin==="jeju"&&cabin==="biz"){cabin="econ";document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==="econ"))}all();return}
  const cb=t.closest("[data-c]");if(cb){cabin=cb.dataset.c;persist();document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b===cb));if(cabin==="biz"&&origin==="jeju"){origin="seoul";document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o==="seoul"))}all();return}
