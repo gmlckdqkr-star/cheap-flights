@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>collect</title><body><p id="st">start</p><pre id="log"></pre><pre id="out"></pre><script>
+const $=q=>document.querySelector(q),log=m=>{$("#log").textContent=(m+"\n"+$("#log").textContent).slice(0,800)},wait=ms=>new Promise(r=>setTimeout(r,ms));
+const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다/,"🐼"],[/병마용/,"🗿"],[/런던아이|관람차|아이$/,"🎡"],[/분수/,"⛲"],[/오페라|극장|공연장/,"🎭"],[/천문대/,"🔭"],[/열차|트램/,"🚃"],[/워크$|스카이워크/,"🎢"],[/소피아|테케/,"🕌"],[/십자가/,"⛪"],[/장성|성벽/,"🏯"],[/피크|마운트|캐니언|동굴/,"⛰️"],[/곶$|정동진|일출|해돋이/,"🌅"],[/댐$|두장옌/,"🏞️"],[/니들/,"🗼"],[/하우스|의 집|생가/,"🏠"],[/박물원|의사당|우체국|동궁|월지|전$|빠뚜싸이|개선문/,"🏛️"],[/운하|와이탄|강변|수변/,"🌊"],[/지$|데라|사원/,"🛕"],[/정$|팔대관/,"🏯"],[/타워|탑$|tower|스카이트리|전망대|케이블카|스카이/i,"🗼"],[/성당|교회|채플|사그라다|대성당|바실리카|수도원/,"⛪"],[/천수각|성$|城/,"🏯"],[/신사|도리이|이나리/,"⛩️"],[/모스크|자미/,"🕌"],
+ [/사원|사찰|암자|암$|사$|왓 |파고다|불탑|불상|대불/,"🛕"],[/박물관|미술관|갤러리|뮤지엄|기념관/,"🏛️"],[/궁$|궁전|왕궁|궁 |신전|유적|콜로세움|서원|향교|릉|능$|성곽|첨성대|요새/,"🏛️"],[/대교|다리|브리지|교$/,"🌉"],
+ [/해변|해수욕장|비치|해안|바닷가/,"🏖️"],[/폭포|호수|계곡|호$/,"🏞️"],[/온천/,"♨️"],[/화산/,"🌋"],[/오름|산$|봉$|봉우리|언덕|고원/,"⛰️"],[/섬|도$/,"🏝️"],[/동물원|아쿠아|수족관/,"🐠"],
+ [/테마파크|유니버설|디즈니|랜드$|놀이/,"🎡"],[/시장|마켓|야시장|골목|쇼핑|상점가|몰$|백화점/,"🛍️"],[/거리|길$|로$|스트리트/,"🚶"],[/항구|항$|포구|부두|마리나/,"⛵"],[/마을|한옥|가옥/,"🏘️"],[/공원|정원|숲|가든|식물원/,"🌳"],
+ [/광장/,"⛲"],[/동상|석상|모아이|상$/,"🗿"],[/역$|터미널/,"🚉"]];
+const icon=n=>{for(const[r,e]of YKI)if(r.test(n))return e;return ""};
+const km=(a,b)=>Math.hypot((a[0]-b[0])*111*Math.cos(a[1]*Math.PI/180),(a[1]-b[1])*111);
+let last=0;async function J(u){for(let i=0;i<6;i++){const d=Date.now()-last;if(d<450)await wait(450-d);last=Date.now();try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(r.ok)return await r.json();log(r.status+" "+u.slice(8,30));if(r.status===429){await wait(12000);continue}}catch(e){log(e.name)}await wait(2500)}return null}
+const W=l=>`https://${l}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&`;
+const badImg=f=>!f||/\.svg$/i.test(f)||/map|logo|flag|location|locator|karte|plan|coat_of_arms|emblem|seal|diagram|icon/i.test(f);
+const YKX=/(역|구|시|군|현|주|동|읍|면|리|선|노선|학교|대학|대학교|캠퍼스|병원|호텔|빌딩|아파트|대사관|영사관|공항|고속도로|도로|국도|교차로|터미널|본사|은행|회사|정류장|지구|지역|구역|경찰서|소방서|청사|사건|참사|전투|사고|조약|선거구|화재|폭발|테러|사망|살인|시위|도$|부$|현청|구청|시청|공원묘지|묘지)(\s*\(.*\))?$|\d{3,4}년|^\d/;
+const HX=/방송|증권|거래소|본사|그룹|스타디움|경기장|야구장|구장|아레나|호텔|힐튼|하얏트|소피텔|리조트|카지노|대도시권|빌딩|파이낸셜|금융|대사관|협회|연맹|정부|의회|법원|감옥|수용소|전쟁|공습|왕조|기지|캠프|레스토랑|백화점|쇼핑몰|아파트|고등학교|중학교|초등학교|대학교|역$|선$|노선|고속도로|주식회사|공장/;
+const r5=v=>Math.round(v*1e5)/1e5;
+async function geo(l,c){const j=await J(W(l)+`generator=geosearch&ggsradius=10000&ggslimit=80&ggscoord=${c[1]}|${c[0]}&prop=coordinates|pageimages|langlinks|pageprops&ppprop=disambiguation&piprop=name&lllang=ko&lllimit=max&colimit=max`);
+ return ((j&&j.query&&j.query.pages)||[]).filter(p=>!(p.pageprops&&"disambiguation" in p.pageprops)).map(p=>({ko:l==="ko"?p.title:(p.langlinks&&p.langlinks[0]&&p.langlinks[0].title),img:p.pageimage||"",p:p.coordinates&&p.coordinates[0]?[p.coordinates[0].lon,p.coordinates[0].lat]:null}))}
+(async()=>{const yk=await (await fetch("yakdo.json")).json(),gd=await (await fetch("guides.json")).json();const G={};for(const g of (gd.places||gd))G[g.id]=g;
+ const ids=Object.keys(yk),out={};let n=0;
+ for(const id of ids){n++;$("#st").textContent=n+"/"+ids.length+" "+id;const r=yk[id],c=r.c,g=G[id]||{};
+  const have=[...(r.s||[]).map(x=>[x[1],x[2]]),...(r.h||[]).map(x=>[x[1],x[2]])],names=[...((g.sights||[]).map(s=>s.name)),...(r.h||[]).map(x=>x[0]),g.name||""].filter(Boolean);
+  const xs=[c[0],...(r.s||[]).map(x=>x[1])],ys=[c[1],...(r.s||[]).map(x=>x[2])],ext=Math.max(2.5,Math.min(9,Math.max(km([Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)])/2+1.5,3)));
+  let cand=[];for(const l of ["ko","en"]){const a=await geo(l,c);cand.push(...a)}
+  const pick=[],seen=new Set();
+  for(const p of cand){if(!p.ko||!p.p||seen.has(p.ko))continue;seen.add(p.ko);const t=p.ko.replace(/\s*\(.*\)$/,"");
+   if(YKX.test(t)||HX.test(t)||t.length>14||badImg(p.img))continue;const e=icon(t);if(!e||e==="✈️"||e==="🚉")continue;
+   if(km(p.p,c)>ext)continue;if(have.some(h=>km(h,p.p)<.25)||pick.some(h=>km(h.p,p.p)<.25))continue;if(names.some(nm=>nm&&(nm.includes(t)||t.includes(nm.replace(/\s/g,"")))))continue;
+   pick.push({t,p:p.p,img:p.img,e})}
+  const by={};for(const p of pick)(by[p.e]=by[p.e]||[]).push(p);const sel=[];let k=0;while(sel.length<8&&Object.values(by).some(a=>a.length>k)){for(const a of Object.values(by))if(a[k]&&sel.length<8)sel.push(a[k]);k++}
+  out[id]=sel.map(p=>[p.t,r5(p.p[0]),r5(p.p[1]),p.img,p.e])}
+ $("#out").textContent=JSON.stringify(out);$("#st").textContent="DONE";document.title="DONE"})();
+</script>
