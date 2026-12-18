@@ -438,7 +438,7 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   ctx.fillStyle=o.small?Y.hidInk:Y.labInk;ctx.fillText(nm,0,ly+lh/2+.5)}ctx.restore();ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();const tdp=Math.min(1.5,dpr),ts_=isDark()?"dark":"light";drawTiles(ctx,W,H,tdp,sx,ox,oy,redraw,ts_);
   ctx.globalCompositeOperation=isDark()?"source-over":"multiply";ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over";drawTiles(ctx,W,H,tdp,sx,ox,oy,redraw,ts_,2);
-  const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy),zk=sx/sx0,sc=zk>=1?1:Math.pow(zk,.75);if(sc>=.42){
+  const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy),zk=sx/sx0,sc=zk>=1?1:Math.pow(zk,1.1);if(sc>=.3){
   if(D)for(const[i,lon,lat,img]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),{em:ykIcon(s),name:s.name||"",img,tint:Y.st[i%Y.st.length]},boxes,true,sc)}
   if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,{em:ground(g)?"🚉":"✈️",name:ground(g)?"역·터미널":"공항",img:"",tint:Y.st[0]},boxes,false,sc);
   if(D&&D.hid&&sc>=.8)for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false,sc)}
@@ -466,7 +466,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.6",APP_DATE="2026년 12월 18일";
+const APP_VER="3.7",APP_DATE="2026년 12월 18일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
