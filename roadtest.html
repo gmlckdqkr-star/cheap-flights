@@ -1,25 +1,25 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>rt</title>
 <style>body{margin:0;font:12px sans-serif;background:#eee}div{display:inline-block;margin:4px;vertical-align:top}canvas{display:block}</style>
 <body><script>
-const V=[{n:"A now",mode:"old",z:2},{n:"H osm z0",mode:"key",z:0},{n:"I osm z1",mode:"key",z:1},{n:"J osm z2",mode:"key",z:2}];
+const V=[{n:"A now",mode:"old",z:2},{n:"K z0 w1",mode:"key",z:0,w:1},{n:"L z0 w1.6",mode:"key",z:0,w:1.6},{n:"M z1 w1",mode:"key",z:1,w:1}];
 const S=[[11.9,"default"],[11.9-Math.log2(1.6),"out1"],[11.9-2*Math.log2(1.6),"out2"]];
 const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 const DIL=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2]];
 const CACHE={};function img(u){return CACHE[u]||(CACHE[u]=new Promise(r=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}))}
 const MK={};function mask(im,u,col){const k=u+col;if(MK[k])return MK[k];const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(im,0,0);let d;try{d=x.getImageData(0,0,256,256)}catch(e){return MK[k]=null}const p=d.data,[R,G,B]=col;
- for(let i=0;i<p.length;i+=4){const r=p[i],b=p[i+2],s=r-b,a=Math.max(0,Math.min(1,(s-48)/22));p[i]=R;p[i+1]=G;p[i+2]=B;p[i+3]=a*255}x.putImageData(d,0,0);return MK[k]=c}
-async function tiles(ctx,W,H,sx,ox,oy,zoff,mode){const TAU=2*Math.PI,z=Math.max(3,Math.min(17,Math.round(Math.log2(TAU*sx*1.5/256)))-zoff),n=2**z,ts=TAU*sx/n;
+ for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],s=r-g,a=Math.max(0,Math.min(1,(s-45)/20));p[i]=R;p[i+1]=G;p[i+2]=B;p[i+3]=a*255}x.putImageData(d,0,0);return MK[k]=c}
+async function tiles(ctx,W,H,sx,ox,oy,zoff,mode,ww=1){const TAU=2*Math.PI,z=Math.max(3,Math.min(17,Math.round(Math.log2(TAU*sx*1.5/256)))-zoff),n=2**z,ts=TAU*sx/n;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.floor((Math.PI-oy/sx)/TAU*n),y1=Math.floor((Math.PI-(oy-H)/sx)/TAU*n);
  const L=[];for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const u=mode==="base"||mode==="old"?`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${j}/${i}`:`https://tile.openstreetmap.org/${z}/${i}/${j}.png`;L.push([i,j,u,img(u)])}
  if(mode==="base"){ctx.filter="brightness(1.08) contrast(.7)"}
  if(mode==="old"){ctx.filter="brightness(.535) contrast(16)";ctx.globalCompositeOperation="lighten"}
  for(const[i,j,u,p]of L){const im=await p;if(!im)continue;const px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n);
-  if(mode==="key"){const e=mask(im,u,[196,154,98]),f=mask(im,u,[255,215,126]);if(!e)continue;const w=Math.max(1.2,ts/256*1.2);
-   for(const[dx,dy]of DIL.slice(0,8))ctx.drawImage(e,px+dx*w,py+dy*w,ts+.6,ts+.6);ctx.drawImage(f,px,py,ts+.6,ts+.6);for(const[dx,dy]of DIL.slice(0,4))ctx.drawImage(f,px+dx*w*.4,py+dy*w*.4,ts+.6,ts+.6)}
+  if(mode==="key"){const e=mask(im,u,[196,154,98]),f=mask(im,u,[255,215,126]);if(!e)continue;const w=ww;
+   for(const[dx,dy]of DIL.slice(0,8))ctx.drawImage(e,px+dx*w,py+dy*w,ts+.6,ts+.6);ctx.drawImage(f,px,py,ts+.6,ts+.6);for(const[dx,dy]of DIL.slice(0,4))ctx.drawImage(f,px+dx*w*.5,py+dy*w*.5,ts+.6,ts+.6)}
   else{ctx.drawImage(im,px,py,ts+.6,ts+.6);if(mode==="old")for(const[dx,dy]of DIL)ctx.drawImage(im,px+dx,py+dy,ts+.6,ts+.6)}}
  ctx.filter="none";ctx.globalCompositeOperation="source-over"}
 (async()=>{for(const s of S){for(const v of V){const d=document.createElement("div"),W=300,H=330,cv=document.createElement("canvas");cv.width=W;cv.height=H;d.append(v.n+" "+s[1]);d.append(cv);document.body.append(d);
  const ctx=cv.getContext("2d"),sx=256*2**s[0]/(2*Math.PI),lc=139.76*Math.PI/180,pc=mercY(35.68),ox=W/2-sx*lc,oy=H/2+sx*pc;
  ctx.fillStyle="#f8f3e6";ctx.fillRect(0,0,W,H);await tiles(ctx,W,H,sx,ox,oy,0,"base");ctx.globalCompositeOperation="multiply";ctx.fillStyle="#fff4e0";ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over";
- await tiles(ctx,W,H,sx,ox,oy,v.z,v.mode)}document.body.append(document.createElement("br"))}document.title="done"})();
+ await tiles(ctx,W,H,sx,ox,oy,v.z,v.mode,v.w)}document.body.append(document.createElement("br"))}document.title="done"})();
 </script>
