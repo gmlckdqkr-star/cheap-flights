@@ -466,7 +466,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.12",APP_DATE="2026년 12월 18일";
+const APP_VER="3.13",APP_DATE="2026년 12월 18일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -545,6 +545,20 @@ function rdMask(t,col){const k=col.join();if(t.mk&&t.mk[k]!==undefined)return t.
   for(let y=1;y<N-9;y++)for(let x=1;x<N-9;x++){const j=y*N+x;if(!F(j)||F(j-1)||F(j-N))continue;const rw=rr(x,y),ch=cr(x,y);if(rw<9||ch<8||rw>40||ch>34)continue;
    for(let w=Math.min(rw,34);w>=9;w--){if(x+w-1>=N)continue;const rc=cr(x+w-1,y);if(rc<ch-2)continue;const h=Math.min(ch,rc);if(rr(x,y+h-1)<w-2)continue;
     if(w/h>3.2||h/w>2.2)break;for(let yy=Math.max(0,y-2);yy<Math.min(N,y+h+2);yy++)for(let xx=Math.max(0,x-2);xx<Math.min(N,x+w+2);xx++)A[yy*N+xx]=0;break}}}
+ // 도로 번호 네모(속이 빈 직사각형)는 안쪽 빈칸을 찾아 테두리째 지운다
+ {const hl=new Int32Array(N*N),hs=[];let hn=0;
+  for(let j0=0;j0<N*N;j0++){if(A[j0]>=.2||hl[j0])continue;hn++;const pts=[];let x0=N,x1=0,y0=N,y1=0,edge=false,big=false;hs.push(j0);hl[j0]=hn;
+   while(hs.length){const j=hs.pop(),x=j%N,y=(j/N)|0;if(!big){pts.push(j);if(pts.length>800)big=true}
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x<1||y<1||x>N-2||y>N-2)edge=true;
+    if(x>0&&!hl[j-1]&&A[j-1]<.2){hl[j-1]=hn;hs.push(j-1)}if(x<N-1&&!hl[j+1]&&A[j+1]<.2){hl[j+1]=hn;hs.push(j+1)}
+    if(y>0&&!hl[j-N]&&A[j-N]<.2){hl[j-N]=hn;hs.push(j-N)}if(y<N-1&&!hl[j+N]&&A[j+N]<.2){hl[j+N]=hn;hs.push(j+N)}}
+   const bw=x1-x0+1,bh=y1-y0+1;if(edge||big||bw<7||bw>42||bh<5||bh>18||bw<bh*.8||pts.length<.45*bw*bh)continue;
+   let t=0,b=0,l=0,r=0;for(const j of pts){const x=j%N,y=(j/N)|0;if(y===y0)t++;if(y===y1)b++;if(x===x0)l++;if(x===x1)r++}
+   if(t<.6*bw||b<.6*bw||l<.6*bh||r<.6*bh)continue;
+   let rn=0,rm=0;const ring=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return;rn++;if(A[y*N+x]>=.2)rm++};
+   for(let x=x0-4;x<=x1+4;x++){ring(x,y0-4);ring(x,y1+4)}for(let y=y0-3;y<=y1+3;y++){ring(x0-4,y);ring(x1+4,y)}
+   if(!rn||rm>.4*rn)continue;
+   for(let yy=Math.max(0,y0-3);yy<=Math.min(N-1,y1+3);yy++)for(let xx=Math.max(0,x0-3);xx<=Math.min(N-1,x1+3);xx++)A[yy*N+xx]=0}}
  // 이어진 덩어리별로 보고, 짧은 점·조각·글자 테두리는 버리고 길게 이어진 큰 길만 남긴다
  const st=[];let n=0;for(let j0=0;j0<N*N;j0++){if(A[j0]<.2||lab[j0])continue;n++;let cnt=0,x0=N,x1=0,y0=N,y1=0,edge=false;st.push(j0);lab[j0]=n;
   while(st.length){const j=st.pop();cnt++;const x=j%N,y=(j/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x<1||y<1||x>N-2||y>N-2)edge=true;
