@@ -444,7 +444,7 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   if(D)for(const[i,lon,lat,img]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),{em:ykIcon(s),name:s.name||"",img,tint:Y.st[i%Y.st.length]},boxes,true,sc)}
   if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,{em:ground(g)?"🚉":"✈️",name:ground(g)?"역·터미널":"공항",img:"",tint:Y.st[0]},boxes,false,sc);
   if(D&&zk>=1.15){for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false,sc);for(const[nm,lon,lat,img,em]of D.x)sticker(X(lon,ox),Yp(lat,oy),{em,name:nm,img,tint:Y.hid,small:1,mark:em},boxes,false,sc)}}
-  ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © Esri · OpenStreetMap  사진 위키미디어 공용",8,H-7);ctx.globalAlpha=1;if(ZT&&msg)msg.textContent=`[점검] 배율 ${zk.toFixed(2)} · 스티커 ${sc<.3?"숨김":sc.toFixed(2)+(sc>=.6?" 이름표":"")} · 작은 스티커 ${sc>=.3&&zk>=.97?"보임":"숨김"} · 길 z${rz}`}
+  ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © Esri · OpenStreetMap  사진 위키미디어 공용",8,H-7);ctx.globalAlpha=1;if(ZT&&msg)msg.textContent=`[점검] 배율 ${zk.toFixed(2)} · 스티커 ${sc<.3?"숨김":sc.toFixed(2)+(sc>=.6?" 이름표":"")} · 작은 스티커 ${sc>=.3&&zk>=1.15?"보임":"숨김"} · 길 z${rz}`}
  gestures(cv,{pan(dx,dy){touched=true;lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){touched=true;const ns=clampS(sx*f),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout",ZT?1.1:1.35);
  const home=()=>{sx=sx0;lc=fl;pc=fp;redraw()},hb=$("#yhome");if(hb)hb.onclick=home;
  const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("");draw();
@@ -452,7 +452,7 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   // 주요 위치 버튼: 누르면 그곳으로 가서 조금 크게 보여 준다. "전체"는 처음 화면.
   const ch=$("#ychips");if(ch){ch.innerHTML="";const mk=(t,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=fn;ch.appendChild(b)};mk("⌂ 전체",home);
    for(const[i,lon,lat]of d.pts){const s=g.sights[i];if(!s||!s.name)continue;mk(s.name,()=>{touched=true;sx=clampS(sx0*1.8);lc=lon*Math.PI/180;pc=mercY(lat);redraw()})}}
-  const miss=tot-d.pts.length,hn=d.hid.length+d.x.length;say("큰 사진 스티커는 꼭 가 볼 명소"+(hn?", 작은 스티커는 둘레의 숨은 스팟과 다른 볼거리예요. 멀리 보면 작아지다가 사라져요.":"예요.")+(miss>0?` 명소 ${miss}곳은 시내에서 멀어 약도 밖에 있어요.`:""))})
+  const miss=tot-d.pts.length,hn=d.hid.length+d.x.length;say("큰 사진 스티커는 꼭 가 볼 명소"+(hn?", 작은 스티커(숨은 스팟·다른 볼거리)는 + 로 조금 확대하면 나와요. 멀리 보면 스티커가 작아지다가 사라져요.":"예요.")+(miss>0?` 명소 ${miss}곳은 시내에서 멀어 약도 밖에 있어요.`:""))})
   .catch(()=>say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요."))}
  function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;yakdoData(id).catch(()=>{});const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
  lazy($("#pmap"),()=>mapAt($("#pmap"),ll,GI[id].name,"#pin","#pout",GI[id].region==="국내"?11:10));lazy($("#ymap"),()=>yakdo(id))}
@@ -472,7 +472,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.17",APP_DATE="2026년 12월 18일";
+const APP_VER="3.18",APP_DATE="2026년 12월 18일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -546,7 +546,7 @@ const RDIL=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[
 const RTL=new Map();let RINF=0;
 function rdMask(t,col){const k=col.join();if(t.mk&&t.mk[k]!==undefined)return t.mk[k];t.mk=t.mk||{};const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(t,0,0);let d;try{d=x.getImageData(0,0,256,256)}catch(e){return t.mk[k]=null}
  const p=d.data,[R,G,B]=col,N=256,A=new Float32Array(N*N),lab=new Int32Array(N*N),keep=[0];
- for(let i=0,j=0;j<N*N;i+=4,j++)A[j]=Math.max(0,Math.min(1,Math.max((p[i]-p[i+1]-45)/20,p[i]>200?(p[i]-p[i+2]-62)/16:0)));
+ for(let i=0,j=0;j<N*N;i+=4,j++)A[j]=Math.max(0,Math.min(1,Math.max((p[i]-p[i+1]-45)/20,p[i]>200?Math.max(0,Math.min(1,(p[i]-p[i+2]-62)/16))*Math.max(0,Math.min(1,(p[i]-p[i+1]-18)/10)):0)));
  // 도로 번호 네모는 속 색(연분홍·연살구)으로 찾아 통째로 지운다. 타일 가장자리에 잘린 것도 지운다.
  {const SF=[[236,205,209],[245,215,204]],sm=new Uint8Array(N*N);for(let i=0,j=0;j<N*N;i+=4,j++)for(const c of SF)if(Math.abs(p[i]-c[0])+Math.abs(p[i+1]-c[1])+Math.abs(p[i+2]-c[2])<=9){sm[j]=1;break}
   const sl=new Int32Array(N*N),ss=[];let sn=0;
@@ -575,6 +575,10 @@ function rdMask(t,col){const k=col.join();if(t.mk&&t.mk[k]!==undefined)return t.
    for(let x=x0-4;x<=x1+4;x++){ring(x,y0-4);ring(x,y1+4)}for(let y=y0-3;y<=y1+3;y++){ring(x0-4,y);ring(x1+4,y)}
    if(!rn||rm>.4*rn)continue;
    for(let yy=Math.max(0,y0-3);yy<=Math.min(N-1,y1+3);yy++)for(let xx=Math.max(0,x0-3);xx<=Math.min(N-1,x1+3);xx++)A[yy*N+xx]=0}}
+ // 글자 때문에 끊긴 큰길 틈을 메운다 (2칸 닫기)
+ {const bm=new Uint8Array(N*N),t1=new Uint8Array(N*N),t2=new Uint8Array(N*N);for(let j=0;j<N*N;j++)bm[j]=A[j]>=.2?1:0;
+  const pass=(src,dst,horiz,on)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=on?0:1;for(let d=-2;d<=2&&(on?!v:v);d++){const xx=horiz?x+d:x,yy=horiz?y:y+d;const o=xx<0||yy<0||xx>=N||yy>=N;const q=o?(on?0:1):src[yy*N+xx];if(on){if(q)v=1}else if(!q)v=0}dst[y*N+x]=v}};
+  pass(bm,t1,1,1);pass(t1,t2,0,1);pass(t2,t1,1,0);pass(t1,t2,0,0);for(let j=0;j<N*N;j++)if(t2[j]&&A[j]<.9)A[j]=.9}
  // 이어진 덩어리별로 보고, 짧은 점·조각·글자 테두리는 버리고 길게 이어진 큰 길만 남긴다
  const st=[];let n=0;for(let j0=0;j0<N*N;j0++){if(A[j0]<.2||lab[j0])continue;n++;let cnt=0,x0=N,x1=0,y0=N,y1=0,edge=false;st.push(j0);lab[j0]=n;
   while(st.length){const j=st.pop();cnt++;const x=j%N,y=(j/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x<1||y<1||x>N-2||y>N-2)edge=true;
@@ -582,7 +586,7 @@ function rdMask(t,col){const k=col.join();if(t.mk&&t.mk[k]!==undefined)return t.
   const bw=x1-x0+1,bh=y1-y0+1,box=!edge&&Math.max(bw,bh)<=44&&Math.min(bw,bh)/Math.max(bw,bh)>.7;keep[n]=!box&&((edge&&cnt>=12)||(cnt>=50&&Math.max(bw,bh)>=30))}
  let any=0;for(let i=0,j=0;j<N*N;i+=4,j++){const a=lab[j]&&keep[lab[j]]?A[j]:0;p[i]=R;p[i+1]=G;p[i+2]=B;p[i+3]=a*255;if(a)any=1}x.putImageData(d,0,0);return t.mk[k]=any?c:0}
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-function drawRoads(ctx,W,H,dpr,sx,ox,oy,redraw,Y,zmin=3){const TAU=2*Math.PI,z=Math.max(zmin,Math.min(17,Math.round(Math.log2(TAU*sx*dpr/256)))),n=2**z,ts=TAU*sx/n;
+function drawRoads(ctx,W,H,dpr,sx,ox,oy,redraw,Y,zmin=3){const TAU=2*Math.PI,z=Math.max(zmin,Math.min(17,Math.ceil(Math.log2(TAU*sx*dpr/256)-.25))),n=2**z,ts=TAU*sx/n;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
  if((x1-x0+1)*(y1-y0+1)>80)return z;const ec=hexRGB(Y.roadEdge),fc=hexRGB(Y.road1);
  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,key=z+"/"+xi+"/"+j;let t=RTL.get(key);
