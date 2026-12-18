@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "CH 어디 갈까",
   "short_name": "CH 어디 갈까",
   "description": "항공권 특가와 해외·국내 여행지 정보",
@@ -7,10 +8,25 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#4a6296",
-  "theme_color": "#4a6296",
+  "theme_color": "#2a62d6",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

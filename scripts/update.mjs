@@ -195,20 +195,22 @@ async function main() {
     if (e || jj || b) r.checkedAt = TODAY;
     // 기록용 특가: 그 달에 본 값 가운데값 또는 1년 평균보다 DEAL_PCT% 이상 싼 이코노미
     for (const [kind, blk] of [["econ", r.econ], ["jeju", r.jeju], ["biz", r.biz]]) {
-      if (!blk || blk.price == null || blk.priceAt !== TODAY) continue;
+      if (!blk || blk.price == null || blk.priceAt !== TODAY || kind === "jeju") continue;
       const seen = blk.seen && blk.seen[String(blk.da).slice(0, 7)];
-      const usual = Array.isArray(seen) && seen.length >= 3 ? seen.slice().sort((a, c) => a - c)[Math.floor(seen.length / 2)] : blk.avg;
+      const usual = Array.isArray(seen) && seen.length >= 7 ? seen.slice().sort((a, c) => a - c)[Math.floor(seen.length / 2)] : blk.avg;
       if (!usual || blk.price > usual * (1 - DEAL_PCT / 100)) continue;
-      const key = `${id}-${kind}-${blk.da}-${blk.price}`;
-      if (deals.some(d => d.key === key)) continue;
+      const base = `${id}-${kind}-${blk.da}-${blk.db}`, prev = deals.find(d => d.key && d.key.startsWith(base + "-"));
+      if (prev && blk.price > prev.price * 0.95) continue;
+      const key = `${base}-${blk.price}`;
       deals.unshift({ key, at: TODAY, route: id, cabin: kind === "biz" ? "biz" : "econ", origin: kind === "jeju" ? "jeju" : "seoul", price: blk.price, currency: blk.currency,
-        dates: blk.dates, airline: blk.airline || "", vsSeason: Math.round((blk.price / usual - 1) * 100) });
+        dates: blk.dates, da: blk.da, db: blk.db, airline: blk.airline || "", vsSeason: Math.round((blk.price / usual - 1) * 100) });
     }
     for (const blk of [r.econ, r.jeju, r.biz]) if (blk && blk.price != null && blk.priceAt === TODAY && blk.da) remember(blk, blk.da, blk.price);
   }
   if (updated === 0) { console.log(`새 값을 하나도 받지 못해서 저장하지 않았어요 (요청 ${calls}번, 실패 ${fails}번). 내일 다시 해요.`); process.exit(1); }
   P.routes = routes; P.updatedAt = new Date().toISOString(); P.source = "travelpayouts";
   await writeFile("prices.json", JSON.stringify(P));
+  deals = deals.filter(d => !d.da || d.da >= MINDAY);
   await writeFile("deals.json", JSON.stringify(deals.slice(0, 100)));
   // 날짜별 값은 한 파일로 (오늘 새로 못 받은 곳은 어제 것을 그대로 둔다)
   let old = {}; try { const o = JSON.parse(await readFile("dates.json", "utf8")); if (o && o.routes) old = o.routes; } catch {}

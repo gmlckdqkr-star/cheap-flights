@@ -180,7 +180,7 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 <body>
 <div class="top"><div class="wrap">
  <div class="bar"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>CH 어디 갈까</div>
- <div class="icons"><button class="ib" id="openSet">설정</button></div></div>
+ <div class="icons"><button class="ib" id="topInstall" hidden>앱 설치</button><button class="ib" id="openSet">설정</button></div></div>
  <h1 class="head" id="head">항공권 살펴보는 중</h1>
  <p class="lede" id="lede">그 시기 보통 값보다 많이 싸면 알려 드려요</p>
  <div class="segs">
@@ -237,7 +237,7 @@ const ground=g=>g&&g.mode==="ground";
 const PEAKS=[["2026-12-19","2027-01-03","연말연시"],["2027-02-05","2027-02-09","설 연휴"],["2027-07-17","2027-08-22","여름 휴가철"],["2027-09-11","2027-09-19","추석 연휴"],["2027-12-18","2028-01-02","연말연시"]];
 // 비행 시간(분). 안내 문구에서 읽되, 직항이 없거나 경유가 기본인 곳은 대표 경유 시간.
 const FLY_FIX={larnaca:18*60,lasvegas:13*60,penang:640,maldives:12*60};
-let loadErr=false,G=[],GI={},H={},routes={},deals=[],best=null,saveT=null,qT=null;
+let pLoaded=false,loadErr=false,G=[],GI={},H={},routes={},deals=[],best=null,saveT=null,qT=null;
 let settings={pct:25,stops:"all",dateFrom:"",dateTo:"",sort:"deal",fav:[],people:2,scope:"abroad",alert:""};
 let pricesAt="";
 const AUTO=/\.github\.io$/.test(location.hostname);
@@ -260,12 +260,12 @@ function season(blk,d){
  const m=d.a.getMonth()+1,hol=PEAKS.find(p=>iso(d.a)>=p[0]&&iso(d.a)<=p[1]);
  const mk=d.a.getFullYear()+"-"+pad(m);let seen=blk.seen&&blk.seen[mk];
  if(Array.isArray(seen)&&blk.seenAt&&blk.seenAt===blk.priceAt&&String(blk.da||"").slice(0,7)===mk){const i=seen.lastIndexOf(Math.round(blk.price));if(i>=0)seen=seen.slice(0,i).concat(seen.slice(i+1))}
- if(Array.isArray(seen)&&seen.length>=3){const s=seen.slice().sort((x,y)=>x-y);return{kind:hol?"peak":"seen",label:(hol?hol[2]+" · ":"")+m+"월에 본 값 "+s.length+"개 기준",usual:s[Math.floor(s.length/2)]}}
+ if(Array.isArray(seen)&&seen.length>=7){const s=seen.slice().sort((x,y)=>x-y);return{kind:hol?"peak":"seen",label:(hol?hol[2]+" · ":"")+m+"월에 본 값 "+s.length+"개 기준",usual:s[Math.floor(s.length/2)]}}
  const pk=m===mon(blk.peakMonth),hs=m===mon(blk.highSeason),ck=m===mon(blk.cheapMonth),ls=m===mon(blk.lowSeason);
  const cap=v=>v!=null&&blk.avg!=null?Math.min(v,Math.round(blk.avg*1.15)):v;
  if(hol)return{kind:"peak",label:hol[2],usual:cap(blk.high??blk.peakPrice??blk.avg)};
  if((pk||hs)&&!(ck||ls))return{kind:"peak",label:m+"월 성수기",usual:cap(pk?(blk.peakPrice??blk.high??blk.avg):(blk.high??blk.peakPrice??blk.avg))};
- if((ck||ls)&&!(pk||hs)){const v=ck?(blk.cheapPrice??blk.low??blk.avg):(blk.low??blk.cheapPrice??blk.avg);return{kind:"low",label:m+"월 비수기",usual:v!=null&&blk.avg!=null?Math.min(v,blk.avg):v}}
+ if((ck||ls)&&!(pk||hs)){const v=blk.low??blk.avg;return{kind:"low",label:m+"월 비수기",usual:v!=null&&blk.avg!=null?Math.min(v,blk.avg):v}}
  return{kind:"normal",label:m+"월 보통 시기",usual:blk.avg}}
 function stopShort(s){s=String(s||"");if(!/경유/.test(s))return/직항/.test(s)?"직항":s;const n=[...s.matchAll(/(\d)\s*회/g)].map(m=>+m[1]);return n.length?"경유 "+Math.max(...n)+"회":"경유"}
 function stopKind(s){s=String(s||"");if(/경유/.test(s))return"stop";if(/직항/.test(s))return"direct";return"unknown"}
@@ -278,7 +278,7 @@ function loadDates(){if(!(settings.dateFrom&&settings.dateTo)||dtState)return;dt
  fetch("dates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{DT=d&&d.routes&&typeof d.routes==="object"?d.routes:{};if(d&&d.cur)for(const v of Object.values(DT))if(v&&typeof v==="object")v.cur=d.cur;dtState=2;all()}).catch(()=>{dtState=0})}
 function exactDates(id,b,k){const d=DT[id],L=d&&d[k];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.at||""))return null;if(!Array.isArray(L)||!L.length)return Object.assign({},b,{price:null,nodate:1});
  const base=Date.parse(d.at+"T00:00:00Z"),off=x=>Math.round((Date.parse(x+"T00:00:00Z")-base)/864e5),A=off(settings.dateFrom),B=off(settings.dateTo);let best=null,bs=1e15;
- for(const r of L){if(!Array.isArray(r)||!(r[2]>0))continue;const da=r[0]-A,db=r[0]+r[1]-B;if(Math.abs(da)>3||Math.abs(db)>3)continue;const sc=(Math.abs(da)+Math.abs(db))*1e10+r[2];if(sc<bs){bs=sc;best=[r,da,db]}}
+ const t0=new Date().setHours(0,0,0,0);for(const r of L){if(!Array.isArray(r)||!(r[2]>0)||base+r[0]*864e5<t0)continue;const da=r[0]-A,db=r[0]+r[1]-B;if(Math.abs(da)>3||Math.abs(db)>3)continue;const sc=(Math.abs(da)+Math.abs(db))*1e10+r[2];if(sc<bs){bs=sc;best=[r,da,db]}}
  if(!best)return Object.assign({},b,{price:null,nodate:1});const[r,da,db]=best,dd=n=>{const t=new Date(base+n*864e5);return t.getUTCFullYear()+"-"+pad(t.getUTCMonth()+1)+"-"+pad(t.getUTCDate())},a=dd(r[0]),z=dd(r[0]+r[1]),sh=x=>(+x.slice(5,7))+"/"+(+x.slice(8,10)),sg=n=>n>0?"+"+n:"−"+(-n);
  const near=da||db,dnote=near?"고른 날짜에 딱 맞는 값이 없어서 가장 가까운 날짜예요 ("+[da?"가는 날 "+sg(da)+"일":"",db?"오는 날 "+sg(db)+"일":""].filter(Boolean).join(", ")+")":"고른 날짜 그대로예요";
  return Object.assign({},b,{price:r[2],currency:d.cur||b.currency,da:a,db:z,dates:sh(a)+"~"+sh(z)+(near?" (가까운 날)":""),airline:r[4]||"",stops:r[3]==null?"":r[3]===0?"직항":r[3]+"회 경유",duration:null,picked:null,dnote,exact:!near,priceAt:d.at})}
@@ -305,7 +305,7 @@ const dom=()=>settings.scope==="domestic";
 function condParts(){const p=[],d=dateLabel();p.push(d||"날짜 고르기");if(!dom()&&cabin==="biz")p.push("비즈니스석");if(!dom()&&settings.stops!=="all")p.push(settings.stops==="direct"?"직항만":"경유만");return p}
 function tools(){const b=$("#openCond");b.textContent="📅 "+condParts().join(" · ");b.classList.toggle("on",filtersOn()||!!settings.dateFrom||!!settings.dateTo||(!dom()&&(origin!=="seoul"||cabin!=="econ")));$("#sort").value=settings.sort||"deal";$("#openGlobe").textContent=dom()?"🗺 지도":"🌏 지구본"}
 function ago(d){const n=Math.floor((new Date(iso(new Date())+"T00:00:00")-new Date(String(d).slice(0,10)+"T00:00:00"))/864e5);return n>=2?` (${n}일 전 값)`:""}
-function head(){if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");return}
+function head(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공권 살펴보는 중";return}if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");return}
  const vis=G.filter(inScope).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.blk&&j.price!=null&&j.match);const dl=vis.filter(([g,j])=>j.deal);
  $("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
  
@@ -340,7 +340,7 @@ function all(){scopeTheme();tools();chips();if(!G.length)return;loadDates();head
 let lastFocus=null;
 function open(html){if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;try{history.pushState({sheet:1},"")}catch(e){}}$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open");$(".panel").scrollTop=0;document.body.style.overflow="hidden";const m=document.querySelector("main");if(m)m.inert=true;const x=$("#sheet .x");x&&x.focus()}
 function hide(){$("#sheet").classList.remove("open");setTimeout(()=>{if(!$("#sheet").classList.contains("open"))$("#sheetBody").innerHTML=""},400);document.body.style.overflow="";const m=document.querySelector("main");if(m)m.inert=false;lastFocus&&lastFocus.focus&&lastFocus.focus()}
-function close(){if(history.state&&history.state.sheet){try{history.back();return}catch(e){}}hide()}
+function close(){if(!$("#sheet").classList.contains("open"))return;if(history.state&&history.state.sheet){try{history.back();return}catch(e){}}hide()}
 window.addEventListener("popstate",()=>{if($("#sheet").classList.contains("open"))hide()});
 function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if(b&&/^[A-Z]{3}$/.test(b.code||""))return b.code}for(const k of["econ","jeju","biz"]){const u=routes[id]&&routes[id][k]&&routes[id][k].url;const m=u&&String(u).match(/-([A-Z]{3})(?:[^A-Z]|$)/g);if(m){const last=m[m.length-1].match(/[A-Z]{3}/)[0];if(last!=="SEL"&&last!=="CJU")return last}}const g=GI[id];const m=g&&g.code.match(/([A-Z]{3})\s*$/);return m?m[1]:null}
 function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
@@ -369,10 +369,10 @@ function budget(id){const j=judge(id),n=settings.people,st=cheapStay(id);
  const nt=j.d.nights,rooms=Math.ceil(n/2),fl=j.won*n,ho=st?st.price*nt*rooms:null,r=v=>(j.blk.currency==="KRW"&&v===fl?"":"약 ")+(Math.round(v/1000)*1000).toLocaleString("ko-KR")+"원";
  return`<div class="sec"><h3>여행 예산</h3>${ppl}<div class="bud"><span>항공권 ${n}명 (왕복)</span><b>${r(fl)}</b>${ho!=null?`<span>숙소 ${nt}박 · 방 ${rooms}개</span><b>${r(ho)}</b><span class="tot">합계</span><b class="tot">${r(fl+ho)}</b>`:`<span>숙소</span><b>자료 없음</b>`}</div>
  <p class="how" style="margin-top:8px">${st?"아래 숙소 가운데 가장 싼 곳을 2명에 방 1개로 잡았어요."+(st.old?" 숙소 값은 지난 가격이라 지금과 다를 수 있어요.":"")+" ":""}식비·교통비는 빠져 있어요.</p></div>`}
-async function share(id){const g=GI[id],j=judge(id),u=searchUrl(id,origin,cabin,j.d);
+async function share(id){const g=GI[id],j=judge(id),u=searchUrl(id,origin,cabin,j.d),app=location.origin+location.pathname;
  const text=ground(g)?`${g.name} · ${g.code}, ${g.flight} · CH 어디 갈까`:`${g.name} 왕복 ${j.won!=null?won(j.price,j.blk.currency):"값 없음"}${j.blk&&j.blk.dates?" ("+j.blk.dates+")":""} · CH 어디 갈까`;
- try{if(navigator.share){await navigator.share({title:g.name+(ground(g)?" 가는 법":" 항공권"),text,url:u||undefined});return}}catch(e){if(e&&e.name==="AbortError")return}
- try{await navigator.clipboard.writeText(text+(u?"\n"+u:""));($("#shmsg")||{}).textContent="복사했어요. 카톡 등에 붙여 넣으면 돼요."}catch(e){($("#shmsg")||{}).textContent=text}}
+ try{if(navigator.share){await navigator.share({title:g.name+(ground(g)?" 가는 법":" 항공권"),text:text+(u?"\n항공권: "+u:""),url:app});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(text+(u?"\n항공권: "+u:"")+"\n앱: "+app);($("#shmsg")||{}).textContent="복사했어요. 카톡 등에 붙여 넣으면 돼요."}catch(e){($("#shmsg")||{}).textContent=text}}
 function detail(id){const g=GI[id];if(!g)return;
  const dom=g.region==="국내";const cur=dom?"항공권 (김포 출발)":cabin==="biz"?"비즈니스석 (서울 출발)":origin==="jeju"?"제주 출발 일반석":"서울 출발 일반석";const others=[["seoul","econ","서울 출발 일반석"],["seoul","biz","비즈니스석 (서울 출발)"],["jeju","econ","제주 출발 일반석"]].filter(x=>x[2]!==cur&&!(dom&&x[1]==="biz")&&!(id==="jejudo"&&x[0]==="jeju"));
  const go=waysSec(g),mapOk=!!(GEO&&GEO.pts[id]);
@@ -460,12 +460,13 @@ function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.mi
  draw()}
 function setSheet(){
  const inst=!standalone()&&(AUTO||deferredPrompt)?`<div class="sec"><h3>앱 설치</h3><button class="go ghost" id="openInstall">홈 화면에 설치하기</button></div>`:"";
+ const shareSec=AUTO?`<div class="sec"><h3>친구에게 앱 보내기</h3><button class="go ghost" id="shareApp">설치 안내 보내기</button><span id="samsg" role="status"></span></div>`:"";
  open(`<div class="sh"><div><h2 id="sheetTitle">설정</h2></div><button class="x" data-close aria-label="닫기">×</button></div>
  <div class="sec set"><h3>특가 알림</h3><div class="lseg" role="group" aria-label="특가 알림">${[["","끄기"],["all","모든 특가"],["fav","찜한 곳만"]].map(([v,t])=>`<button data-al="${v}" aria-pressed="${settings.alert===v}">${t}</button>`).join("")}</div>
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
- <div class="sec"><h3>최근 특가</h3>${deals.length?`<ul class="ol">${deals.slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
- ${inst}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.5",APP_DATE="2026년 12월 18일";
+ <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
+ ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
+const APP_VER="3.6",APP_DATE="2026년 12월 18일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -479,14 +480,14 @@ async function alertSet(v){const m=t=>{const e=$("#amsg");if(e)e.textContent=t};
  let perm=Notification.permission;if(perm!=="granted"){try{perm=await Notification.requestPermission()}catch(e){perm="denied"}}
  if(perm!=="granted"){m("폰 설정 → 알림 → 'CH 어디 갈까'에서 알림을 켜 주세요.");return}
  const old=await alertCfg(),seen=new Set(old&&old.seen||[]);deals.forEach(d=>d&&d.key&&seen.add(d.key));
- settings.alert=v;persist();mark();await saveAlert({on:true,scope:v,fav:settings.fav,names:routeNames(),seen:[...seen].slice(-500)});
+ settings.alert=v;persist();mark();await saveAlert({on:true,pct:settings.pct,scope:v,fav:settings.fav,names:routeNames(),seen:[...seen].slice(-500)});
  try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;
   if(r.periodicSync){let ok=true;try{const st=await navigator.permissions.query({name:"periodic-background-sync"});ok=st.state==="granted"}catch(e){}if(ok)await r.periodicSync.register("deals",{minInterval:12*3600e3}).catch(()=>{})}
   await r.showNotification("특가 알림이 켜졌어요",{body:v==="fav"?"찜한 곳에 새 특가가 뜨면 알려 드릴게요.":"새 특가가 뜨면 알려 드릴게요.",icon:"icon-192.png",tag:"deals-on"})}catch(e){}
  m(v==="fav"?"찜한 곳 특가 알림을 켰어요.":"모든 특가 알림을 켰어요.")}
 let lastAC=0;
 async function alertCheck(force){if(!G.length||(!force&&Date.now()-lastAC<18e5))return;lastAC=Date.now();if(!settings.alert||!("serviceWorker" in navigator)||!window.caches)return;if(window.Notification&&Notification.permission!=="granted")return;
- const c=await alertCfg();if(!c||!c.on)return;c.scope=settings.alert;c.fav=settings.fav;c.names=routeNames();await saveAlert(c);
+ const c=await alertCfg();if(!c||!c.on)return;c.scope=settings.alert;c.pct=settings.pct;c.fav=settings.fav;c.names=routeNames();await saveAlert(c);
  try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;r.active&&r.active.postMessage("check-deals")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alertCheck()});
 function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
@@ -692,9 +693,11 @@ function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,win
   const step=()=>{if(!cv.isConnected)return;sel=ids[i%n];draw();i++;left--;if(left>0){wait*=1.13;timer=setTimeout(step,wait)}else show(sel,"이번 여행지")};step()});
  draw()}
 let deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
-window.addEventListener("appinstalled",()=>{deferredPrompt=null});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(typeof showTopInstall==="function")showTopInstall()});
+window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=$("#topInstall");if(b)b.hidden=true});
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const showTopInstall=()=>{const b=$("#topInstall");if(b)b.hidden=standalone()||!(AUTO||deferredPrompt)};showTopInstall();
+try{if(history.state&&history.state.sheet)history.replaceState(null,"")}catch(e){}
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function installSheet(){
  if(!AUTO&&!deferredPrompt&&!standalone()){open(`<div class="sh"><div><h2 id="sheetTitle">여기서는 설치할 수 없어요</h2><p class="sub">폰의 크롬(아이폰은 사파리)에서 이 앱 주소를 열면 설치할 수 있어요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);return}
@@ -703,6 +706,9 @@ function installSheet(){
  const ios=`<div class="sec"><h3>아이폰</h3><ol class="steps"><li>이 화면을 <b>사파리</b>에서 열어 주세요.</li><li>아래쪽 <b>공유</b> 버튼(네모에 위쪽 화살표)을 눌러요.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 눌러요.</li></ol></div>`;
  const and=`<div class="sec"><h3>안드로이드(갤럭시 등)</h3><ol class="steps"><li>이 화면을 <b>크롬</b>에서 열어 주세요.</li><li>오른쪽 위 <b>점 세 개</b> → <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러요.</li></ol></div>`;
  open(`<div class="sh"><div><h2 id="sheetTitle">앱처럼 설치하기</h2><p class="sub">홈 화면에 아이콘이 생기고, 누르면 바로 열려요. 로그인은 필요 없어요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>${one}${deferredPrompt?"":isIOS()?ios:and+ios}`)}
+async function shareApp(){const u=new URL("install.html",location.href).href,t="CH 어디 갈까: 싼 항공권과 여행지 정보 앱이에요. 무료, 가입 없이 써요.";const m=x=>{const e=$("#samsg");if(e)e.textContent=x};
+ try{if(navigator.share){await navigator.share({title:"CH 어디 갈까",text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(t+"\n"+u);m("주소를 복사했어요. 카톡 등에 붙여 넣으면 돼요.")}catch(e){m(u)}}
 async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();try{const r=await deferredPrompt.userChoice;($("#msg")||{}).textContent=r&&r.outcome==="accepted"?"설치했어요. 홈 화면을 확인해 보세요.":"설치를 취소했어요."}catch(e){}deferredPrompt=null}
 window.addEventListener("pagehide",()=>{if(saveT){clearTimeout(saveT);saveT=null;try{localStorage.setItem("fa-settings",JSON.stringify(settings))}catch(e){}}});
 function persist(){settings.origin=origin;settings.cabin=cabin;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("fa-settings",JSON.stringify(settings))}catch(e){}},300)}
@@ -722,7 +728,8 @@ document.addEventListener("click",e=>{const t=e.target;
  const o=t.closest("[data-o]");if(o){origin=o.dataset.o;persist();document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b===o));if(origin==="jeju"&&cabin==="biz"){cabin="econ";document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==="econ"))}all();return}
  const cb=t.closest("[data-c]");if(cb){cabin=cb.dataset.c;persist();document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b===cb));if(cabin==="biz"&&origin==="jeju"){origin="seoul";document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o==="seoul"))}all();return}
  if(t.closest("#openSet")){setSheet();return}
- if(t.closest("#openInstall")){installSheet();return}
+ if(t.closest("#openInstall,#topInstall")){installSheet();return}
+ if(t.closest("#shareApp")){shareApp();return}
  if(t.closest("[data-al]")){alertSet(t.closest("[data-al]").dataset.al);return}
  if(t.closest("#openCond")){condSheet();return}
  if(t.closest("#clearDates")){settings.dateFrom="";settings.dateTo="";settings.stops="all";origin="seoul";all();persist();close();return}
@@ -737,7 +744,7 @@ fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEac
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
 const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
 try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";try{scopeTheme()}catch(e){}const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
-fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pricesAt=String(d&&d.updatedAt||"").slice(0,10);all();setTimeout(()=>alertCheck(true),1500)}).catch(()=>{clearTimeout(timer);loadErr=true;all()});
+fetch("prices.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pLoaded=true;pricesAt=String(d&&d.updatedAt||"").slice(0,10);all();setTimeout(()=>alertCheck(true),1500)}).catch(()=>{clearTimeout(timer);loadErr=true;all()});
 fetch("deals.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});
 window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator){const sw=navigator.serviceWorker;if(sw.controller){let rl=0;sw.addEventListener("controllerchange",()=>{if(!rl){rl=1;location.reload()}})}sw.register("sw.js").catch(()=>{})}}catch(e){}});
 }
