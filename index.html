@@ -472,7 +472,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.18",APP_DATE="2026년 12월 18일";
+const APP_VER="3.19",APP_DATE="2026년 12월 18일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -586,7 +586,7 @@ function rdMask(t,col){const k=col.join();if(t.mk&&t.mk[k]!==undefined)return t.
   const bw=x1-x0+1,bh=y1-y0+1,box=!edge&&Math.max(bw,bh)<=44&&Math.min(bw,bh)/Math.max(bw,bh)>.7;keep[n]=!box&&((edge&&cnt>=12)||(cnt>=50&&Math.max(bw,bh)>=30))}
  let any=0;for(let i=0,j=0;j<N*N;i+=4,j++){const a=lab[j]&&keep[lab[j]]?A[j]:0;p[i]=R;p[i+1]=G;p[i+2]=B;p[i+3]=a*255;if(a)any=1}x.putImageData(d,0,0);return t.mk[k]=any?c:0}
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-function drawRoads(ctx,W,H,dpr,sx,ox,oy,redraw,Y,zmin=3){const TAU=2*Math.PI,z=Math.max(zmin,Math.min(17,Math.ceil(Math.log2(TAU*sx*dpr/256)-.25))),n=2**z,ts=TAU*sx/n;
+function drawRoads(ctx,W,H,dpr,sx,ox,oy,redraw,Y,zmin=3){const TAU=2*Math.PI,z=Math.max(zmin,Math.min(17,Math.ceil(Math.log2(TAU*sx*dpr/256)-.02))),n=2**z,ts=TAU*sx/n;
  const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
  if((x1-x0+1)*(y1-y0+1)>80)return z;const ec=hexRGB(Y.roadEdge),fc=hexRGB(Y.road1);
  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,key=z+"/"+xi+"/"+j;let t=RTL.get(key);
