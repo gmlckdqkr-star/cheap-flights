@@ -447,6 +447,12 @@ function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id
   ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © Esri · OpenStreetMap  사진 위키미디어 공용",8,H-7);ctx.globalAlpha=1;if(ZT&&msg)msg.textContent=`[점검] 배율 ${zk.toFixed(2)} · 스티커 ${sc<.3?"숨김":sc.toFixed(2)+(sc>=.6?" 이름표":"")} · 작은 스티커 ${sc>=.3&&zk>=1.15?"보임":"숨김"} · 길 z${rz}`}
  gestures(cv,{pan(dx,dy){touched=true;lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){touched=true;const ns=clampS(sx*f),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout",ZT?1.1:1.35);
  const home=()=>{sx=sx0;lc=fl;pc=fp;redraw()},hb=$("#yhome");if(hb)hb.onclick=home;
+ // 점검용(zt=1): 휠·손가락 동작을 실제 이벤트로 흉내 내서 같은 길로 보낸다
+ if(ZT&&msg){const tb=document.createElement("div");tb.className="chips";tb.innerHTML=["wo:마우스 휠 축소","wi:마우스 휠 확대","to:터치패드 축소","tp:터치패드 두 손가락 오므리기","po:손가락 오므리기","pi:손가락 벌리기"].map(t=>{const[k,n]=t.split(":");return`<button type="button" data-t="${k}">${n}</button>`}).join("");msg.after(tb);
+  const wh=(dy,ctrl)=>{const r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent("wheel",{deltaY:dy,deltaMode:0,ctrlKey:!!ctrl,clientX:r.left+r.width/2,clientY:r.top+r.height/2,bubbles:true,cancelable:true}))};
+  const pe=(ty,id,x,y)=>{const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent(ty,{pointerId:id,pointerType:"touch",isPrimary:id===71,clientX:r.left+x,clientY:r.top+y,bubbles:true,cancelable:true}))};
+  const pin=async(a,b)=>{const r=cv.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;pe("pointerdown",71,cx-a,cy);pe("pointerdown",72,cx+a,cy);for(let i=1;i<=10;i++){const d=a+(b-a)*i/10;pe("pointermove",71,cx-d,cy);pe("pointermove",72,cx+d,cy);await new Promise(q=>setTimeout(q,30))}pe("pointerup",71,cx-b,cy);pe("pointerup",72,cx+b,cy)};
+  tb.onclick=async e=>{const t=e.target.dataset.t;if(!t)return;if(t==="wo")wh(100);else if(t==="wi")wh(-100);else if(t==="to")for(let i=0;i<10;i++){wh(6);await new Promise(q=>setTimeout(q,16))}else if(t==="tp")for(let i=0;i<6;i++){wh(3,true);await new Promise(q=>setTimeout(q,16))}else if(t==="po")await pin(90,60);else if(t==="pi")await pin(60,90)}}
  const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("");draw();
  yakdoData(id).then(d=>{if(!cv.isConnected)return;D=d;fit(d.bb,touched);redraw();
   // 주요 위치 버튼: 누르면 그곳으로 가서 조금 크게 보여 준다. "전체"는 처음 화면.
@@ -472,7 +478,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 매일 오전 9시 반쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.22",APP_DATE="2026년 12월 19일";
+const APP_VER="3.23",APP_DATE="2026년 12월 19일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -524,7 +530,7 @@ function loadGeo2(){if(geo2Req)return;geo2Req=true;fetch("geo2.json").then(r=>r.
 const MI={air:"✈",train:"🚆",bus:"🚌"};
 function waysHTML(g){if(!g.ways)return"";return`<ul class="ways">${g.ways.map(w=>`<li><span class="wm">${MI[w.m]||""} ${esc(w.t)}</span><span>${esc(w.from)} → ${esc(w.to)}</span><span>${w.time?`<b>${esc(w.time)}</b>`:""}${w.fare?` <span class="how">${esc(w.fare)}</span>`:""}</span></li>`).join("")}</ul>`}
 function bookBtns(g){const ms=new Set((g.ways||[]).map(w=>w.m));return(ms.has("train")||ms.has("bus"))?`<div class="btns">${ms.has("train")?'<a class="lnk" href="https://www.letskorail.com/" target="_blank" rel="noopener">기차 예매 (코레일)</a>':""}${ms.has("bus")?'<a class="lnk ghost" href="https://www.kobus.co.kr/" target="_blank" rel="noopener">고속버스 예매</a>':""}</div>`:""}
-function waysSec(g){return g.ways?`<div class="sec"><h3>서울에서 가는 방법</h3>${waysHTML(g)}<p class="how">걸리는 시간과 요금은 어른 1명 편도, 12월 15일 시간표 기준이에요.</p>${bookBtns(g)}</div>`:""}
+function waysSec(g){return g.ways?`<div class="sec"><h3>서울에서 가는 방법</h3>${waysHTML(g)}<p class="how">걸리는 시간과 요금은 어른 1명 편도, 12월 시간표 기준이에요.</p>${bookBtns(g)}</div>`:""}
 function gestures(cv,h,zi="#zin",zo="#zout",step=1.6){const ptrs=new Map();let drag=null,pinch=null;
  const dist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},mid=()=>{const a=[...ptrs.values()],r=cv.getBoundingClientRect();return[(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top]};
  cv.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -733,6 +739,12 @@ function globe(){const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOr
    moving=true}});
  $("#spin").addEventListener("click",()=>{anim=null;unidle();clear();z=1;if(calm()){rot=[Math.random()*360-180,-(Math.random()*100-50)];stop();return}vx=(.22+Math.random()*.22)/Math.sqrt(z)*(Math.random()<.5?-1:1);vy=(Math.random()-.5)*.06;moving=true});
  draw();requestAnimationFrame(tick)}
+// 도 경계선: 통계청 자료를 공개 저장소(southkorea-maps)에서 한 번 받아, 두 도가 함께 쓰는 선만 그린다
+let PROV=null,provReq=false;const PROV_URL="https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2012/json/provinces-topo-simple.json";
+function topoMesh(t){const tf=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(!tf)return p;x+=p[0];y+=p[1];return[x*tf.scale[0]+tf.translate[0],y*tf.scale[1]+tf.translate[1]]})}),cnt=new Map(),add=i=>{const j=i<0?~i:i;cnt.set(j,(cnt.get(j)||0)+1)};
+ for(const g of Object.values(t.objects)[0].geometries){if(g.type==="Polygon")g.arcs.forEach(r=>r.forEach(add));else if(g.type==="MultiPolygon")g.arcs.forEach(p=>p.forEach(r=>r.forEach(add)))}
+ return{type:"MultiLineString",coordinates:[...cnt].filter(([,c])=>c>1).map(([j])=>arcs[j])}}
+function loadProv(cb){if(PROV){cb();return}if(provReq)return;provReq=true;fetch(PROV_URL).then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{PROV=topoMesh(t);cb()}).catch(()=>{provReq=false})}
 function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,window.devicePixelRatio||1),base=d3.geoMercator().fitExtent([[14,14],[W-14,H-14]],GEO.korea),path=d3.geoPath(base,ctx);
  const ids=G.filter(g=>g.region==="국내"&&GEO.pts[g.id]).map(g=>g.id),LEFT={gyeongju:1,tongyeong:1,yeosu:1},SEA={"동해":[130.3,37.4],"서해":[125.1,36.2],"남해":[127.5,33.95]};
  let sel=null,timer=0,k=1,tx=0,ty=0,hits=[],rq=0;const S=p=>{const[x,y]=base(p);return[x*k+tx,y*k+ty]};const redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
@@ -741,7 +753,7 @@ function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,win
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
   if(GEO.near){ctx.beginPath();path(GEO.near);ctx.fillStyle=P.near;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.5/k;ctx.stroke()}
-  ctx.beginPath();path(GEO.korea);ctx.fillStyle=P.land;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.9/k;ctx.stroke();ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.beginPath();path(GEO.korea);ctx.fillStyle=P.land;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.9/k;ctx.stroke();if(PROV){ctx.beginPath();path(PROV);ctx.strokeStyle=P.edge;ctx.globalAlpha=.6;ctx.setLineDash([3/k,2.5/k]);ctx.lineWidth=.7/k;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}ctx.setTransform(dpr,0,0,dpr,0,0);
   const[bx,by]=base.translate(),tiled=drawTiles(ctx,W,H,dpr,base.scale()*k,bx*k+tx,by*k+ty,redraw);
   if(!tiled){ctx.globalAlpha=.55;for(const[n,ll]of Object.entries(SEA)){const[x,y]=S(ll);ctx.font="italic 600 13px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.fillText(n,x-13,y)}ctx.globalAlpha=1;
   if(GEO.cities)for(const[n,ll]of Object.entries(GEO.cities)){if(k<1.6&&n!=="서울")continue;const[x,y]=S(ll);ctx.fillStyle=P.edge;ctx.fillRect(x-3,y-3,6,6);ctx.globalAlpha=.75;label(ctx,P,n,x+6,y+4,"500 11px system-ui,sans-serif");ctx.globalAlpha=1}}else osmNote(ctx,W,H);
@@ -753,7 +765,7 @@ function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,win
  gestures(cv,{pan(dx,dy){if(k<=1)return;tx+=dx;ty+=dy;clampT();redraw()},zoom:zoomAt,tap});cv.style.touchAction="pan-y";
  $("#spin").addEventListener("click",()=>{clearTimeout(timer);const n=ids.length;let i=Math.floor(Math.random()*n),left=calm()?1:14+Math.floor(Math.random()*n),wait=55;$("#pick").innerHTML="";
   const step=()=>{if(!cv.isConnected)return;sel=ids[i%n];draw();i++;left--;if(left>0){wait*=1.13;timer=setTimeout(step,wait)}else show(sel,"이번 여행지")};step()});
- draw()}
+ draw();loadProv(redraw)}
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(typeof showTopInstall==="function")showTopInstall()});
 window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=$("#topInstall");if(b)b.hidden=true});
