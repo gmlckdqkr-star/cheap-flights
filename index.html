@@ -294,14 +294,15 @@ const needDT=()=>!!(settings.dateFrom&&settings.dateTo)||(!settings.dateFrom&&!s
 let dtP=null;
 function takeDates(d){DT=d&&d.routes&&typeof d.routes==="object"?d.routes:{};if(d&&d.cur)for(const v of Object.values(DT))if(v&&typeof v==="object")v.cur=d.cur;dtState=2}
 function getDates(){if(dtState===2)return Promise.resolve();if(!dtP){dtState=1;dtP=fetch("dates.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(takeDates).catch(e=>{dtState=0;throw e}).finally(()=>{dtP=null})}return dtP}
-function loadDates(){if(!needDT()||dtState)return;getDates().then(all).catch(()=>{})}
+let dtFail=0;
+function loadDates(){if(!needDT()||dtState||Date.now()-dtFail<8000)return;getDates().then(()=>{dtFail=0;all()}).catch(()=>{dtFail=Date.now();all()})}
 // 달·며칠·직항으로 고르기: 날짜별 값에서 조건에 맞는 가장 싼 왕복 하나를 찾는다
 const LEN={s:[2,4],m:[5,8],l:[9,30]},lenOk=(n,k,dm)=>!LEN[k]||(n>=(k==="s"&&dm?1:LEN[k][0])&&n<=LEN[k][1]),lenTxt=(k,dm)=>k==="s"?(dm?"1~4박":"2~4박"):k==="m"?"5~8박":k==="l"?"9박 이상":"";
 function dtRows(id,k){const d=DT[id],L=d&&d[k];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.at||"")||!Array.isArray(L))return[];const base=Date.parse(d.at+"T00:00:00Z"),day=n=>new Date(base+n*864e5).toISOString().slice(0,10),td=iso(new Date());
  return L.filter(r=>Array.isArray(r)&&r[2]>0).map(r=>({da:day(r[0]),db:day(r[0]+r[1]),n:r[1],p:r[2],st:r[3],air:r[4]||"",at:d.at,cur:d.cur})).filter(r=>r.da>=td)}
 function rowBlk(b,r){const sh=x=>(+x.slice(5,7))+"/"+(+x.slice(8,10));return Object.assign({},b,{price:r.p,currency:r.cur||b.currency,da:r.da,db:r.db,dates:sh(r.da)+"~"+sh(r.db),airline:r.air,stops:r.st==null?"":r.st===0?"직항":r.st+"회 경유",duration:null,dnote:"",priceAt:r.at})}
 function flex(id,b,k){if(settings.dateFrom||settings.dateTo)return null;const dm=GI[id]&&GI[id].region==="국내",mon=settings.mon,len=settings.len,dir=!dm&&settings.stops==="direct";if(!mon&&!len&&!dir)return null;
- if(dtState!==2)return mon||len?Object.assign({},b,{price:null,nodate:1,wait:1}):null;
+ if(dtState!==2)return mon||len?Object.assign({},b,{price:null,nodate:1,wait:dtFail&&dtState!==1?2:1}):null;
  let best=null;for(const r of dtRows(id,k)){if(mon&&r.da.slice(0,7)!==mon||!lenOk(r.n,len,dm)||dir&&r.st!==0)continue;if(!best||r.p<best.p)best=r}
  return best?rowBlk(b,best):Object.assign({},b,{price:null,nodate:1})}
 function exactDates(id,b,k){const d=DT[id],L=d&&d[k];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.at||""))return null;if(!Array.isArray(L)||!L.length)return Object.assign({},b,{price:null,nodate:1});
@@ -366,7 +367,7 @@ function list0(){
   return ka-kb||a[0].name.localeCompare(b[0].name,"ko")});
  $("#count").textContent=`${items.length}곳`+(q?" · 검색 결과":"")+(hidden?` · ${settings.stops==="direct"?"직항이":"경유가"} 아닌 ${hidden}곳 숨김`:"");
  $("#list").innerHTML=items.length?items.map(([g,j])=>{const b=j.blk,has=b&&j.price!=null;
-  const right=ground(g)?`<small>${g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"} ${esc(flyTxt(g))}</small>`:has?`<b>${esc(won(j.price,b.currency))}</b><span class="off${j.deal?" deal":""}">${esc(offTxt(j))}</span>`:`<small>${j.past?"찾아 둔 날짜가 지났어요":j.blk&&j.blk.wait?"찾는 중…":j.blk&&j.blk.nodate?"고른 조건엔 값이 없어요":"값 없음"}</small>`;
+  const right=ground(g)?`<small>${g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"} ${esc(flyTxt(g))}</small>`:has?`<b>${esc(won(j.price,b.currency))}</b><span class="off${j.deal?" deal":""}">${esc(offTxt(j))}</span>`:`<small>${j.past?"찾아 둔 날짜가 지났어요":j.blk&&j.blk.wait?(j.blk.wait===2?"못 불러왔어요":"찾는 중…"):j.blk&&j.blk.nodate?"고른 조건엔 값이 없어요":"값 없음"}</small>`;
   const tr=has?trend(b):null;const meta=has?[esc(fmtDates(b)),j.d?j.d.nights+"박":"",b.stops?esc(stopShort(b.stops)):"",tr?`<span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(won(Math.abs(tr.diff),b.currency))}</span>`:""].filter(Boolean).join(" · "):"";
   const tags=j.odd?'<span class="tag pk">일정이 너무 짧거나 길어요</span>':"";
   return`<button class="card${has||ground(g)?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 열고 ♡ 찜하기를 눌러 보세요.":(region==="특가만"?"지금은 특가가 없어요. 새 특가가 뜨면 알려 드릴게요.":"맞는 여행지가 없어요."+(filtersOn()?" 위의 📅 버튼에서 조건을 넓혀 보세요.":""))}</p>`}
@@ -381,7 +382,7 @@ function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if
 function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
  return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"&&!(GI[id]&&GI[id].region==="국내")?"/business":""}`}
 function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
- if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${b&&b.wait?"고른 조건으로 찾는 중이에요.":b&&b.nodate?(settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":"고른 조건엔 찾아 둔 값이 없어요. 아래에서 다른 달을 눌러 보세요."):j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
+ if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${b&&b.wait?(b.wait===2?"날짜별 값을 못 불러왔어요. 인터넷 연결을 확인해 주세요.":"고른 조건으로 찾는 중이에요."):b&&b.nodate?(settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":"고른 조건엔 찾아 둔 값이 없어요. 아래에서 다른 달을 눌러 보세요."):j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
  const tr=trend(b);return`<div class="sec"><h3>${title}</h3><div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(fmtDates(b))}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${tr?`<p class="how"><span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(tr.from)}보다 ${esc(won(Math.abs(tr.diff),b.currency))} ${tr.diff<0?"내렸어요":"올랐어요"}</span></p>`:""}${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
  <div class="grid"><div class="box${j.deal?" hi":""}"><span>${tripSel?"이 날짜 왕복":"최근 최저 왕복"}</span><b>${esc(won(b.price,b.currency))}</b><span>${esc(offTxt(j))}</span></div>
  <div class="box"><span>이 시기 보통 값</span><b>${esc(won(j.s.usual,b.currency))}</b><span>${esc(j.s.label||"")}</span></div></div>
@@ -566,7 +567,7 @@ function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${
  <p class="how" style="margin-top:10px">두 날짜를 고르면 그 날짜 왕복 값을 보여 줘요. 딱 맞는 값이 없으면 앞뒤 3일 중 가장 가까운 날로 보여 줘요.</p><span id="msg" role="status"></span></div>${seat}${stops}
  <button class="go ghost" id="clearDates">고른 조건 모두 지우기</button>`);condRes()}
 // 지금 조건에 값이 있는 곳 수와 가장 싼 곳을 바로 알려 준다
-function condRes(){const e=$("#condRes");if(!e)return;if(needDT()&&dtState!==2){e.textContent="찾는 중이에요…";return}
+function condRes(){const e=$("#condRes");if(!e)return;if(needDT()&&dtState!==2){e.textContent=dtFail&&dtState!==1?"날짜별 값을 못 불러왔어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"찾는 중이에요…";return}
  const v=G.filter(g=>inScope(g)&&!ground(g)).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.price!=null&&j.match&&j.won!=null).sort((a,b)=>a[1].won-b[1].won);
  e.innerHTML=v.length?`값이 있는 곳 <b>${v.length}곳</b>, 가장 싼 곳은 <b>${esc(v[0][0].name)} ${esc(won(v[0][1].price,v[0][1].blk.currency))}</b>이에요.`:"이 조건으로 찾아 둔 값이 없어요. 달이나 길이를 넓혀 보세요."}
 let GEO=null;
