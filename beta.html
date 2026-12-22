@@ -50,7 +50,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 .off{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:light-dark(#e6ecf5,#2a303c);color:var(--mute);white-space:nowrap}
 .off.deal{background:var(--sun);color:var(--on)}
 @media(max-width:560px){.pass{grid-template-columns:1fr}.pr{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 18px}.pr .plabel{display:none}}
-main{padding:16px 0 calc(60px + env(safe-area-inset-bottom))}
+main.wrap{padding-top:16px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .search{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .tbtn,.sel{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 12px;font-size:14px;font-weight:500;cursor:pointer}
@@ -314,20 +314,22 @@ function inDates(b){if(!Array.isArray(b.months)||!b.months.length)return b;const
  for(const m of b.months){if(!m||!(m.price>0)||!m.da||m.da<td||!matchDates(datesOf(m)))continue;if(!best||m.price<best.price)best=m}
  if(!best)return b;if(b.price!=null&&b.da>=td&&matchDates(datesOf(b))&&b.price<=best.price)return b;
  return Object.assign({},b,{price:best.price,da:best.da,db:best.db,dates:best.dates,airline:best.airline||"",stops:best.stops||"",duration:null,picked:best.m})}
+const td0=()=>iso(new Date());
 function judge(id,o=origin,c=cabin){
  const blk=blockOf(id,o,c);if(!blk)return{blk:null,match:true};
  const d=datesOf(blk),s=season(blk,d),t0=new Date();t0.setHours(0,0,0,0);const past=!!(d&&blk.price!=null&&d.a<t0),price=past?null:blk.price;
  let limit=s.usual!=null?s.usual*(1-settings.pct/100):null;
  if(blk.fixedLimit!=null)limit=blk.fixedLimit;
  const odd=d&&(d.nights<(GI[id]&&GI[id].region==="국내"?1:2)||d.nights>30);
- const vsSeason=price!=null&&s.usual?Math.round((price/s.usual-1)*100):null;
+ const age=price!=null?Math.round((new Date(td0()+"T00:00:00")-new Date((/^\d{4}-\d{2}-\d{2}/.test(blk.priceAt||"")?blk.priceAt:"2026-12-12")+"T00:00:00"))/864e5):0,old=age>3; // 사흘 넘게 새로 못 받은 값은 특가나 비교에서 뺀다
+ const vsSeason=price!=null&&!old&&s.usual?Math.round((price/s.usual-1)*100):null;
  const vsAvg=price!=null&&blk.avg?Math.round((price/blk.avg-1)*100):null;
  const match=price==null||(GI[id]&&GI[id].region==="국내")||matchStops(blk);
- const deal=price!=null&&limit!=null&&price<=limit&&!odd&&match&&matchDates(d);
- return{blk,d,s,price,past,limit,odd,vsSeason,vsAvg,deal,match,won:krw(price,blk.currency)}}
+ const deal=price!=null&&limit!=null&&price<=limit&&!odd&&!old&&match&&matchDates(d);
+ return{blk,d,s,price,past,limit,odd,age,old,vsSeason,vsAvg,deal,match,won:krw(price,blk.currency)}}
 const filtersOn=()=>settings.scope!=="domestic"&&settings.stops!=="all";
 const pctTxt=v=>v<0?"보통보다 "+(-v)+"% 싸요":v>0?"보통보다 "+v+"% 비싸요":"보통 값이에요";
-function offTxt(j){if(j.vsSeason==null)return j.deal?"특가":"비교할 값이 아직 적어요";return pctTxt(j.vsSeason)}
+function offTxt(j){if(j.old)return j.age+"일 전에 본 값";if(j.vsSeason==null)return j.deal?"특가":"비교할 값이 아직 적어요";return pctTxt(j.vsSeason)}
 function dateLabel(){const f=settings.dateFrom,t=settings.dateTo,sh=s=>s?(+s.slice(5,7))+"/"+(+s.slice(8,10)):"";if(!f&&!t)return"";return(f?sh(f):"지금")+"~"+(t?sh(t):"언제든")}
 const dom=()=>settings.scope==="domestic";
 const monTxt=k=>{const y=+k.slice(0,4),n=new Date().getFullYear();return(y>n&&+k.slice(5,7)>=new Date().getMonth()+1?y+"년 ":"")+(+k.slice(5,7))+"월"};
@@ -342,7 +344,7 @@ function head0(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공�
  const vis=G.filter(inScope).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.blk&&j.price!=null&&j.match);const dl=vis.filter(([g,j])=>j.deal);
  $("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
  
- const last=Object.values(routes).flatMap(r=>r?[r.econ,r.jeju,r.biz].map(x=>x&&x.price!=null&&x.priceAt):[]).filter(Boolean).sort().pop()||pricesAt;$("#lede").textContent=dom()&&!vis.length?"기차·버스나 비행기로 가는 국내 여행지예요":`보통보다 ${settings.pct}% 이상 싸면 특가`+(pricesFull?` · ${stamp(pricesFull)} 값`:last?` · ${md(last)} 기준`:"");
+ const last=Object.values(routes).flatMap(r=>r?[r.econ,r.jeju,r.biz].map(x=>x&&x.price!=null&&x.priceAt):[]).filter(Boolean).sort().pop()||pricesAt;$("#lede").textContent=dom()&&!vis.length?"기차·버스나 비행기로 가는 국내 여행지예요":`보통보다 ${settings.pct}% 이상 싸면 특가`+(pricesFull?` · ${stamp(pricesFull)}에 받은 값`:last?` · ${md(last)} 기준`:"");
  const ranked=vis.filter(([g,j])=>j.vsSeason!=null&&!j.odd).sort((a,b)=>a[1].vsSeason-b[1].vsSeason);
  best=ranked[0]||null;$("#pass").hidden=!best;$(".top").classList.toggle("np",!best);
  if(!best)return
