@@ -2,7 +2,10 @@ name: 매일 항공권 가격 받기
 
 on:
   schedule:
-    - cron: "23 0 * * *"  # 매일 오전 9시 23분쯤(한국 시간). 정각은 GitHub이 자주 늦춰서 피함
+    # 하루 세 번. GitHub이 몇 시간씩 늦게 돌리는 날이 많아서(12월 19~21일은 5시간 넘게 늦음) 나눠 둠
+    - cron: "17 20 * * *"  # 한국 시간 오전 5시 17분부터
+    - cron: "47 3 * * *"   # 낮 12시 47분부터
+    - cron: "37 9 * * *"   # 오후 6시 37분부터
   workflow_dispatch:       # Actions 탭에서 손으로도 돌릴 수 있어요
 
 permissions:
@@ -17,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: 가격 받기
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}

@@ -5,4 +5,4 @@
 https://gmlckdqkr-star.github.io/cheap-flights/
 
 - 지도 자료: Natural Earth (world-atlas), d3-geo (ISC)
-- 가격은 매일 GitHub Actions가 갱신해요. 저장소 비밀값 `TP_TOKEN`이 있을 때만 돌아가요.
+- 가격은 하루 세 번 GitHub Actions가 갱신해요. 저장소 비밀값 `TP_TOKEN`이 있을 때만 돌아가요.
