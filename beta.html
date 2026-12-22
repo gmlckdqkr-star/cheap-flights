@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CH 어디 갈까</title>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#2a62d6"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#223e80">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CH 어디 갈까">
+<link rel="manifest" href="manifest.webmanifest"><link rel="preload" href="guides.json" as="fetch" crossorigin>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#14171e);--card:light-dark(#fdfdfe,#1c2029);--ink:light-dark(#222a3a,#e0e4ec);--mute:light-dark(#4f5a6e,#a3abba);--line:light-dark(#d9e1ec,#2e3542);--soft:light-dark(#f6f8fc,#232935);--sky:light-dark(#2a62d6,#86aeff);--sky2:light-dark(#1f4fb5,#2b4475);--hdr:light-dark(#2a62d6,#223e80);--hdr2:light-dark(#1784bf,#1d5c80);--hdr-ink:light-dark(#ffffff,#eef2fa);--on:light-dark(#ffffff,#12151c);--sun:light-dark(#c2411b,#ff9f80);--good:light-dark(#13805c,#63d6aa);--link:light-dark(#2558c8,#9dbcff)}
+:root[data-scope=domestic]{--sky:light-dark(#08767d,#6fdcd0);--sky2:light-dark(#086a70,#1d5552);--hdr:light-dark(#0d8a85,#17514f);--hdr2:light-dark(#168a55,#1d5a3c);--link:light-dark(#08737a,#7fe0d6)}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#f3f6fb;--card:#fdfdfe;--ink:#222a3a;--mute:#4f5a6e;--line:#d9e1ec;--soft:#f6f8fc;--sky:#2a62d6;--sky2:#1f4fb5;--hdr:#2a62d6;--hdr2:#1784bf;--hdr-ink:#ffffff;--on:#ffffff;--sun:#c2411b;--good:#13805c;--link:#2558c8}:root[data-scope=domestic]{--sky:#08767d;--sky2:#086a70;--hdr:#0d8a85;--hdr2:#168a55;--link:#08737a}.off{background:#e6ecf5}.track{background:#dfe6f0}.track .fill{background:linear-gradient(90deg,#9fe3c6,#ffc8b2)}.tag{background:#dde8ff}.tag.pk{background:#ffe3d8}.note{background:#fff0e8}.seg button{color:#e9f0ff}.seg button[aria-pressed=true]{background:#ffffff}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.top.np{padding-bottom:22px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+a{color:var(--link)}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{background:var(--hdr);background:linear-gradient(135deg,var(--hdr),var(--hdr2));color:var(--hdr-ink);padding:calc(14px + env(safe-area-inset-top)) 0 68px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px;opacity:.95;display:flex;gap:8px;align-items:center}
+.icons{display:flex;gap:6px;flex-wrap:wrap}
+.ib{background:rgba(255,255,255,.12);border:0;border-radius:12px;color:inherit;min-height:44px;padding:0 12px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+.head{font-size:clamp(30px,8.5vw,46px);margin:16px 0 6px;letter-spacing:-.02em}
+.lede{margin:0;font-size:15px}
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.seg{display:inline-flex;background:var(--sky2);border-radius:14px;padding:4px}
+.seg button{background:transparent;border:0;color:light-dark(#e9f0ff,#c8d3e8);border-radius:10px;min-height:44px;padding:0 14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:light-dark(#ffffff,#d5dbe6);color:var(--sky2)}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--card);color:var(--ink);border-radius:20px;margin:-52px 0 0;box-shadow:0 14px 40px rgba(40,36,30,.14);overflow:hidden;cursor:pointer;border:0;text-align:left;width:100%;padding:0;position:relative}
+.pl{padding:16px 18px 14px}
+.pr{padding:16px 18px;border-left:2px dashed var(--line);display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;background:var(--soft)}
+.plabel{font-size:12px;color:var(--mute);font-weight:500}
+.route{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.iata{font-size:clamp(24px,7vw,34px);font-weight:700;letter-spacing:.02em;line-height:1;flex:none}
+.route svg{flex:1 1 40px;height:22px}
+.pcity{font-size:15px;color:var(--mute)}
+.pmeta{font-size:13px;color:var(--mute);margin-top:6px}
+.pprice{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.porig{font-size:12px;color:var(--mute);white-space:nowrap}
+.off{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:light-dark(#e6ecf5,#2a303c);color:var(--mute);white-space:nowrap}
+.off.deal{background:var(--sun);color:var(--on)}
+@media(max-width:560px){.pass{grid-template-columns:1fr}.pr{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 18px}.pr .plabel{display:none}}
+main{padding:16px 0 calc(60px + env(safe-area-inset-bottom))}
+.search{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.tbtn,.sel{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 12px;font-size:14px;font-weight:500;cursor:pointer}
+.tbtn{flex:1 1 auto;text-align:left}.tbtn.gb{flex:none;font-weight:700}.gwrap{position:relative}.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px}.zoom button{width:44px;height:44px;border-radius:12px;font-size:22px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.12)}.ways{list-style:none;padding:0;margin:6px 0 0}.ways li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}.ways li:first-child{border-top:0}.ways .wm{font-weight:700;min-width:84px}.globe{display:block;margin:8px auto 4px;touch-action:none;cursor:grab;max-width:100%;border-radius:18px}.globe:active{cursor:grabbing}.pick h3{font-size:20px;margin:2px 0 4px}.pick .pp{font-size:17px;margin:6px 0 0}.tbtn.on{border-color:var(--sky);color:var(--link)}.sheet .lseg{display:flex;margin:6px 0 12px}.sheet .lseg button{flex:1;min-height:44px}.ol{margin:0;padding-left:18px}.ol li{margin:6px 0}
+.lseg{display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:3px}
+.lseg button{border:0;background:transparent;border-radius:9px;min-height:44px;padding:0 10px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.lseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:12px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:13px;color:var(--mute);margin:8px 2px 2px}
+.key{font-size:12px;color:var(--mute);margin:0 2px 10px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.key i{display:inline-block;width:2px;height:12px;vertical-align:-1px;margin-right:4px;background:var(--mute)}
+.key i.u{background:var(--sky)}
+.key i.d{width:10px;height:10px;border-radius:50%;background:var(--ink);vertical-align:0}
+.list{display:grid;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer}
+.card.muted .cn{color:var(--mute)}
+.cr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cl{flex:1 1 auto}
+.cn{font-size:18px;font-weight:700;display:block}
+.cc{font-size:13px;color:var(--mute);display:block;margin-top:1px}
+.cp{flex:none;text-align:right;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.cp b{font-size:17px;white-space:nowrap}
+.cp small{font-size:12px;color:var(--mute);white-space:nowrap}
+.cp .off{font-size:12px}
+.cm{font-size:13px;color:var(--mute);margin-top:8px}
+.track{position:relative;height:8px;border-radius:8px;background:light-dark(#dfe6f0,#2a303a);margin:14px 6px 6px}
+.track .fill{position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,light-dark(#9fe3c6,#235a45),light-dark(#ffc8b2,#5e3a2b))}
+.tick{position:absolute;top:-4px;width:2px;height:16px;background:var(--mute);border-radius:2px;transform:translateX(-1px)}
+.tick.u{background:var(--sky)}
+.dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%)}
+.deal .dot{background:var(--sun)}
+.legend{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sight .no{display:inline-block;margin-right:6px;font-size:17px;line-height:1;vertical-align:-2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin:0 4px 2px 0;background:light-dark(#dde8ff,#24365e);color:var(--link)}
+.tag.pk{background:light-dark(#ffe3d8,#4c2e24);color:var(--sun)}
+.sheet{position:fixed;inset:0;z-index:20;display:none}
+.sheet.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(8,12,24,.5)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 0 calc(40px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(min-width:800px){.panel{left:50%;right:auto;width:720px;transform:translateX(-50%)}}
+.grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sh h2{font-size:26px}
+.x{flex:none;border:0;background:var(--soft);border-radius:12px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box span{display:block;font-size:12px;color:var(--mute)}
+.box b{display:block;font-size:clamp(16px,4.6vw,19px);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.3}
+.box.hi{border-color:var(--sun)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.sec h3{font-size:17px;margin-bottom:8px}
+.sec ul{margin:0;padding-left:18px}
+.sec li{margin:5px 0}
+.fly{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 2px}
+.fly b{font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.spot{margin-top:12px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08))}.spot h3{margin:0 0 4px;font-size:17px}.spot p{margin:6px 0;line-height:1.55}.spot .long{margin-top:10px}.spot h4{margin:14px 0 4px;font-size:15px}.spot img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:8px 0}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--sky);color:var(--on)!important;text-decoration:none;font-weight:700;font-size:14px}
+.lnk.ghost{background:var(--soft);color:var(--link)!important;border:1px solid var(--line)}
+.stays{display:grid;gap:10px}
+.stay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.stay:first-child{border-top:0;padding-top:0}
+.stay .sn{font-weight:700}
+.stay .sa{font-size:13px;color:var(--mute);grid-column:1}
+.stay .sp{text-align:right;font-variant-numeric:tabular-nums;grid-row:1/3;grid-column:2}
+.stay .sp b{display:block;white-space:nowrap}
+.stay .sp small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
+.stay .sl{grid-column:1/-1;font-size:13px}
+.foods{display:grid;gap:8px}
+.food{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.fn{font-weight:700;background:var(--soft);border-radius:10px;padding:4px 10px;font-size:14px;max-width:11em}
+.note{font-size:14px;border-left:3px solid var(--sun);padding:6px 10px;background:light-dark(#fff0e8,#32251f);border-radius:6px;margin:10px 0}
+.src{font-size:13px;color:var(--mute)}
+.src a{margin-right:8px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--sun);height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--sky);flex:none}
+input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dl label{display:block;font-size:13px;color:var(--mute)}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0 12px}
+.wl label{justify-content:flex-start;font-size:15px}
+.rg{font-size:13px;color:var(--mute);margin:12px 0 0;display:flex;justify-content:space-between;align-items:center}
+.lk{background:none;border:0;color:var(--link);font-size:13px;min-height:44px;cursor:pointer}
+.go{background:var(--sun);color:var(--on);border:0;border-radius:14px;min-height:50px;width:100%;font-weight:700;font-size:16px;cursor:pointer;margin-top:12px}
+.go.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+#msg,#amsg{display:block;font-size:14px;color:var(--good);margin-top:8px;min-height:20px}
+.how{font-size:14px;color:var(--mute)}
+.steps{margin:6px 0 0;padding-left:20px}
+.steps li{margin:6px 0}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+.card{transition:transform .12s ease,border-color .12s ease}
+.card:active{transform:scale(.985)}
+@media(hover:hover){.card:hover{border-color:light-dark(#bccadc,#414856)}}
+.card.deal{border-color:var(--sun)}
+.sk{height:104px;border-radius:18px;background:linear-gradient(90deg,var(--card) 0%,var(--soft) 50%,var(--card) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;border:1px solid var(--line)}
+@keyframes sk{to{background-position:-200% 0}}
+.sheet.open .panel{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}}
+@media(min-width:800px){.sheet.open .panel{animation:none}}
+.jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 12px;font-size:13px;font-weight:500;cursor:pointer}
+.sights{display:grid;gap:12px}
+.sight b{display:block}
+.sight .sa{font-size:12px;color:var(--mute);font-weight:500;margin-left:6px}
+.sight p{margin:2px 0 0;font-size:15px}
+.sight a{font-size:12px}
+.fresh{font-size:12px;color:var(--mute);margin-left:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer}
+.acts button[aria-pressed=true]{border-color:var(--sun);color:var(--sun)}
+.ppl{display:flex;gap:6px;margin:8px 0 12px}
+.ppl button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;font-size:14px;cursor:pointer}
+.ppl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bud{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}
+.bud .tot{font-weight:800;font-size:18px;border-top:1px solid var(--line);padding-top:8px}
+.fav{color:var(--sun)}
+.tr{white-space:nowrap;font-weight:700;color:var(--mute)}.tr.dn{color:var(--good)}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:10px 0 4px}
+.cal button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:128px;border:0;background:transparent;padding:0;cursor:pointer;border-radius:8px}
+.cal i{display:block;width:72%;max-width:24px;border-radius:4px 4px 0 0;background:var(--sky);opacity:.42}
+.cal .lo i{background:var(--good);opacity:.75}.cal [aria-pressed=true] i{opacity:1}
+.cal span{font-size:12px;line-height:22px;width:100%;text-align:center;color:var(--mute);border-top:1px solid var(--line);white-space:nowrap}
+.cal [aria-pressed=true] span{color:var(--ink);font-weight:700;background:var(--soft);border-radius:0 0 8px 8px}
+.cal button:disabled{cursor:default}.cal button:disabled span{opacity:.55}
+.trips{display:grid;gap:6px;margin-top:8px}
+.trips button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;min-height:52px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer}
+.trips button[aria-pressed=true]{border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}
+.trips small{display:block;font-size:12px;color:var(--mute)}.trips b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrapc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.wrapc .chip{padding:0 13px}
+.sec h4{margin:14px 0 0;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <div class="bar"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>CH 어디 갈까</div>
+ <div class="icons"><button class="ib" id="topInstall" hidden>앱 설치</button><button class="ib" id="openSet">설정</button></div></div>
+ <h1 class="head" id="head">항공권 살펴보는 중</h1>
+ <p class="lede" id="lede">그 시기 보통 값보다 많이 싸면 알려 드려요</p>
+ <div class="segs">
+  <div class="seg" role="group" aria-label="여행 범위"><button data-sc="abroad" aria-pressed="true">해외</button><button data-sc="domestic" aria-pressed="false">국내</button></div>
+ </div>
+</div></div>
+
+<div class="wrap">
+ <button class="pass" id="pass" aria-label="가장 좋은 항공권 자세히 보기">
+  <div class="pl"><div class="plabel" id="plab">지금 가장 싼 편</div>
+   <div class="route"><span class="iata" id="pfrom">SEL</span><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11h96" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5" opacity=".35"/><path d="M50 4l4 7-4 7h-3l2-6h-6l-2 3h-2l1-4-1-4h2l2 3h6l-2-6z" fill="var(--sun)"/></svg><span class="iata" id="pto">---</span></div>
+   <div class="pcity" id="pcity">불러오는 중</div><div class="pmeta" id="pmeta"></div></div>
+  <div class="pr"><span class="plabel">왕복</span><div><div class="pprice" id="pprice">–</div><div class="porig" id="porig"></div></div><span class="off" id="poff">–</span></div>
+ </button>
+</div>
+
+<main class="wrap">
+ <input class="search" id="q" type="search" placeholder="도시, 나라, 명소, 음식 이름으로 찾기" aria-label="여행지 찾기">
+ <div class="tools">
+  <button class="tbtn gb" id="openGlobe">🌏 지구본</button>
+  <button class="tbtn" id="openCond">📅 날짜 고르기</button>
+  <select class="sel" id="sort" aria-label="정렬"><option value="deal">할인 많은 순</option><option value="cheap">저렴한 순</option><option value="near">가까운 순</option></select>
+ </div>
+ <div class="chips" id="chips" role="group" aria-label="지역"></div>
+ <p class="count" id="count"></p>
+ <div class="list" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+ <p class="how" style="margin-top:22px">최근에 찾은 최저가라 실제 판매가와 다를 수 있어요. '약'이 붙은 값은 외화를 원화로 바꾼 값이에요.</p>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="scrim" data-close></div><div class="panel"><div class="wrap"><div class="grab" data-close></div><div id="sheetBody"></div></div></div></div>
+
+<script>{const m=/[?&]theme=(dark|light)/.exec(location.search);if(m)document.documentElement.dataset.theme=m[1]}</script><script>/* d3-array, d3-geo (ISC License, Mike Bostock) */
+// https://d3js.org/d3-array/ v3.2.5 Copyright 2010-2026 Mike Bostock
+!function(t,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,function(t){"use strict";function n(t,n){return null==t||null==n?NaN:t<n?-1:t>n?1:t>=n?0:NaN}function r(t,n){return null==t||null==n?NaN:n<t?-1:n>t?1:n>=t?0:NaN}function e(t){let e,f,i;function u(t,n,r=0,o=t.length){if(r<o){if(0!==e(n,n))return o;do{const e=r+o>>>1;f(t[e],n)<0?r=e+1:o=e}while(r<o)}return r}return 2!==t.length?(e=n,f=(r,e)=>n(t(r),e),i=(n,r)=>t(n)-r):(e=t===n||t===r?t:o,f=t,i=t),{left:u,center:function(t,n,r=0,e=t.length){const o=u(t,n,r,e-1);return o>r&&i(t[o-1],n)>-i(t[o],n)?o-1:o},right:function(t,n,r=0,o=t.length){if(r<o){if(0!==e(n,n))return o;do{const e=r+o>>>1;f(t[e],n)<=0?r=e+1:o=e}while(r<o)}return r}}}function o(){return 0}function f(t){return null===t?NaN:+t}const i=e(n),u=i.right,l=i.left,c=e(f).center;const s=h(y),a=h(function(t){const n=y(t);return(t,r,e,o,f)=>{n(t,r,(e<<=2)+0,(o<<=2)+0,f<<=2),n(t,r,e+1,o+1,f),n(t,r,e+2,o+2,f),n(t,r,e+3,o+3,f)}});function h(t){return function(n,r,e=r){if(!((r=+r)>=0))throw new RangeError("invalid rx");if(!((e=+e)>=0))throw new RangeError("invalid ry");let{data:o,width:f,height:i}=n;if(!((f=Math.floor(f))>=0))throw new RangeError("invalid width");if(!((i=Math.floor(void 0!==i?i:o.length/f))>=0))throw new RangeError("invalid height");if(!f||!i||!r&&!e)return n;const u=r&&t(r),l=e&&t(e),c=o.slice();return u&&l?(d(u,c,o,f,i),d(u,o,c,f,i),d(u,c,o,f,i),p(l,o,c,f,i),p(l,c,o,f,i),p(l,o,c,f,i)):u?(d(u,o,c,f,i),d(u,c,o,f,i),d(u,o,c,f,i)):l&&(p(l,o,c,f,i),p(l,c,o,f,i),p(l,o,c,f,i)),n}}function d(t,n,r,e,o){for(let f=0,i=e*o;f<i;)t(n,r,f,f+=e,1)}function p(t,n,r,e,o){for(let f=0,i=e*o;f<e;++f)t(n,r,f,f+i,e)}function y(t){const n=Math.floor(t);if(n===t)return function(t){const n=2*t+1;return(r,e,o,f,i)=>{if(!((f-=i)>=o))return;let u=t*e[o];const l=i*t;for(let t=o,n=o+l;t<n;t+=i)u+=e[Math.min(f,t)];for(let t=o,c=f;t<=c;t+=i)u+=e[Math.min(f,t+l)],r[t]=u/n,u-=e[Math.max(o,t-l)]}}(t);const r=t-n,e=2*t+1;return(t,o,f,i,u)=>{if(!((i-=u)>=f))return;let l=n*o[f];const c=u*n,s=c+u;for(let t=f,n=f+c;t<n;t+=u)l+=o[Math.min(i,t)];for(let n=f,a=i;n<=a;n+=u)l+=o[Math.min(i,n+c)],t[n]=(l+r*(o[Math.max(f,n-s)]+o[Math.min(i,n+s)]))/e,l-=o[Math.max(f,n-c)]}}function m(t,n){let r=0;if(void 0===n)for(let n of t)null!=n&&(n=+n)>=n&&++r;else{let e=-1;for(let o of t)null!=(o=n(o,++e,t))&&(o=+o)>=o&&++r}return r}function g(t){return 0|t.length}function v(t){return!(t>0)}function M(t){return"object"!=typeof t||"length"in t?t:Array.from(t)}function w(t,n){let r,e=0,o=0,f=0;if(void 0===n)for(let n of t)null!=n&&(n=+n)>=n&&(r=n-o,o+=r/++e,f+=r*(n-o));else{let i=-1;for(let u of t)null!=(u=n(u,++i,t))&&(u=+u)>=u&&(r=u-o,o+=r/++e,f+=r*(u-o))}if(e>1)return f/(e-1)}function b(t,n){const r=w(t,n);return r?Math.sqrt(r):r}function A(t,n){let r,e;if(void 0===n)for(const n of t)null!=n&&(void 0===r?n>=n&&(r=e=n):(r>n&&(r=n),e<n&&(e=n)));else{let o=-1;for(let f of t)null!=(f=n(f,++o,t))&&(void 0===r?f>=f&&(r=e=f):(r>f&&(r=f),e<f&&(e=f)))}return[r,e]}class x{constructor(){this._partials=new Float64Array(32),this._n=0}add(t){const n=this._partials;let r=0;for(let e=0;e<this._n&&e<32;e++){const o=n[e],f=t+o,i=Math.abs(t)<Math.abs(o)?t-(f-o):o-(f-t);i&&(n[r++]=i),t=f}return n[r]=t,this._n=r+1,this}valueOf(){const t=this._partials;let n,r,e,o=this._n,f=0;if(o>0){for(f=t[--o];o>0&&(n=f,r=t[--o],f=n+r,e=r-(f-n),!e););o>0&&(e<0&&t[o-1]<0||e>0&&t[o-1]>0)&&(r=2*e,n=f+r,r==n-f&&(f=n))}return f}}class InternMap extends Map{constructor(t,n=S){if(super(),Object.defineProperties(this,{_intern:{value:new Map},_key:{value:n}}),null!=t)for(const[n,r]of t)this.set(n,r)}get(t){return super.get(N(this,t))}has(t){return super.has(N(this,t))}set(t,n){return super.set(E(this,t),n)}delete(t){return super.delete(_(this,t))}}class InternSet extends Set{constructor(t,n=S){if(super(),Object.defineProperties(this,{_intern:{value:new Map},_key:{value:n}}),null!=t)for(const n of t)this.add(n)}has(t){return super.has(N(this,t))}add(t){return super.add(E(this,t))}delete(t){return super.delete(_(this,t))}}function N({_intern:t,_key:n},r){const e=n(r);return t.has(e)?t.get(e):r}function E({_intern:t,_key:n},r){const e=n(r);return t.has(e)?t.get(e):(t.set(e,r),r)}function _({_intern:t,_key:n},r){const e=n(r);return t.has(e)&&(r=t.get(e),t.delete(e)),r}function S(t){return null!==t&&"object"==typeof t?t.valueOf():t}function k(t){return t}function T(t,...n){return O(t,k,k,n)}function F(t,...n){return O(t,Array.from,k,n)}function I(t,n){for(let r=1,e=n.length;r<e;++r)t=t.flatMap(t=>t.pop().map(([n,r])=>[...t,n,r]));return t}function j(t,n,...r){return O(t,k,n,r)}function q(t,n,...r){return O(t,Array.from,n,r)}function R(t){if(1!==t.length)throw new Error("duplicate key");return t[0]}function O(t,n,r,e){return function t(o,f){if(f>=e.length)return r(o);const i=new InternMap,u=e[f++];let l=-1;for(const t of o){const n=u(t,++l,o),r=i.get(n);r?r.push(t):i.set(n,[t])}for(const[n,r]of i)i.set(n,t(r,f));return n(i)}(t,0)}function U(t,n){return Array.from(n,n=>t[n])}function L(t,...n){if("function"!=typeof t[Symbol.iterator])throw new TypeError("values is not iterable");t=Array.from(t);let[r]=n;if(r&&2!==r.length||n.length>1){const e=Uint32Array.from(t,(t,n)=>n);return n.length>1?(n=n.map(n=>t.map(n)),e.sort((t,r)=>{for(const e of n){const n=z(e[t],e[r]);if(n)return n}})):(r=t.map(r),e.sort((t,n)=>z(r[t],r[n]))),U(t,e)}return t.sort(P(r))}function P(t=n){if(t===n)return z;if("function"!=typeof t)throw new TypeError("compare is not a function");return(n,r)=>{const e=t(n,r);return e||0===e?e:(0===t(r,r))-(0===t(n,n))}}function z(t,n){return(null==t||!(t>=t))-(null==n||!(n>=n))||(t<n?-1:t>n?1:0)}var C=Array.prototype.slice;function D(t){return()=>t}const G=Math.sqrt(50),B=Math.sqrt(10),H=Math.sqrt(2);function J(t,n,r){const e=(n-t)/Math.max(0,r),o=Math.floor(Math.log10(e)),f=e/Math.pow(10,o),i=f>=G?10:f>=B?5:f>=H?2:1;let u,l,c;return o<0?(c=Math.pow(10,-o)/i,u=Math.round(t*c),l=Math.round(n*c),u/c<t&&++u,l/c>n&&--l,c=-c):(c=Math.pow(10,o)*i,u=Math.round(t/c),l=Math.round(n/c),u*c<t&&++u,l*c>n&&--l),l<u&&.5<=r&&r<2?J(t,n,2*r):[u,l,c]}function K(t,n,r){if(!((r=+r)>0))return[];if((t=+t)===(n=+n))return[t];const e=n<t,[o,f,i]=e?J(n,t,r):J(t,n,r);if(!(f>=o))return[];const u=f-o+1,l=new Array(u);if(e)if(i<0)for(let t=0;t<u;++t)l[t]=(f-t)/-i;else for(let t=0;t<u;++t)l[t]=(f-t)*i;else if(i<0)for(let t=0;t<u;++t)l[t]=(o+t)/-i;else for(let t=0;t<u;++t)l[t]=(o+t)*i;return l}function Q(t,n,r){return J(t=+t,n=+n,r=+r)[2]}function V(t,n,r){let e;for(;;){const o=Q(t,n,r);if(o===e||0===o||!isFinite(o))return[t,n];if(o>0){const r=Math.ceil(t/o),e=Math.floor(n/o);t=(r-(r*o>t))*o,n=(e+(e*o<n))*o}else if(o<0){const r=-o,e=Math.ceil(t*r),f=Math.floor(n*r);t=(e-(e/r>t))/r,n=(f+(f/r<n))/r}e=o}}function W(t){return Math.max(1,Math.ceil(Math.log(m(t))/Math.LN2)+1)}function X(){var t=k,n=A,r=W;function e(e){Array.isArray(e)||(e=Array.from(e));var o,f,i,l=e.length,c=new Array(l);for(o=0;o<l;++o)c[o]=t(e[o],o,e);var s=n(c),a=s[0],h=s[1],d=r(c,a,h);if(!Array.isArray(d)){const t=h,r=+d;if(n===A&&([a,h]=V(a,h,r)),(d=K(a,h,r))[0]<=a&&(i=Q(a,h,r)),d[d.length-1]>=h)if(t>=h&&n===A){const t=Q(a,h,r);isFinite(t)&&(t>0?h=(Math.floor(h/t)+1)*t:t<0&&(h=(Math.ceil(h*-t)+1)/-t))}else d.pop()}for(var p=d.length,y=0,m=p;d[y]<=a;)++y;for(;d[m-1]>h;)--m;(y||m<p)&&(d=d.slice(y,m),p=m-y);var g,v=new Array(p+1);for(o=0;o<=p;++o)(g=v[o]=[]).x0=o>0?d[o-1]:a,g.x1=o<p?d[o]:h;if(isFinite(i)){if(i>0)for(o=0;o<l;++o)null!=(f=c[o])&&a<=f&&f<=h&&v[Math.min(p,Math.floor((f-a)/i))].push(e[o]);else if(i<0)for(o=0;o<l;++o)if(null!=(f=c[o])&&a<=f&&f<=h){const t=Math.floor((a-f)*i);v[Math.min(p,t+(d[t]<=f))].push(e[o])}}else for(o=0;o<l;++o)null!=(f=c[o])&&a<=f&&f<=h&&v[u(d,f,0,p)].push(e[o]);return v}return e.value=function(n){return arguments.length?(t="function"==typeof n?n:D(n),e):t},e.domain=function(t){return arguments.length?(n="function"==typeof t?t:D([t[0],t[1]]),e):n},e.thresholds=function(t){return arguments.length?(r="function"==typeof t?t:D(Array.isArray(t)?C.call(t):t),e):r},e}function Y(t,n){let r;if(void 0===n)for(const n of t)null!=n&&(r<n||void 0===r&&n>=n)&&(r=n);else{let e=-1;for(let o of t)null!=(o=n(o,++e,t))&&(r<o||void 0===r&&o>=o)&&(r=o)}return r}function Z(t,n){let r,e=-1,o=-1;if(void 0===n)for(const n of t)++o,null!=n&&(r<n||void 0===r&&n>=n)&&(r=n,e=o);else for(let f of t)null!=(f=n(f,++o,t))&&(r<f||void 0===r&&f>=f)&&(r=f,e=o);return e}function $(t,n){let r;if(void 0===n)for(const n of t)null!=n&&(r>n||void 0===r&&n>=n)&&(r=n);else{let e=-1;for(let o of t)null!=(o=n(o,++e,t))&&(r>o||void 0===r&&o>=o)&&(r=o)}return r}function tt(t,n){let r,e=-1,o=-1;if(void 0===n)for(const n of t)++o,null!=n&&(r>n||void 0===r&&n>=n)&&(r=n,e=o);else for(let f of t)null!=(f=n(f,++o,t))&&(r>f||void 0===r&&f>=f)&&(r=f,e=o);return e}function nt(t,n,r=0,e=1/0,o){if(n=Math.floor(n),r=Math.floor(Math.max(0,r)),e=Math.floor(Math.min(t.length-1,e)),!(r<=n&&n<=e))return t;for(o=void 0===o?z:P(o);e>r;){if(e-r>600){const f=e-r+1,i=n-r+1,u=Math.log(f),l=.5*Math.exp(2*u/3),c=.5*Math.sqrt(u*l*(f-l)/f)*(i-f/2<0?-1:1);nt(t,n,Math.max(r,Math.floor(n-i*l/f+c)),Math.min(e,Math.floor(n+(f-i)*l/f+c)),o)}const f=t[n];let i=r,u=e;for(rt(t,r,n),o(t[e],f)>0&&rt(t,r,e);i<u;){for(rt(t,i,u),++i,--u;o(t[i],f)<0;)++i;for(;o(t[u],f)>0;)--u}0===o(t[r],f)?rt(t,r,u):(++u,rt(t,u,e)),u<=n&&(r=u+1),n<=u&&(e=u-1)}return t}function rt(t,n,r){const e=t[n];t[n]=t[r],t[r]=e}function et(t,r=n){let e,o=!1;if(1===r.length){let f;for(const i of t){const t=r(i);(o?n(t,f)>0:0===n(t,t))&&(e=i,f=t,o=!0)}}else for(const n of t)(o?r(n,e)>0:0===r(n,n))&&(e=n,o=!0);return e}function ot(t,n,r){if(t=Float64Array.from(function*(t,n){if(void 0===n)for(let n of t)null!=n&&(n=+n)>=n&&(yield n);else{let r=-1;for(let e of t)null!=(e=n(e,++r,t))&&(e=+e)>=e&&(yield e)}}(t,r)),(e=t.length)&&!isNaN(n=+n)){if(n<=0||e<2)return $(t);if(n>=1)return Y(t);var e,o=(e-1)*n,f=Math.floor(o),i=Y(nt(t,f).subarray(0,f+1));return i+($(t.subarray(f+1))-i)*(o-f)}}function ft(t,n,r=f){if(!isNaN(n=+n)){if(e=Float64Array.from(t,(n,e)=>f(r(t[e],e,t))),n<=0)return tt(e);if(n>=1)return Z(e);var e,o=Uint32Array.from(t,(t,n)=>n),i=e.length-1,u=Math.floor(i*n);return nt(o,u,0,i,(t,n)=>z(e[t],e[n])),(u=et(o.subarray(0,u+1),t=>e[t]))>=0?u:-1}}function it(t,n){return[t,n]}function ut(t,r=n){if(1===r.length)return tt(t,r);let e,o=-1,f=-1;for(const n of t)++f,(o<0?0===r(n,n):r(n,e)<0)&&(e=n,o=f);return o}var lt=ct(Math.random);function ct(t){return function(n,r=0,e=n.length){let o=e-(r=+r);for(;o;){const e=t()*o--|0,f=n[o+r];n[o+r]=n[e+r],n[e+r]=f}return n}}function st(t){if(!(o=t.length))return[];for(var n=-1,r=$(t,at),e=new Array(r);++n<r;)for(var o,f=-1,i=e[n]=new Array(o);++f<o;)i[f]=t[f][n];return e}function at(t){return t.length}function ht(t){return t instanceof InternSet?t:new InternSet(t)}function dt(t,n){const r=t[Symbol.iterator](),e=new Set;for(const t of n){const n=pt(t);if(e.has(n))continue;let o,f;for(;({value:o,done:f}=r.next());){if(f)return!1;const t=pt(o);if(e.add(t),Object.is(n,t))break}}return!0}function pt(t){return null!==t&&"object"==typeof t?t.valueOf():t}t.Adder=x,t.InternMap=InternMap,t.InternSet=InternSet,t.ascending=n,t.bin=X,t.bisect=u,t.bisectCenter=c,t.bisectLeft=l,t.bisectRight=u,t.bisector=e,t.blur=function(t,n){if(!((n=+n)>=0))throw new RangeError("invalid r");let r=t.length;if(!((r=Math.floor(r))>=0))throw new RangeError("invalid length");if(!r||!n)return t;const e=y(n),o=t.slice();return e(t,o,0,r,1),e(o,t,0,r,1),e(t,o,0,r,1),t},t.blur2=s,t.blurImage=a,t.count=m,t.cross=function(...t){const n="function"==typeof t[t.length-1]&&function(t){return n=>t(...n)}(t.pop()),r=(t=t.map(M)).map(g),e=t.length-1,o=new Array(e+1).fill(0),f=[];if(e<0||r.some(v))return f;for(;;){f.push(o.map((n,r)=>t[r][n]));let i=e;for(;++o[i]===r[i];){if(0===i)return n?f.map(n):f;o[i--]=0}}},t.cumsum=function(t,n){var r=0,e=0;return Float64Array.from(t,void 0===n?t=>r+=+t||0:o=>r+=+n(o,e++,t)||0)},t.descending=r,t.deviation=b,t.difference=function(t,...n){t=new InternSet(t);for(const r of n)for(const n of r)t.delete(n);return t},t.disjoint=function(t,n){const r=n[Symbol.iterator](),e=new InternSet;for(const n of t){if(e.has(n))return!1;let t,o;for(;({value:t,done:o}=r.next())&&!o;){if(Object.is(n,t))return!1;e.add(t)}}return!0},t.every=function(t,n){if("function"!=typeof n)throw new TypeError("test is not a function");let r=-1;for(const e of t)if(!n(e,++r,t))return!1;return!0},t.extent=A,t.fcumsum=function(t,n){const r=new x;let e=-1;return Float64Array.from(t,void 0===n?t=>r.add(+t||0):o=>r.add(+n(o,++e,t)||0))},t.filter=function(t,n){if("function"!=typeof n)throw new TypeError("test is not a function");const r=[];let e=-1;for(const o of t)n(o,++e,t)&&r.push(o);return r},t.flatGroup=function(t,...n){return I(F(t,...n),n)},t.flatRollup=function(t,n,...r){return I(q(t,n,...r),r)},t.fsum=function(t,n){const r=new x;if(void 0===n)for(let n of t)(n=+n)&&r.add(n);else{let e=-1;for(let o of t)(o=+n(o,++e,t))&&r.add(o)}return+r},t.greatest=et,t.greatestIndex=function(t,r=n){if(1===r.length)return Z(t,r);let e,o=-1,f=-1;for(const n of t)++f,(o<0?0===r(n,n):r(n,e)>0)&&(e=n,o=f);return o},t.group=T,t.groupSort=function(t,r,e){return(2!==r.length?L(j(t,r,e),([t,r],[e,o])=>n(r,o)||n(t,e)):L(T(t,e),([t,e],[o,f])=>r(e,f)||n(t,o))).map(([t])=>t)},t.groups=F,t.histogram=X,t.index=function(t,...n){return O(t,k,R,n)},t.indexes=function(t,...n){return O(t,Array.from,R,n)},t.intersection=function(t,...n){t=new InternSet(t),n=n.map(ht);t:for(const r of t)for(const e of n)if(!e.has(r)){t.delete(r);continue t}return t},t.least=function(t,r=n){let e,o=!1;if(1===r.length){let f;for(const i of t){const t=r(i);(o?n(t,f)<0:0===n(t,t))&&(e=i,f=t,o=!0)}}else for(const n of t)(o?r(n,e)<0:0===r(n,n))&&(e=n,o=!0);return e},t.leastIndex=ut,t.map=function(t,n){if("function"!=typeof t[Symbol.iterator])throw new TypeError("values is not iterable");if("function"!=typeof n)throw new TypeError("mapper is not a function");return Array.from(t,(r,e)=>n(r,e,t))},t.max=Y,t.maxIndex=Z,t.mean=function(t,n){let r=0,e=0;if(void 0===n)for(let n of t)null!=n&&(n=+n)>=n&&(++r,e+=n);else{let o=-1;for(let f of t)null!=(f=n(f,++o,t))&&(f=+f)>=f&&(++r,e+=f)}if(r)return e/r},t.median=function(t,n){return ot(t,.5,n)},t.medianIndex=function(t,n){return ft(t,.5,n)},t.merge=function(t){return Array.from(function*(t){for(const n of t)yield*n}(t))},t.min=$,t.minIndex=tt,t.mode=function(t,n){const r=new InternMap;if(void 0===n)for(let n of t)null!=n&&n>=n&&r.set(n,(r.get(n)||0)+1);else{let e=-1;for(let o of t)null!=(o=n(o,++e,t))&&o>=o&&r.set(o,(r.get(o)||0)+1)}let e,o=0;for(const[t,n]of r)n>o&&(o=n,e=t);return e},t.nice=V,t.pairs=function(t,n=it){const r=[];let e,o=!1;for(const f of t)o&&r.push(n(e,f)),e=f,o=!0;return r},t.permute=U,t.quantile=ot,t.quantileIndex=ft,t.quantileSorted=function(t,n,r=f){if((e=t.length)&&!isNaN(n=+n)){if(n<=0||e<2)return+r(t[0],0,t);if(n>=1)return+r(t[e-1],e-1,t);var e,o=(e-1)*n,i=Math.floor(o),u=+r(t[i],i,t);return u+(+r(t[i+1],i+1,t)-u)*(o-i)}},t.quickselect=nt,t.range=function(t,n,r){t=+t,n=+n,r=(o=arguments.length)<2?(n=t,t=0,1):o<3?1:+r;for(var e=-1,o=0|Math.max(0,Math.ceil((n-t)/r)),f=new Array(o);++e<o;)f[e]=t+e*r;return f},t.rank=function(t,r=n){if("function"!=typeof t[Symbol.iterator])throw new TypeError("values is not iterable");let e=Array.from(t);const o=new Float64Array(e.length);2!==r.length&&(e=e.map(r),r=n);const f=(t,n)=>r(e[t],e[n]);let i,u;return(t=Uint32Array.from(e,(t,n)=>n)).sort(r===n?(t,n)=>z(e[t],e[n]):P(f)),t.forEach((t,n)=>{const r=f(t,void 0===i?t:i);r>=0?((void 0===i||r>0)&&(i=t,u=n),o[t]=u):o[t]=NaN}),o},t.reduce=function(t,n,r){if("function"!=typeof n)throw new TypeError("reducer is not a function");const e=t[Symbol.iterator]();let o,f,i=-1;if(arguments.length<3){if(({done:o,value:r}=e.next()),o)return;++i}for(;({done:o,value:f}=e.next()),!o;)r=n(r,f,++i,t);return r},t.reverse=function(t){if("function"!=typeof t[Symbol.iterator])throw new TypeError("values is not iterable");return Array.from(t).reverse()},t.rollup=j,t.rollups=q,t.scan=function(t,n){const r=ut(t,n);return r<0?void 0:r},t.shuffle=lt,t.shuffler=ct,t.some=function(t,n){if("function"!=typeof n)throw new TypeError("test is not a function");let r=-1;for(const e of t)if(n(e,++r,t))return!0;return!1},t.sort=L,t.subset=function(t,n){return dt(n,t)},t.sum=function(t,n){let r=0;if(void 0===n)for(let n of t)(n=+n)&&(r+=n);else{let e=-1;for(let o of t)(o=+n(o,++e,t))&&(r+=o)}return r},t.superset=dt,t.thresholdFreedmanDiaconis=function(t,n,r){const e=m(t),o=ot(t,.75)-ot(t,.25);return e&&o?Math.ceil((r-n)/(2*o*Math.pow(e,-1/3))):1},t.thresholdScott=function(t,n,r){const e=m(t),o=b(t);return e&&o?Math.ceil((r-n)*Math.cbrt(e)/(3.49*o)):1},t.thresholdSturges=W,t.tickIncrement=Q,t.tickStep=function(t,n,r){r=+r;const e=(n=+n)<(t=+t),o=e?Q(n,t,r):Q(t,n,r);return(e?-1:1)*(o<0?1/-o:o)},t.ticks=K,t.transpose=st,t.union=function(...t){const n=new InternSet;for(const r of t)for(const t of r)n.add(t);return n},t.variance=w,t.zip=function(){return st(arguments)}});
+
+// https://d3js.org/d3-geo/ v3.1.2 Copyright 2010-2026 Mike Bostock, 2008-2012 Charles Karney, HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+!function(n,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports,require("d3-array")):"function"==typeof define&&define.amd?define(["exports","d3-array"],t):t((n="undefined"!=typeof globalThis?globalThis:n||self).d3=n.d3||{},n.d3)}(this,function(n,t){"use strict";var r=1e-6,e=1e-12,i=Math.PI,o=i/2,u=i/4,a=2*i,c=180/i,l=i/180,f=Math.abs,p=Math.atan,s=Math.atan2,h=Math.cos,g=Math.ceil,d=Math.exp,v=Math.hypot,E=Math.log,y=Math.pow,S=Math.sin,m=Math.sign||function(n){return n>0?1:n<0?-1:0},M=Math.sqrt,w=Math.tan;function x(n){return n>1?0:n<-1?i:Math.acos(n)}function _(n){return n>1?o:n<-1?-o:Math.asin(n)}function N(n){return(n=S(n/2))*n}function A(){}function R(n,t){n&&P.hasOwnProperty(n.type)&&P[n.type](n,t)}var C={Feature:function(n,t){R(n.geometry,t)},FeatureCollection:function(n,t){for(var r=n.features,e=-1,i=r.length;++e<i;)R(r[e].geometry,t)}},P={Sphere:function(n,t){t.sphere()},Point:function(n,t){n=n.coordinates,t.point(n[0],n[1],n[2])},MultiPoint:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)n=r[e],t.point(n[0],n[1],n[2])},LineString:function(n,t){$(n.coordinates,t,0)},MultiLineString:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)$(r[e],t,0)},Polygon:function(n,t){q(n.coordinates,t)},MultiPolygon:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)q(r[e],t)},GeometryCollection:function(n,t){for(var r=n.geometries,e=-1,i=r.length;++e<i;)R(r[e],t)}};function $(n,t,r){var e,i=-1,o=n.length-r;for(t.lineStart();++i<o;)e=n[i],t.point(e[0],e[1],e[2]);t.lineEnd()}function q(n,t){var r=-1,e=n.length;for(t.polygonStart();++r<e;)$(n[r],t,1);t.polygonEnd()}function j(n,t){n&&C.hasOwnProperty(n.type)?C[n.type](n,t):R(n,t)}var z,b,L,T,G,O,k,F,H,I,W,X,Y,B,D,U,Z=new t.Adder,J=new t.Adder,K={point:A,lineStart:A,lineEnd:A,polygonStart:function(){Z=new t.Adder,K.lineStart=Q,K.lineEnd=V},polygonEnd:function(){var n=+Z;J.add(n<0?a+n:n),this.lineStart=this.lineEnd=this.point=A},sphere:function(){J.add(a)}};function Q(){K.point=nn}function V(){tn(z,b)}function nn(n,t){K.point=tn,z=n,b=t,L=n*=l,T=h(t=(t*=l)/2+u),G=S(t)}function tn(n,t){var r=(n*=l)-L,e=r>=0?1:-1,i=e*r,o=h(t=(t*=l)/2+u),a=S(t),c=G*a,f=T*o+c*h(i),p=c*e*S(i);Z.add(s(p,f)),L=n,T=o,G=a}function rn(n){return[s(n[1],n[0]),_(n[2])]}function en(n){var t=n[0],r=n[1],e=h(r);return[e*h(t),e*S(t),S(r)]}function on(n,t){return n[0]*t[0]+n[1]*t[1]+n[2]*t[2]}function un(n,t){return[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]]}function an(n,t){n[0]+=t[0],n[1]+=t[1],n[2]+=t[2]}function cn(n,t){return[n[0]*t,n[1]*t,n[2]*t]}function ln(n){var t=M(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);n[0]/=t,n[1]/=t,n[2]/=t}var fn,pn,sn,hn,gn,dn,vn,En,yn,Sn,mn,Mn,wn,xn,_n,Nn,An={point:Rn,lineStart:Pn,lineEnd:$n,polygonStart:function(){An.point=qn,An.lineStart=jn,An.lineEnd=zn,B=new t.Adder,K.polygonStart()},polygonEnd:function(){K.polygonEnd(),An.point=Rn,An.lineStart=Pn,An.lineEnd=$n,Z<0?(O=-(F=180),k=-(H=90)):B>r?H=90:B<-r&&(k=-90),U[0]=O,U[1]=F},sphere:function(){O=-(F=180),k=-(H=90)}};function Rn(n,t){D.push(U=[O=n,F=n]),t<k&&(k=t),t>H&&(H=t)}function Cn(n,t){var r=en([n*l,t*l]);if(Y){var e=un(Y,r),i=un([e[1],-e[0],0],e);ln(i),i=rn(i);var o,u=n-I,a=u>0?1:-1,p=i[0]*c*a,s=f(u)>180;s^(a*I<p&&p<a*n)?(o=i[1]*c)>H&&(H=o):s^(a*I<(p=(p+360)%360-180)&&p<a*n)?(o=-i[1]*c)<k&&(k=o):(t<k&&(k=t),t>H&&(H=t)),s?n<I?bn(O,n)>bn(O,F)&&(F=n):bn(n,F)>bn(O,F)&&(O=n):F>=O?(n<O&&(O=n),n>F&&(F=n)):n>I?bn(O,n)>bn(O,F)&&(F=n):bn(n,F)>bn(O,F)&&(O=n)}else D.push(U=[O=n,F=n]);t<k&&(k=t),t>H&&(H=t),Y=r,I=n}function Pn(){An.point=Cn}function $n(){U[0]=O,U[1]=F,An.point=Rn,Y=null}function qn(n,t){if(Y){var r=n-I;B.add(f(r)>180?r+(r>0?360:-360):r)}else W=n,X=t;K.point(n,t),Cn(n,t)}function jn(){K.lineStart()}function zn(){qn(W,X),K.lineEnd(),f(B)>r&&(O=-(F=180)),U[0]=O,U[1]=F,Y=null}function bn(n,t){return(t-=n)<0?t+360:t}function Ln(n,t){return n[0]-t[0]}function Tn(n,t){return n[0]<=n[1]?n[0]<=t&&t<=n[1]:t<n[0]||n[1]<t}var Gn={sphere:A,point:On,lineStart:Fn,lineEnd:Wn,polygonStart:function(){Gn.lineStart=Xn,Gn.lineEnd=Yn},polygonEnd:function(){Gn.lineStart=Fn,Gn.lineEnd=Wn}};function On(n,t){n*=l;var r=h(t*=l);kn(r*h(n),r*S(n),S(t))}function kn(n,t,r){++fn,sn+=(n-sn)/fn,hn+=(t-hn)/fn,gn+=(r-gn)/fn}function Fn(){Gn.point=Hn}function Hn(n,t){n*=l;var r=h(t*=l);xn=r*h(n),_n=r*S(n),Nn=S(t),Gn.point=In,kn(xn,_n,Nn)}function In(n,t){n*=l;var r=h(t*=l),e=r*h(n),i=r*S(n),o=S(t),u=s(M((u=_n*o-Nn*i)*u+(u=Nn*e-xn*o)*u+(u=xn*i-_n*e)*u),xn*e+_n*i+Nn*o);pn+=u,dn+=u*(xn+(xn=e)),vn+=u*(_n+(_n=i)),En+=u*(Nn+(Nn=o)),kn(xn,_n,Nn)}function Wn(){Gn.point=On}function Xn(){Gn.point=Bn}function Yn(){Dn(Mn,wn),Gn.point=On}function Bn(n,t){Mn=n,wn=t,n*=l,t*=l,Gn.point=Dn;var r=h(t);xn=r*h(n),_n=r*S(n),Nn=S(t),kn(xn,_n,Nn)}function Dn(n,t){n*=l;var r=h(t*=l),e=r*h(n),i=r*S(n),o=S(t),u=_n*o-Nn*i,a=Nn*e-xn*o,c=xn*i-_n*e,f=v(u,a,c),p=_(f),s=f&&-p/f;yn.add(s*u),Sn.add(s*a),mn.add(s*c),pn+=p,dn+=p*(xn+(xn=e)),vn+=p*(_n+(_n=i)),En+=p*(Nn+(Nn=o)),kn(xn,_n,Nn)}function Un(n){return function(){return n}}function Zn(n,t){function r(r,e){return r=n(r,e),t(r[0],r[1])}return n.invert&&t.invert&&(r.invert=function(r,e){return(r=t.invert(r,e))&&n.invert(r[0],r[1])}),r}function Jn(n,t){return f(n)>i&&(n-=Math.round(n/a)*a),[n,t]}function Kn(n,t,r){return(n%=a)?t||r?Zn(Vn(n),nt(t,r)):Vn(n):t||r?nt(t,r):Jn}function Qn(n){return function(t,r){return f(t+=n)>i&&(t-=Math.round(t/a)*a),[t,r]}}function Vn(n){var t=Qn(n);return t.invert=Qn(-n),t}function nt(n,t){var r=h(n),e=S(n),i=h(t),o=S(t);function u(n,t){var u=h(t),a=h(n)*u,c=S(n)*u,l=S(t),f=l*r+a*e;return[s(c*i-f*o,a*r-l*e),_(f*i+c*o)]}return u.invert=function(n,t){var u=h(t),a=h(n)*u,c=S(n)*u,l=S(t),f=l*i-c*o;return[s(c*i+l*o,a*r+f*e),_(f*r-a*e)]},u}function tt(n){function t(t){return(t=n(t[0]*l,t[1]*l))[0]*=c,t[1]*=c,t}return n=Kn(n[0]*l,n[1]*l,n.length>2?n[2]*l:0),t.invert=function(t){return(t=n.invert(t[0]*l,t[1]*l))[0]*=c,t[1]*=c,t},t}function rt(n,t,r,e,i,o){if(r){var u=h(t),c=S(t),l=e*r;null==i?(i=t+e*a,o=t-l/2):(i=et(u,i),o=et(u,o),(e>0?i<o:i>o)&&(i+=e*a));for(var f,p=i;e>0?p>o:p<o;p-=l)f=rn([u,-c*h(p),-c*S(p)]),n.point(f[0],f[1])}}function et(n,t){(t=en(t))[0]-=n,ln(t);var e=x(-t[1]);return((-t[2]<0?-e:e)+a-r)%a}function it(){var n,t=[];return{point:function(t,r,e){n.push([t,r,e])},lineStart:function(){t.push(n=[])},lineEnd:A,rejoin:function(){t.length>1&&t.push(t.pop().concat(t.shift()))},result:function(){var r=t;return t=[],n=null,r}}}function ot(n,t){return f(n[0]-t[0])<r&&f(n[1]-t[1])<r}function ut(n,t,r,e){this.x=n,this.z=t,this.o=r,this.e=e,this.v=!1,this.n=this.p=null}function at(n,t,r,e,i){var o,u,a=[],c=[];if(n.forEach(function(n){if(!((t=n.length-1)<=0)){var t,r,e=n[0],u=n[t];if(ot(e,u)){if(!e[2]&&!u[2]){for(i.lineStart(),o=0;o<t;++o)i.point((e=n[o])[0],e[1]);return void i.lineEnd()}u[0]+=2e-6}a.push(r=new ut(e,n,null,!0)),c.push(r.o=new ut(e,null,r,!1)),a.push(r=new ut(u,n,null,!1)),c.push(r.o=new ut(u,null,r,!0))}}),a.length){for(c.sort(t),ct(a),ct(c),o=0,u=c.length;o<u;++o)c[o].e=r=!r;for(var l,f,p=a[0];;){for(var s=p,h=!0;s.v;)if((s=s.n)===p)return;l=s.z,i.lineStart();do{if(s.v=s.o.v=!0,s.e){if(h)for(o=0,u=l.length;o<u;++o)i.point((f=l[o])[0],f[1]);else e(s.x,s.n.x,1,i);s=s.n}else{if(h)for(l=s.p.z,o=l.length-1;o>=0;--o)i.point((f=l[o])[0],f[1]);else e(s.x,s.p.x,-1,i);s=s.p}l=(s=s.o).z,h=!h}while(!s.v);i.lineEnd()}}}function ct(n){if(t=n.length){for(var t,r,e=0,i=n[0];++e<t;)i.n=r=n[e],r.p=i,i=r;i.n=r=n[0],r.p=i}}function lt(n){return f(n[0])<=i?n[0]:m(n[0])*((f(n[0])+i)%a-i)}function ft(n,e){var c=lt(e),l=e[1],f=S(l),p=[S(c),-h(c),0],g=0,d=0,v=new t.Adder;1===f?l=o+r:-1===f&&(l=-o-r);for(var E=0,y=n.length;E<y;++E)if(M=(m=n[E]).length)for(var m,M,w=m[M-1],x=lt(w),N=w[1]/2+u,A=S(N),R=h(N),C=0;C<M;++C,x=$,A=j,R=z,w=P){var P=m[C],$=lt(P),q=P[1]/2+u,j=S(q),z=h(q),b=$-x,L=b>=0?1:-1,T=L*b,G=T>i,O=A*j;if(v.add(s(O*L*S(T),R*z+O*h(T))),g+=G?b+L*a:b,G^x>=c^$>=c){var k=un(en(w),en(P));ln(k);var F=un(p,k);ln(F);var H=(G^b>=0?-1:1)*_(F[2]);(l>H||l===H&&(k[0]||k[1]))&&(d+=G^b>=0?1:-1)}}return(g<-r||g<r&&v<-1e-12)^1&d}function pt(n,r,e,i){return function(o){var u,a,c,l=r(o),f=it(),p=r(f),s=!1,h={point:g,lineStart:v,lineEnd:E,polygonStart:function(){h.point=y,h.lineStart=S,h.lineEnd=m,a=[],u=[]},polygonEnd:function(){h.point=g,h.lineStart=v,h.lineEnd=E,a=t.merge(a);var n=ft(u,i);a.length?(s||(o.polygonStart(),s=!0),at(a,ht,n,e,o)):n&&(s||(o.polygonStart(),s=!0),o.lineStart(),e(null,null,1,o),o.lineEnd()),s&&(o.polygonEnd(),s=!1),a=u=null},sphere:function(){o.polygonStart(),o.lineStart(),e(null,null,1,o),o.lineEnd(),o.polygonEnd()}};function g(t,r){n(t,r)&&o.point(t,r)}function d(n,t){l.point(n,t)}function v(){h.point=d,l.lineStart()}function E(){h.point=g,l.lineEnd()}function y(n,t){c.push([n,t]),p.point(n,t)}function S(){p.lineStart(),c=[]}function m(){y(c[0][0],c[0][1]),p.lineEnd();var n,t,r,e,i=p.clean(),l=f.result(),h=l.length;if(c.pop(),u.push(c),c=null,h)if(1&i){if((t=(r=l[0]).length-1)>0){for(s||(o.polygonStart(),s=!0),o.lineStart(),n=0;n<t;++n)o.point((e=r[n])[0],e[1]);o.lineEnd()}}else h>1&&2&i&&l.push(l.pop().concat(l.shift())),a.push(l.filter(st))}return h}}function st(n){return n.length>1}function ht(n,t){return((n=n.x)[0]<0?n[1]-o-r:o-n[1])-((t=t.x)[0]<0?t[1]-o-r:o-t[1])}Jn.invert=Jn;var gt=pt(function(){return!0},function(n){var t,e=NaN,u=NaN,a=NaN;return{lineStart:function(){n.lineStart(),t=1},point:function(c,l){var s=c>0?i:-i,g=f(c-e);f(g-i)<r?(n.point(e,u=(u+l)/2>0?o:-o),n.point(a,u),n.lineEnd(),n.lineStart(),n.point(s,u),n.point(c,u),t=0):a!==s&&g>=i&&(f(e-a)<r&&(e-=a*r),f(c-s)<r&&(c-=s*r),u=function(n,t,e,i){var o,u,a=S(n-e);return f(a)>r?p((S(t)*(u=h(i))*S(e)-S(i)*(o=h(t))*S(n))/(o*u*a)):(t+i)/2}(e,u,c,l),n.point(a,u),n.lineEnd(),n.lineStart(),n.point(s,u),t=0),n.point(e=c,u=l),a=s},lineEnd:function(){n.lineEnd(),e=u=NaN},clean:function(){return 2-t}}},function(n,t,e,u){var a;if(null==n)a=e*o,u.point(-i,a),u.point(0,a),u.point(i,a),u.point(i,0),u.point(i,-a),u.point(0,-a),u.point(-i,-a),u.point(-i,0),u.point(-i,a);else if(f(n[0]-t[0])>r){var c=n[0]<t[0]?i:-i;a=e*c/2,u.point(-c,a),u.point(0,a),u.point(c,a)}else u.point(t[0],t[1])},[-i,-o]);function dt(n){var t=h(n),e=2*l,o=t>0,u=f(t)>r;function a(n,r){return h(n)*h(r)>t}function c(n,e,o){var u=[1,0,0],a=un(en(n),en(e)),c=on(a,a),l=a[0],p=c-l*l;if(!p)return!o&&n;var s=t*c/p,h=-t*l/p,g=un(u,a),d=cn(u,s);an(d,cn(a,h));var v=g,E=on(d,v),y=on(v,v),S=E*E-y*(on(d,d)-1);if(!(S<0)){var m=M(S),w=cn(v,(-E-m)/y);if(an(w,d),w=rn(w),!o)return w;var x,_=n[0],N=e[0],A=n[1],R=e[1];N<_&&(x=_,_=N,N=x);var C=N-_,P=f(C-i)<r;if(!P&&R<A&&(x=A,A=R,R=x),P||C<r?P?A+R>0^w[1]<(f(w[0]-_)<r?A:R):A<=w[1]&&w[1]<=R:C>i^(_<=w[0]&&w[0]<=N)){var $=cn(v,(-E+m)/y);return an($,d),[w,rn($)]}}}function p(t,r){var e=o?n:i-n,u=0;return t<-e?u|=1:t>e&&(u|=2),r<-e?u|=4:r>e&&(u|=8),u}return pt(a,function(n){var t,r,e,l,f;return{lineStart:function(){l=e=!1,f=1},point:function(s,h){var g,d=[s,h],v=a(s,h),E=o?v?0:p(s,h):v?p(s+(s<0?i:-i),h):0;if(!t&&(l=e=v)&&n.lineStart(),v!==e&&(!(g=c(t,d))||ot(t,g)||ot(d,g))&&(d[2]=1),v!==e)f=0,v?(n.lineStart(),g=c(d,t),n.point(g[0],g[1])):(g=c(t,d),n.point(g[0],g[1],2),n.lineEnd()),t=g;else if(u&&t&&o^v){var y;E&r||!(y=c(d,t,!0))||(f=0,o?(n.lineStart(),n.point(y[0][0],y[0][1]),n.point(y[1][0],y[1][1]),n.lineEnd()):(n.point(y[1][0],y[1][1]),n.lineEnd(),n.lineStart(),n.point(y[0][0],y[0][1],3)))}!v||t&&ot(t,d)||n.point(d[0],d[1]),t=d,e=v,r=E},lineEnd:function(){e&&n.lineEnd(),t=null},clean:function(){return f|(l&&e)<<1}}},function(t,r,i,o){rt(o,n,e,i,t,r)},o?[0,-n]:[-i,n-i])}var vt,Et,yt,St,mt=1e9,Mt=-mt;function wt(n,e,i,o){function u(t,r){return n<=t&&t<=i&&e<=r&&r<=o}function a(t,r,u,a){var l=0,f=0;if(null==t||(l=c(t,u))!==(f=c(r,u))||p(t,r)<0^u>0)do{a.point(0===l||3===l?n:i,l>1?o:e)}while((l=(l+u+4)%4)!==f);else a.point(r[0],r[1])}function c(t,o){return f(t[0]-n)<r?o>0?0:3:f(t[0]-i)<r?o>0?2:1:f(t[1]-e)<r?o>0?1:0:o>0?3:2}function l(n,t){return p(n.x,t.x)}function p(n,t){var r=c(n,1),e=c(t,1);return r!==e?r-e:0===r?t[1]-n[1]:1===r?n[0]-t[0]:2===r?n[1]-t[1]:t[0]-n[0]}return function(r){var c,f,p,s,h,g,d,v,E,y,S,m=r,M=it(),w={point:x,lineStart:function(){w.point=_,f&&f.push(p=[]);y=!0,E=!1,d=v=NaN},lineEnd:function(){c&&(_(s,h),g&&E&&M.rejoin(),c.push(M.result()));w.point=x,E&&m.lineEnd()},polygonStart:function(){m=M,c=[],f=[],S=!0},polygonEnd:function(){var e=function(){for(var t=0,r=0,e=f.length;r<e;++r)for(var i,u,a=f[r],c=1,l=a.length,p=a[0],s=p[0],h=p[1];c<l;++c)i=s,u=h,s=(p=a[c])[0],h=p[1],u<=o?h>o&&(s-i)*(o-u)>(h-u)*(n-i)&&++t:h<=o&&(s-i)*(o-u)<(h-u)*(n-i)&&--t;return t}(),i=S&&e,u=(c=t.merge(c)).length;(i||u)&&(r.polygonStart(),i&&(r.lineStart(),a(null,null,1,r),r.lineEnd()),u&&at(c,l,e,a,r),r.polygonEnd());m=r,c=f=p=null}};function x(n,t){u(n,t)&&m.point(n,t)}function _(t,r){var a=u(t,r);if(f&&p.push([t,r]),y)s=t,h=r,g=a,y=!1,a&&(m.lineStart(),m.point(t,r));else if(a&&E)m.point(t,r);else{var c=[d=Math.max(Mt,Math.min(mt,d)),v=Math.max(Mt,Math.min(mt,v))],l=[t=Math.max(Mt,Math.min(mt,t)),r=Math.max(Mt,Math.min(mt,r))];!function(n,t,r,e,i,o){var u,a=n[0],c=n[1],l=0,f=1,p=t[0]-a,s=t[1]-c;if(u=r-a,p||!(u>0)){if(u/=p,p<0){if(u<l)return;u<f&&(f=u)}else if(p>0){if(u>f)return;u>l&&(l=u)}if(u=i-a,p||!(u<0)){if(u/=p,p<0){if(u>f)return;u>l&&(l=u)}else if(p>0){if(u<l)return;u<f&&(f=u)}if(u=e-c,s||!(u>0)){if(u/=s,s<0){if(u<l)return;u<f&&(f=u)}else if(s>0){if(u>f)return;u>l&&(l=u)}if(u=o-c,s||!(u<0)){if(u/=s,s<0){if(u>f)return;u>l&&(l=u)}else if(s>0){if(u<l)return;u<f&&(f=u)}return l>0&&(n[0]=a+l*p,n[1]=c+l*s),f<1&&(t[0]=a+f*p,t[1]=c+f*s),!0}}}}}(c,l,n,e,i,o)?a&&(m.lineStart(),m.point(t,r),S=!1):(E||(m.lineStart(),m.point(c[0],c[1])),m.point(l[0],l[1]),a||m.lineEnd(),S=!1)}d=t,v=r,E=a}return w}}var xt={sphere:A,point:A,lineStart:function(){xt.point=Nt,xt.lineEnd=_t},lineEnd:A,polygonStart:A,polygonEnd:A};function _t(){xt.point=xt.lineEnd=A}function Nt(n,t){Et=n*=l,yt=S(t*=l),St=h(t),xt.point=At}function At(n,t){n*=l;var r=S(t*=l),e=h(t),i=f(n-Et),o=h(i),u=e*S(i),a=St*r-yt*e*o,c=yt*r+St*e*o;vt.add(s(M(u*u+a*a),c)),Et=n,yt=r,St=e}function Rt(n){return vt=new t.Adder,j(n,xt),+vt}var Ct=[null,null],Pt={type:"LineString",coordinates:Ct};function $t(n,t){return Ct[0]=n,Ct[1]=t,Rt(Pt)}var qt={Feature:function(n,t){return zt(n.geometry,t)},FeatureCollection:function(n,t){for(var r=n.features,e=-1,i=r.length;++e<i;)if(zt(r[e].geometry,t))return!0;return!1}},jt={Sphere:function(){return!0},Point:function(n,t){return bt(n.coordinates,t)},MultiPoint:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)if(bt(r[e],t))return!0;return!1},LineString:function(n,t){return Lt(n.coordinates,t)},MultiLineString:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)if(Lt(r[e],t))return!0;return!1},Polygon:function(n,t){return Tt(n.coordinates,t)},MultiPolygon:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)if(Tt(r[e],t))return!0;return!1},GeometryCollection:function(n,t){for(var r=n.geometries,e=-1,i=r.length;++e<i;)if(zt(r[e],t))return!0;return!1}};function zt(n,t){return!(!n||!jt.hasOwnProperty(n.type))&&jt[n.type](n,t)}function bt(n,t){return 0===$t(n,t)}function Lt(n,t){for(var r,i,o,u=0,a=n.length;u<a;u++){if(0===(i=$t(n[u],t)))return!0;if(u>0&&(o=$t(n[u],n[u-1]))>0&&r<=o&&i<=o&&(r+i-o)*(1-Math.pow((r-i)/o,2))<e*o)return!0;r=i}return!1}function Tt(n,t){return!!ft(n.map(Gt),Ot(t))}function Gt(n){return(n=n.map(Ot)).pop(),n}function Ot(n){return[n[0]*l,n[1]*l]}function kt(n,e,i){var o=t.range(n,e-r,i).concat(e);return function(n){return o.map(function(t){return[n,t]})}}function Ft(n,e,i){var o=t.range(n,e-r,i).concat(e);return function(n){return o.map(function(t){return[t,n]})}}function Ht(){var n,e,i,o,u,a,c,l,p,s,h,d,v=10,E=v,y=90,S=360,m=2.5;function M(){return{type:"MultiLineString",coordinates:w()}}function w(){return t.range(g(o/y)*y,i,y).map(h).concat(t.range(g(l/S)*S,c,S).map(d)).concat(t.range(g(e/v)*v,n,v).filter(function(n){return f(n%y)>r}).map(p)).concat(t.range(g(a/E)*E,u,E).filter(function(n){return f(n%S)>r}).map(s))}return M.lines=function(){return w().map(function(n){return{type:"LineString",coordinates:n}})},M.outline=function(){return{type:"Polygon",coordinates:[h(o).concat(d(c).slice(1),h(i).reverse().slice(1),d(l).reverse().slice(1))]}},M.extent=function(n){return arguments.length?M.extentMajor(n).extentMinor(n):M.extentMinor()},M.extentMajor=function(n){return arguments.length?(o=+n[0][0],i=+n[1][0],l=+n[0][1],c=+n[1][1],o>i&&(n=o,o=i,i=n),l>c&&(n=l,l=c,c=n),M.precision(m)):[[o,l],[i,c]]},M.extentMinor=function(t){return arguments.length?(e=+t[0][0],n=+t[1][0],a=+t[0][1],u=+t[1][1],e>n&&(t=e,e=n,n=t),a>u&&(t=a,a=u,u=t),M.precision(m)):[[e,a],[n,u]]},M.step=function(n){return arguments.length?M.stepMajor(n).stepMinor(n):M.stepMinor()},M.stepMajor=function(n){return arguments.length?(y=+n[0],S=+n[1],M):[y,S]},M.stepMinor=function(n){return arguments.length?(v=+n[0],E=+n[1],M):[v,E]},M.precision=function(t){return arguments.length?(m=+t,p=kt(a,u,90),s=Ft(e,n,m),h=kt(l,c,90),d=Ft(o,i,m),M):m},M.extentMajor([[-180,-89.999999],[180,89.999999]]).extentMinor([[-180,-80.000001],[180,80.000001]])}var It,Wt,Xt,Yt,Bt=n=>n,Dt=new t.Adder,Ut=new t.Adder,Zt={point:A,lineStart:A,lineEnd:A,polygonStart:function(){Zt.lineStart=Jt,Zt.lineEnd=Vt},polygonEnd:function(){Zt.lineStart=Zt.lineEnd=Zt.point=A,Dt.add(f(Ut)),Ut=new t.Adder},result:function(){var n=Dt/2;return Dt=new t.Adder,n}};function Jt(){Zt.point=Kt}function Kt(n,t){Zt.point=Qt,It=Xt=n,Wt=Yt=t}function Qt(n,t){Ut.add(Yt*n-Xt*t),Xt=n,Yt=t}function Vt(){Qt(It,Wt)}var nr=1/0,tr=nr,rr=-nr,er=rr,ir={point:function(n,t){n<nr&&(nr=n);n>rr&&(rr=n);t<tr&&(tr=t);t>er&&(er=t)},lineStart:A,lineEnd:A,polygonStart:A,polygonEnd:A,result:function(){var n=[[nr,tr],[rr,er]];return rr=er=-(tr=nr=1/0),n}};var or,ur,ar,cr,lr=0,fr=0,pr=0,sr=0,hr=0,gr=0,dr=0,vr=0,Er=0,yr={point:Sr,lineStart:mr,lineEnd:xr,polygonStart:function(){yr.lineStart=_r,yr.lineEnd=Nr},polygonEnd:function(){yr.point=Sr,yr.lineStart=mr,yr.lineEnd=xr},result:function(){var n=Er?[dr/Er,vr/Er]:gr?[sr/gr,hr/gr]:pr?[lr/pr,fr/pr]:[NaN,NaN];return lr=fr=pr=sr=hr=gr=dr=vr=Er=0,n}};function Sr(n,t){lr+=n,fr+=t,++pr}function mr(){yr.point=Mr}function Mr(n,t){yr.point=wr,Sr(ar=n,cr=t)}function wr(n,t){var r=n-ar,e=t-cr,i=M(r*r+e*e);sr+=i*(ar+n)/2,hr+=i*(cr+t)/2,gr+=i,Sr(ar=n,cr=t)}function xr(){yr.point=Sr}function _r(){yr.point=Ar}function Nr(){Rr(or,ur)}function Ar(n,t){yr.point=Rr,Sr(or=ar=n,ur=cr=t)}function Rr(n,t){var r=n-ar,e=t-cr,i=M(r*r+e*e);sr+=i*(ar+n)/2,hr+=i*(cr+t)/2,gr+=i,dr+=(i=cr*n-ar*t)*(ar+n),vr+=i*(cr+t),Er+=3*i,Sr(ar=n,cr=t)}function Cr(n){this._context=n}Cr.prototype={_radius:4.5,pointRadius:function(n){return this._radius=n,this},polygonStart:function(){this._line=0},polygonEnd:function(){this._line=NaN},lineStart:function(){this._point=0},lineEnd:function(){0===this._line&&this._context.closePath(),this._point=NaN},point:function(n,t){switch(this._point){case 0:this._context.moveTo(n,t),this._point=1;break;case 1:this._context.lineTo(n,t);break;default:this._context.moveTo(n+this._radius,t),this._context.arc(n,t,this._radius,0,a)}},result:A};var Pr,$r,qr,jr,zr,br=new t.Adder,Lr={point:A,lineStart:function(){Lr.point=Tr},lineEnd:function(){Pr&&Gr($r,qr),Lr.point=A},polygonStart:function(){Pr=!0},polygonEnd:function(){Pr=null},result:function(){var n=+br;return br=new t.Adder,n}};function Tr(n,t){Lr.point=Gr,$r=jr=n,qr=zr=t}function Gr(n,t){jr-=n,zr-=t,br.add(M(jr*jr+zr*zr)),jr=n,zr=t}let Or,kr,Fr,Hr;class Ir{constructor(n){this._append=null==n?Wr:function(n){const t=Math.floor(n);if(!(t>=0))throw new RangeError(`invalid digits: ${n}`);if(t>15)return Wr;if(t!==Or){const n=10**t;Or=t,kr=function(t){let r=1;this._+=t[0];for(const e=t.length;r<e;++r)this._+=Math.round(arguments[r]*n)/n+t[r]}}return kr}(n),this._radius=4.5,this._=""}pointRadius(n){return this._radius=+n,this}polygonStart(){this._line=0}polygonEnd(){this._line=NaN}lineStart(){this._point=0}lineEnd(){0===this._line&&(this._+="Z"),this._point=NaN}point(n,t){switch(this._point){case 0:this._append`M${n},${t}`,this._point=1;break;case 1:this._append`L${n},${t}`;break;default:if(this._append`M${n},${t}`,this._radius!==Fr||this._append!==kr){const n=this._radius,t=this._;this._="",this._append`m0,${n}a${n},${n} 0 1,1 0,${-2*n}a${n},${n} 0 1,1 0,${2*n}z`,Fr=n,kr=this._append,Hr=this._,this._=t}this._+=Hr}}result(){const n=this._;return this._="",n.length?n:null}}function Wr(n){let t=1;this._+=n[0];for(const r=n.length;t<r;++t)this._+=arguments[t]+n[t]}function Xr(n){return function(t){var r=new Yr;for(var e in n)r[e]=n[e];return r.stream=t,r}}function Yr(){}function Br(n,t,r){var e=n.clipExtent&&n.clipExtent();return n.scale(150).translate([0,0]),null!=e&&n.clipExtent(null),j(r,n.stream(ir)),t(ir.result()),null!=e&&n.clipExtent(e),n}function Dr(n,t,r){return Br(n,function(r){var e=t[1][0]-t[0][0],i=t[1][1]-t[0][1],o=Math.min(e/(r[1][0]-r[0][0]),i/(r[1][1]-r[0][1])),u=+t[0][0]+(e-o*(r[1][0]+r[0][0]))/2,a=+t[0][1]+(i-o*(r[1][1]+r[0][1]))/2;n.scale(150*o).translate([u,a])},r)}function Ur(n,t,r){return Dr(n,[[0,0],t],r)}function Zr(n,t,r){return Br(n,function(r){var e=+t,i=e/(r[1][0]-r[0][0]),o=(e-i*(r[1][0]+r[0][0]))/2,u=-i*r[0][1];n.scale(150*i).translate([o,u])},r)}function Jr(n,t,r){return Br(n,function(r){var e=+t,i=e/(r[1][1]-r[0][1]),o=-i*r[0][0],u=(e-i*(r[1][1]+r[0][1]))/2;n.scale(150*i).translate([o,u])},r)}Yr.prototype={constructor:Yr,point:function(n,t){this.stream.point(n,t)},sphere:function(){this.stream.sphere()},lineStart:function(){this.stream.lineStart()},lineEnd:function(){this.stream.lineEnd()},polygonStart:function(){this.stream.polygonStart()},polygonEnd:function(){this.stream.polygonEnd()}};var Kr=h(30*l);function Qr(n,t){return+t?function(n,t){function e(i,o,u,a,c,l,p,h,g,d,v,E,y,S){var m=p-i,w=h-o,x=m*m+w*w;if(x>4*t&&y--){var N=a+d,A=c+v,R=l+E,C=M(N*N+A*A+R*R),P=_(R/=C),$=f(f(R)-1)<r||f(u-g)<r?(u+g)/2:s(A,N),q=n($,P),j=q[0],z=q[1],b=j-i,L=z-o,T=w*b-m*L;(T*T/x>t||f((m*b+w*L)/x-.5)>.3||a*d+c*v+l*E<Kr)&&(e(i,o,u,a,c,l,j,z,$,N/=C,A/=C,R,y,S),S.point(j,z),e(j,z,$,N,A,R,p,h,g,d,v,E,y,S))}}return function(t){var r,i,o,u,a,c,l,f,p,s,h,g,d={point:v,lineStart:E,lineEnd:S,polygonStart:function(){t.polygonStart(),d.lineStart=m},polygonEnd:function(){t.polygonEnd(),d.lineStart=E}};function v(r,e){r=n(r,e),t.point(r[0],r[1])}function E(){f=NaN,d.point=y,t.lineStart()}function y(r,i){var o=en([r,i]),u=n(r,i);e(f,p,l,s,h,g,f=u[0],p=u[1],l=r,s=o[0],h=o[1],g=o[2],16,t),t.point(f,p)}function S(){d.point=v,t.lineEnd()}function m(){E(),d.point=M,d.lineEnd=w}function M(n,t){y(r=n,t),i=f,o=p,u=s,a=h,c=g,d.point=y}function w(){e(f,p,l,s,h,g,i,o,r,u,a,c,16,t),d.lineEnd=S,S()}return d}}(n,t):function(n){return Xr({point:function(t,r){t=n(t,r),this.stream.point(t[0],t[1])}})}(n)}var Vr=Xr({point:function(n,t){this.stream.point(n*l,t*l)}});function ne(n,t,r,e,i,o){if(!o)return function(n,t,r,e,i){function o(o,u){return[t+n*(o*=e),r-n*(u*=i)]}return o.invert=function(o,u){return[(o-t)/n*e,(r-u)/n*i]},o}(n,t,r,e,i);var u=h(o),a=S(o),c=u*n,l=a*n,f=u/n,p=a/n,s=(a*r-u*t)/n,g=(a*t+u*r)/n;function d(n,o){return[c*(n*=e)-l*(o*=i)+t,r-l*n-c*o]}return d.invert=function(n,t){return[e*(f*n-p*t+s),i*(g-p*n-f*t)]},d}function te(n){return re(function(){return n})()}function re(n){var t,r,e,i,o,u,a,f,p,s,h=150,g=480,d=250,v=0,E=0,y=0,S=0,m=0,w=0,x=1,_=1,N=null,A=gt,R=null,C=Bt,P=.5;function $(n){return f(n[0]*l,n[1]*l)}function q(n){return(n=f.invert(n[0],n[1]))&&[n[0]*c,n[1]*c]}function j(){var n=ne(h,0,0,x,_,w).apply(null,t(v,E)),e=ne(h,g-n[0],d-n[1],x,_,w);return r=Kn(y,S,m),a=Zn(t,e),f=Zn(r,a),u=Qr(a,P),z()}function z(){return p=s=null,$}return $.stream=function(n){return p&&s===n?p:p=Vr(function(n){return Xr({point:function(t,r){var e=n(t,r);return this.stream.point(e[0],e[1])}})}(r)(A(u(C(s=n)))))},$.preclip=function(n){return arguments.length?(A=n,N=void 0,z()):A},$.postclip=function(n){return arguments.length?(C=n,R=e=i=o=null,z()):C},$.clipAngle=function(n){return arguments.length?(A=+n?dt(N=n*l):(N=null,gt),z()):N*c},$.clipExtent=function(n){return arguments.length?(C=null==n?(R=e=i=o=null,Bt):wt(R=+n[0][0],e=+n[0][1],i=+n[1][0],o=+n[1][1]),z()):null==R?null:[[R,e],[i,o]]},$.scale=function(n){return arguments.length?(h=+n,j()):h},$.translate=function(n){return arguments.length?(g=+n[0],d=+n[1],j()):[g,d]},$.center=function(n){return arguments.length?(v=n[0]%360*l,E=n[1]%360*l,j()):[v*c,E*c]},$.rotate=function(n){return arguments.length?(y=n[0]%360*l,S=n[1]%360*l,m=n.length>2?n[2]%360*l:0,j()):[y*c,S*c,m*c]},$.angle=function(n){return arguments.length?(w=n%360*l,j()):w*c},$.reflectX=function(n){return arguments.length?(x=n?-1:1,j()):x<0},$.reflectY=function(n){return arguments.length?(_=n?-1:1,j()):_<0},$.precision=function(n){return arguments.length?(u=Qr(a,P=n*n),z()):M(P)},$.fitExtent=function(n,t){return Dr($,n,t)},$.fitSize=function(n,t){return Ur($,n,t)},$.fitWidth=function(n,t){return Zr($,n,t)},$.fitHeight=function(n,t){return Jr($,n,t)},function(){return t=n.apply(this,arguments),$.invert=t.invert&&q,j()}}function ee(n){var t=0,r=i/3,e=re(n),o=e(t,r);return o.parallels=function(n){return arguments.length?e(t=n[0]*l,r=n[1]*l):[t*c,r*c]},o}function ie(n,t){var e=S(n),o=(e+S(t))/2;if(f(o)<r)return function(n){var t=h(n);function r(n,r){return[n*t,S(r)/t]}return r.invert=function(n,r){return[n/t,_(r*t)]},r}(n);var u=1+e*(2*o-e),a=M(u)/o;function c(n,t){var r=M(u-2*o*S(t))/o;return[r*S(n*=o),a-r*h(n)]}return c.invert=function(n,t){var r=a-t,e=s(n,f(r))*m(r);return r*o<0&&(e-=i*m(n)*m(r)),[e/o,_((u-(n*n+r*r)*o*o)/(2*o))]},c}function oe(){return ee(ie).scale(155.424).center([0,33.6442])}function ue(){return oe().parallels([29.5,45.5]).scale(1070).translate([480,250]).rotate([96,0]).center([-.6,38.7])}function ae(n){return function(t,r){var e=h(t),i=h(r),o=n(e*i);return o===1/0?[2,0]:[o*i*S(t),o*S(r)]}}function ce(n){return function(t,r){var e=M(t*t+r*r),i=n(e),o=S(i),u=h(i);return[s(t*o,e*u),_(e&&r*o/e)]}}var le=ae(function(n){return M(2/(1+n))});le.invert=ce(function(n){return 2*_(n/2)});var fe=ae(function(n){return(n=x(n))&&n/S(n)});function pe(n,t){return[n,E(w((o+t)/2))]}function se(n){var t,r,e,o=te(n),u=o.center,a=o.scale,c=o.translate,l=o.clipExtent,f=null;function p(){var u=i*a(),c=o(tt(o.rotate()).invert([0,0]));return l(null==f?[[c[0]-u,c[1]-u],[c[0]+u,c[1]+u]]:n===pe?[[Math.max(c[0]-u,f),t],[Math.min(c[0]+u,r),e]]:[[f,Math.max(c[1]-u,t)],[r,Math.min(c[1]+u,e)]])}return o.scale=function(n){return arguments.length?(a(n),p()):a()},o.translate=function(n){return arguments.length?(c(n),p()):c()},o.center=function(n){return arguments.length?(u(n),p()):u()},o.clipExtent=function(n){return arguments.length?(null==n?f=t=r=e=null:(f=+n[0][0],t=+n[0][1],r=+n[1][0],e=+n[1][1]),p()):null==f?null:[[f,t],[r,e]]},p()}function he(n){return w((o+n)/2)}function ge(n,t){var e=h(n),u=n===t?S(n):E(e/h(t))/E(he(t)/he(n)),a=e*y(he(n),u)/u;if(!u)return pe;function c(n,t){a>0?t<-o+r&&(t=-o+r):t>o-r&&(t=o-r);var e=a/y(he(t),u);return[e*S(u*n),a-e*h(u*n)]}return c.invert=function(n,t){var r=a-t,e=m(u)*M(n*n+r*r),c=s(n,f(r))*m(r);return r*u<0&&(c-=i*m(n)*m(r)),[c/u,2*p(y(a/e,1/u))-o]},c}function de(n,t){return[n,t]}function ve(n,t){var e=h(n),o=n===t?S(n):(e-h(t))/(t-n),u=e/o+n;if(f(o)<r)return de;function a(n,t){var r=u-t,e=o*n;return[r*S(e),u-r*h(e)]}return a.invert=function(n,t){var r=u-t,e=s(n,f(r))*m(r);return r*o<0&&(e-=i*m(n)*m(r)),[e/o,u-m(o)*M(n*n+r*r)]},a}fe.invert=ce(function(n){return n}),pe.invert=function(n,t){return[n,2*p(d(t))-o]},de.invert=de;var Ee=1.340264,ye=-.081106,Se=893e-6,me=.003796,Me=M(3)/2;function we(n,t){var r=_(Me*S(t)),e=r*r,i=e*e*e;return[n*h(r)/(Me*(Ee+3*ye*e+i*(7*Se+9*me*e))),r*(Ee+ye*e+i*(Se+me*e))]}function xe(n,t){var r=h(t),e=h(n)*r;return[r*S(n)/e,S(t)/e]}function _e(n,t){var r=t*t,e=r*r;return[n*(.8707-.131979*r+e*(e*(.003971*r-.001529*e)-.013791)),t*(1.007226+r*(.015085+e*(.028874*r-.044475-.005916*e)))]}function Ne(n,t){return[h(t)*S(n),S(t)]}function Ae(n,t){var r=h(t),e=1+h(n)*r;return[r*S(n)/e,S(t)/e]}function Re(n,t){return[E(w((o+t)/2)),-n]}we.invert=function(n,t){for(var r,i=t,o=i*i,u=o*o*o,a=0;a<12&&(u=(o=(i-=r=(i*(Ee+ye*o+u*(Se+me*o))-t)/(Ee+3*ye*o+u*(7*Se+9*me*o)))*i)*o*o,!(f(r)<e));++a);return[Me*n*(Ee+3*ye*o+u*(7*Se+9*me*o))/h(i),_(S(i)/Me)]},xe.invert=ce(p),_e.invert=function(n,t){var e,i=t,o=25;do{var u=i*i,a=u*u;i-=e=(i*(1.007226+u*(.015085+a*(.028874*u-.044475-.005916*a)))-t)/(1.007226+u*(.045255+a*(.259866*u-.311325-.005916*11*a)))}while(f(e)>r&&--o>0);return[n/(.8707+(u=i*i)*(u*(u*u*u*(.003971-.001529*u)-.013791)-.131979)),i]},Ne.invert=ce(_),Ae.invert=ce(function(n){return 2*p(n)}),Re.invert=function(n,t){return[-t,2*p(d(n))-o]},n.geoAlbers=ue,n.geoAlbersUsa=function(){var n,t,e,i,o,u,a=ue(),c=oe().rotate([154,0]).center([-2,58.5]).parallels([55,65]),l=oe().rotate([157,0]).center([-3,19.9]).parallels([8,18]),f={point:function(n,t){u=[n,t]}};function p(n){var t=n[0],r=n[1];return u=null,e.point(t,r),u||(i.point(t,r),u)||(o.point(t,r),u)}function s(){return n=t=null,p}return p.invert=function(n){var t=a.scale(),r=a.translate(),e=(n[0]-r[0])/t,i=(n[1]-r[1])/t;return(i>=.12&&i<.234&&e>=-.425&&e<-.214?c:i>=.166&&i<.234&&e>=-.214&&e<-.115?l:a).invert(n)},p.stream=function(r){return n&&t===r?n:(e=[a.stream(t=r),c.stream(r),l.stream(r)],i=e.length,n={point:function(n,t){for(var r=-1;++r<i;)e[r].point(n,t)},sphere:function(){for(var n=-1;++n<i;)e[n].sphere()},lineStart:function(){for(var n=-1;++n<i;)e[n].lineStart()},lineEnd:function(){for(var n=-1;++n<i;)e[n].lineEnd()},polygonStart:function(){for(var n=-1;++n<i;)e[n].polygonStart()},polygonEnd:function(){for(var n=-1;++n<i;)e[n].polygonEnd()}});var e,i},p.precision=function(n){return arguments.length?(a.precision(n),c.precision(n),l.precision(n),s()):a.precision()},p.scale=function(n){return arguments.length?(a.scale(n),c.scale(.35*n),l.scale(n),p.translate(a.translate())):a.scale()},p.translate=function(n){if(!arguments.length)return a.translate();var t=a.scale(),u=+n[0],p=+n[1];return e=a.translate(n).clipExtent([[u-.455*t,p-.238*t],[u+.455*t,p+.238*t]]).stream(f),i=c.translate([u-.307*t,p+.201*t]).clipExtent([[u-.425*t+r,p+.12*t+r],[u-.214*t-r,p+.234*t-r]]).stream(f),o=l.translate([u-.205*t,p+.212*t]).clipExtent([[u-.214*t+r,p+.166*t+r],[u-.115*t-r,p+.234*t-r]]).stream(f),s()},p.fitExtent=function(n,t){return Dr(p,n,t)},p.fitSize=function(n,t){return Ur(p,n,t)},p.fitWidth=function(n,t){return Zr(p,n,t)},p.fitHeight=function(n,t){return Jr(p,n,t)},p.scale(1070)},n.geoArea=function(n){return J=new t.Adder,j(n,K),2*J},n.geoAzimuthalEqualArea=function(){return te(le).scale(124.75).clipAngle(179.999)},n.geoAzimuthalEqualAreaRaw=le,n.geoAzimuthalEquidistant=function(){return te(fe).scale(79.4188).clipAngle(179.999)},n.geoAzimuthalEquidistantRaw=fe,n.geoBounds=function(n){var t,r,e,i,o,u,a;if(H=F=-(O=k=1/0),D=[],j(n,An),r=D.length){for(D.sort(Ln),t=1,o=[e=D[0]];t<r;++t)Tn(e,(i=D[t])[0])||Tn(e,i[1])?(bn(e[0],i[1])>bn(e[0],e[1])&&(e[1]=i[1]),bn(i[0],e[1])>bn(e[0],e[1])&&(e[0]=i[0])):o.push(e=i);for(u=-1/0,t=0,e=o[r=o.length-1];t<=r;e=i,++t)i=o[t],(a=bn(e[1],i[0]))>u&&(u=a,O=i[0],F=e[1])}return D=U=null,O===1/0||k===1/0?[[NaN,NaN],[NaN,NaN]]:[[O,k],[F,H]]},n.geoCentroid=function(n){fn=pn=sn=hn=gn=dn=vn=En=0,yn=new t.Adder,Sn=new t.Adder,mn=new t.Adder,j(n,Gn);var i=+yn,o=+Sn,u=+mn,a=v(i,o,u);return a<e&&(i=dn,o=vn,u=En,pn<r&&(i=sn,o=hn,u=gn),(a=v(i,o,u))<e)?[NaN,NaN]:[s(o,i)*c,_(u/a)*c]},n.geoCircle=function(){var n,t,r=Un([0,0]),e=Un(90),i=Un(2),o={point:function(r,e){n.push(r=t(r,e)),r[0]*=c,r[1]*=c}};function u(){var u=r.apply(this,arguments),a=e.apply(this,arguments)*l,c=i.apply(this,arguments)*l;return n=[],t=Kn(-u[0]*l,-u[1]*l,0).invert,rt(o,a,c,1),u={type:"Polygon",coordinates:[n]},n=t=null,u}return u.center=function(n){return arguments.length?(r="function"==typeof n?n:Un([+n[0],+n[1]]),u):r},u.radius=function(n){return arguments.length?(e="function"==typeof n?n:Un(+n),u):e},u.precision=function(n){return arguments.length?(i="function"==typeof n?n:Un(+n),u):i},u},n.geoClipAntimeridian=gt,n.geoClipCircle=dt,n.geoClipExtent=function(){var n,t,r,e=0,i=0,o=960,u=500;return r={stream:function(r){return n&&t===r?n:n=wt(e,i,o,u)(t=r)},extent:function(a){return arguments.length?(e=+a[0][0],i=+a[0][1],o=+a[1][0],u=+a[1][1],n=t=null,r):[[e,i],[o,u]]}}},n.geoClipRectangle=wt,n.geoConicConformal=function(){return ee(ge).scale(109.5).parallels([30,30])},n.geoConicConformalRaw=ge,n.geoConicEqualArea=oe,n.geoConicEqualAreaRaw=ie,n.geoConicEquidistant=function(){return ee(ve).scale(131.154).center([0,13.9389])},n.geoConicEquidistantRaw=ve,n.geoContains=function(n,t){return(n&&qt.hasOwnProperty(n.type)?qt[n.type]:zt)(n,t)},n.geoDistance=$t,n.geoEqualEarth=function(){return te(we).scale(177.158)},n.geoEqualEarthRaw=we,n.geoEquirectangular=function(){return te(de).scale(152.63)},n.geoEquirectangularRaw=de,n.geoGnomonic=function(){return te(xe).scale(144.049).clipAngle(60)},n.geoGnomonicRaw=xe,n.geoGraticule=Ht,n.geoGraticule10=function(){return Ht()()},n.geoIdentity=function(){var n,t,r,e,i,o,u,a=1,f=0,p=0,s=1,g=1,d=0,v=null,E=1,y=1,m=Xr({point:function(n,t){var r=x([n,t]);this.stream.point(r[0],r[1])}}),M=Bt;function w(){return E=a*s,y=a*g,o=u=null,x}function x(r){var e=r[0]*E,i=r[1]*y;if(d){var o=i*n-e*t;e=e*n+i*t,i=o}return[e+f,i+p]}return x.invert=function(r){var e=r[0]-f,i=r[1]-p;if(d){var o=i*n+e*t;e=e*n-i*t,i=o}return[e/E,i/y]},x.stream=function(n){return o&&u===n?o:o=m(M(u=n))},x.postclip=function(n){return arguments.length?(M=n,v=r=e=i=null,w()):M},x.clipExtent=function(n){return arguments.length?(M=null==n?(v=r=e=i=null,Bt):wt(v=+n[0][0],r=+n[0][1],e=+n[1][0],i=+n[1][1]),w()):null==v?null:[[v,r],[e,i]]},x.scale=function(n){return arguments.length?(a=+n,w()):a},x.translate=function(n){return arguments.length?(f=+n[0],p=+n[1],w()):[f,p]},x.angle=function(r){return arguments.length?(t=S(d=r%360*l),n=h(d),w()):d*c},x.reflectX=function(n){return arguments.length?(s=n?-1:1,w()):s<0},x.reflectY=function(n){return arguments.length?(g=n?-1:1,w()):g<0},x.fitExtent=function(n,t){return Dr(x,n,t)},x.fitSize=function(n,t){return Ur(x,n,t)},x.fitWidth=function(n,t){return Zr(x,n,t)},x.fitHeight=function(n,t){return Jr(x,n,t)},x},n.geoInterpolate=function(n,t){var r=n[0]*l,e=n[1]*l,i=t[0]*l,o=t[1]*l,u=h(e),a=S(e),f=h(o),p=S(o),g=u*h(r),d=u*S(r),v=f*h(i),E=f*S(i),y=2*_(M(N(o-e)+u*f*N(i-r))),m=S(y),w=y?function(n){var t=S(n*=y)/m,r=S(y-n)/m,e=r*g+t*v,i=r*d+t*E,o=r*a+t*p;return[s(i,e)*c,s(o,M(e*e+i*i))*c]}:function(){return[r*c,e*c]};return w.distance=y,w},n.geoLength=Rt,n.geoMercator=function(){return se(pe).scale(961/a)},n.geoMercatorRaw=pe,n.geoNaturalEarth1=function(){return te(_e).scale(175.295)},n.geoNaturalEarth1Raw=_e,n.geoOrthographic=function(){return te(Ne).scale(249.5).clipAngle(90.000001)},n.geoOrthographicRaw=Ne,n.geoPath=function(n,t){let r,e,i=3,o=4.5;function u(n){return n&&("function"==typeof o&&e.pointRadius(+o.apply(this,arguments)),j(n,r(e))),e.result()}return u.area=function(n){return j(n,r(Zt)),Zt.result()},u.measure=function(n){return j(n,r(Lr)),Lr.result()},u.bounds=function(n){return j(n,r(ir)),ir.result()},u.centroid=function(n){return j(n,r(yr)),yr.result()},u.projection=function(t){return arguments.length?(r=null==t?(n=null,Bt):(n=t).stream,u):n},u.context=function(n){return arguments.length?(e=null==n?(t=null,new Ir(i)):new Cr(t=n),"function"!=typeof o&&e.pointRadius(o),u):t},u.pointRadius=function(n){return arguments.length?(o="function"==typeof n?n:(e.pointRadius(+n),+n),u):o},u.digits=function(n){if(!arguments.length)return i;if(null==n)i=null;else{const t=Math.floor(n);if(!(t>=0))throw new RangeError(`invalid digits: ${n}`);i=t}return null===t&&(e=new Ir(i)),u},u.projection(n).digits(i).context(t)},n.geoProjection=te,n.geoProjectionMutator=re,n.geoRotation=tt,n.geoStereographic=function(){return te(Ae).scale(250).clipAngle(142)},n.geoStereographicRaw=Ae,n.geoStream=j,n.geoTransform=function(n){return{stream:Xr(n)}},n.geoTransverseMercator=function(){var n=se(Re),t=n.center,r=n.rotate;return n.center=function(n){return arguments.length?t([-n[1],n[0]]):[(n=t())[1],-n[0]]},n.rotate=function(n){return arguments.length?r([n[0],n[1],n.length>2?n[2]+90:90]):[(n=r())[0],n[1],n[2]-90]},r([0,0,90]).scale(159.155)},n.geoTransverseMercatorRaw=Re});
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl=u=>typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/.test(u);
+// 원화 1단위당 값. 관세청 고시 환율(2026-12-12). 앱 저장소의 settings/fx가 있으면 그 값을 씀.
+let FX={KRW:1,USD:1317.78,JPY:8.1898,GBP:1711.97,EUR:1428.70,VND:0.0506,PHP:20.56,MYR:317.18,AED:358.79,AUD:865.44,NZD:710.97,CAD:922.40,ILS:400.29},FXDATE="2026-12-12";
+function orig(n,c){if(n==null||isNaN(n))return"–";n=+n;if(c==="KRW")return Math.round(n).toLocaleString("ko-KR")+"원";if(c==="USD")return"$"+Math.round(n).toLocaleString("en-US");if(c==="JPY")return"¥"+Math.round(n).toLocaleString("en-US");if(c==="EUR")return"€"+Math.round(n).toLocaleString("en-US");if(c==="GBP")return"£"+Math.round(n).toLocaleString("en-US");return Math.round(n).toLocaleString("en-US")+" "+(c||"")}
+const krw=(n,c)=>n==null||isNaN(n)||!FX[c||"KRW"]?null:+n*FX[c||"KRW"];
+function won(n,c){const v=krw(n,c);if(v==null)return"–";if(!c||c==="KRW")return Math.round(v).toLocaleString("ko-KR")+"원";return"약 "+(Math.round(v/100)*100).toLocaleString("ko-KR")+"원"}
+const REGIONS=["일본","중국","대만·홍콩·마카오","동남아","괌·사이판","대양주","유럽","미주","기타","국내"];
+const DOMCHIPS=["비행기로 가는 곳","기차·버스로 가는 곳"];
+const inScope=g=>settings.scope==="domestic"?g.region==="국내":g.region!=="국내";
+const ground=g=>g&&g.mode==="ground";
+const PEAKS=[["2026-12-19","2027-01-03","연말연시"],["2027-02-05","2027-02-09","설 연휴"],["2027-07-17","2027-08-22","여름 휴가철"],["2027-09-11","2027-09-19","추석 연휴"],["2027-12-18","2028-01-02","연말연시"]];
+// 비행 시간(분). 안내 문구에서 읽되, 직항이 없거나 경유가 기본인 곳은 대표 경유 시간.
+const FLY_FIX={larnaca:18*60,lasvegas:13*60,penang:640,maldives:12*60};
+let pLoaded=false,loadErr=false,G=[],GI={},H={},routes={},deals=[],best=null,saveT=null,qT=null;
+let settings={pct:25,stops:"all",dateFrom:"",dateTo:"",sort:"deal",fav:[],people:2,scope:"abroad",alert:"",mon:"",len:""};
+let pricesAt="",pricesFull="";
+function stamp(t){const d=new Date(t);if(isNaN(d))return"";const h=d.getHours();return(d.getMonth()+1)+"월 "+d.getDate()+"일 "+(h<12?"오전 ":"오후 ")+(h%12||12)+"시"}
+const AUTO=/\.github\.io$/.test(location.hostname);
+let origin="seoul",cabin="econ",region="전체",query="";
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function parseDates(s,ref){if(!s)return null;const m=String(s).replace(/\([^)]*\)/g,"").match(/(\d{1,2})\/(\d{1,2})\s*~\s*(\d{1,2})\/(\d{1,2})/);if(!m)return null;
+ const r0=/^\d{4}-\d{2}-\d{2}/.test(ref||"")?new Date(String(ref).slice(0,10)+"T00:00:00"):new Date(),ty=r0.getFullYear(),mo=+m[1];let a=new Date(ty,mo-1,+m[2]);if(a<r0-60*864e5)a=new Date(ty+1,mo-1,+m[2]);else if(a>+r0+300*864e5)a=new Date(ty-1,mo-1,+m[2]);
+ let b=new Date(a.getFullYear(),+m[3]-1,+m[4]);if(b<a)b=new Date(a.getFullYear()+1,+m[3]-1,+m[4]);
+ return{a,b,nights:Math.round((b-a)/864e5)}}
+function datesOf(blk){if(blk&&/^\d{4}-\d{2}-\d{2}$/.test(blk.da||"")&&/^\d{4}-\d{2}-\d{2}$/.test(blk.db||"")){const a=new Date(blk.da+"T00:00:00"),b=new Date(blk.db+"T00:00:00");return{a,b,nights:Math.round((b-a)/864e5)}}return parseDates(blk&&blk.dates,blk&&blk.priceAt)}
+const mon=s=>{const m=String(s??"").match(/(\d{1,2})\s*월/);return m?+m[1]:null};
+function flyMin(g){if(!g)return null;if(FLY_FIX[g.id]!=null)return FLY_FIX[g.id];const t=String(g.flight||"").split("·")[0],m=t.match(/(\d+)(?:\s*~\s*(\d+))?\s*시간(?:\s*(\d+)\s*분)?/);if(!m){const n=t.match(/(\d+)\s*분/);return n?+n[1]:null}const h=m[2]?(+m[1]+ +m[2])/2:+m[1];return Math.round(h*60+(m[3]?+m[3]:0))}
+function flyTxt(g){const t=String(g.flight||"").replace(/\s*\([^)]*\)/g,"").trim();return t||"비행 시간 정보 없음"}
+function md(v){const m=String(v||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?(+m[2])+"월 "+(+m[3])+"일":""}
+
+function hm(min){if(min==null)return"";const h=Math.floor(min/60),m=min%60;return h?h+"시간"+(m?" "+m+"분":""):m+"분"}
+// 그 시기 보통 값: 달마다 가장 싼 값들의 평균(연휴에 떠나면 조금 높게)과, 같은 달에 찾은 값들의 가운데값 가운데 낮은 쪽. scripts/update.mjs의 usualOf와 같은 셈법.
+function season(blk,d){let u=blk.avg??null,label="달마다 가장 싼 값의 평균";if(!d)return{label,usual:u};
+ const a=iso(d.a),mk=a.slice(0,7),hol=PEAKS.find(p=>a>=p[0]&&a<=p[1]);
+ if(u!=null&&hol){u=Math.max(u,Math.min(blk.high??u,Math.round(u*1.15)));label=hol[2]+" 기준"}
+ const mm=blk.mm&&blk.mm[mk];if(Array.isArray(mm)&&(u==null||mm[1]<u)){u=mm[1];label=(+mk.slice(5,7))+"월 값 "+mm[0]+"개의 가운데"}
+ return{label,usual:u,hol:hol?hol[2]:""}}
+// 일주일 전(기록이 더 짧으면 가장 오래된 기록)보다 그 달 최저가가 얼마나 움직였는지
+function trend(b){const m=b&&b.price!=null&&Array.isArray(b.months)&&b.months.find(x=>x&&x.m===String(b.da||"").slice(0,7));if(!m||m.price!==b.price||!Array.isArray(m.h)||!m.h.length)return null;
+ const now=new Date(),td=iso(now),lim=iso(new Date(now.getTime()-7*864e5));let e=m.h[0];for(const x of m.h)if(x[0]<=lim)e=x;if(!(e[1]>0)||e[0]>=td)return null;
+ const diff=b.price-e[1];return Math.abs(diff)<3000||Math.abs(diff)/e[1]<.02?null:{diff,from:e[0]<=lim?"일주일 전":md(e[0])}}
+const WD="일월화수목금토";
+function fmtDates(b){if(!b)return"";if(!/^\d{4}-\d{2}-\d{2}$/.test(b.da||"")||!/^\d{4}-\d{2}-\d{2}$/.test(b.db||""))return b.dates||"";const f=x=>(+x.slice(5,7))+"/"+(+x.slice(8,10))+"("+WD[new Date(x+"T00:00:00").getDay()]+")";return f(b.da)+"~"+f(b.db)+(/가까운 날/.test(b.dates||"")?" · 가까운 날":"")}
+function stopShort(s){s=String(s||"");if(!/경유/.test(s))return/직항/.test(s)?"직항":s;const n=[...s.matchAll(/(\d)\s*회/g)].map(m=>+m[1]);return n.length?"경유 "+Math.max(...n)+"회":"경유"}
+function stopKind(s){s=String(s||"");if(/경유/.test(s))return"stop";if(/직항/.test(s))return"direct";return"unknown"}
+function matchStops(blk){if(settings.stops==="all")return true;return stopKind(blk.stops)===settings.stops}
+function matchDates(d){const f=settings.dateFrom,t=settings.dateTo;if(!f&&!t)return true;if(!d)return false;if(f&&iso(d.a)<f)return false;if(t&&iso(d.b)>t)return false;return true}
+let tripSel=null; // 자세히 보기에서 고른 날짜 하나
+function blockOf(id,o,c){if(tripSel&&tripSel.id===id&&c!=="biz")return tripSel.blk;if(GI[id]&&GI[id].region==="국내"){o="seoul";c="econ"}const r=routes[id],b=r&&r[c==="biz"?"biz":o==="jeju"?"jeju":"econ"];if(b&&c!=="biz"){const x=flex(id,b,o==="jeju"?"j":"s");if(x)return x}if(b&&settings.dateFrom&&settings.dateTo&&c!=="biz"){const x=exactDates(id,b,o==="jeju"?"j":"s");if(x)return x}if(b&&b.da&&b.da<iso(new Date()))return inDates(b);return b&&(settings.dateFrom||settings.dateTo)?inDates(b):b}
+// 가는 날·오는 날을 둘 다 고르면: 날짜별 값(dates/여행지.json)에서 그 날짜 그대로, 없으면 앞뒤 3일 안에서 가장 가까운 날짜 값
+let DT={},dtState=0;
+const needDT=()=>!!(settings.dateFrom&&settings.dateTo)||(!settings.dateFrom&&!settings.dateTo&&!!(settings.mon||settings.len||(!dom()&&settings.stops==="direct")));
+let dtP=null;
+function takeDates(d){DT=d&&d.routes&&typeof d.routes==="object"?d.routes:{};if(d&&d.cur)for(const v of Object.values(DT))if(v&&typeof v==="object")v.cur=d.cur;dtState=2}
+function getDates(){if(dtState===2)return Promise.resolve();if(!dtP){dtState=1;dtP=fetch("dates.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(takeDates).catch(e=>{dtState=0;throw e}).finally(()=>{dtP=null})}return dtP}
+function loadDates(){if(!needDT()||dtState)return;getDates().then(all).catch(()=>{})}
+// 달·며칠·직항으로 고르기: 날짜별 값에서 조건에 맞는 가장 싼 왕복 하나를 찾는다
+const LEN={s:[2,4],m:[5,8],l:[9,30]},lenOk=(n,k,dm)=>!LEN[k]||(n>=(k==="s"&&dm?1:LEN[k][0])&&n<=LEN[k][1]),lenTxt=(k,dm)=>k==="s"?(dm?"1~4박":"2~4박"):k==="m"?"5~8박":k==="l"?"9박 이상":"";
+function dtRows(id,k){const d=DT[id],L=d&&d[k];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.at||"")||!Array.isArray(L))return[];const base=Date.parse(d.at+"T00:00:00Z"),day=n=>new Date(base+n*864e5).toISOString().slice(0,10),td=iso(new Date());
+ return L.filter(r=>Array.isArray(r)&&r[2]>0).map(r=>({da:day(r[0]),db:day(r[0]+r[1]),n:r[1],p:r[2],st:r[3],air:r[4]||"",at:d.at,cur:d.cur})).filter(r=>r.da>=td)}
+function rowBlk(b,r){const sh=x=>(+x.slice(5,7))+"/"+(+x.slice(8,10));return Object.assign({},b,{price:r.p,currency:r.cur||b.currency,da:r.da,db:r.db,dates:sh(r.da)+"~"+sh(r.db),airline:r.air,stops:r.st==null?"":r.st===0?"직항":r.st+"회 경유",duration:null,dnote:"",priceAt:r.at})}
+function flex(id,b,k){if(settings.dateFrom||settings.dateTo)return null;const dm=GI[id]&&GI[id].region==="국내",mon=settings.mon,len=settings.len,dir=!dm&&settings.stops==="direct";if(!mon&&!len&&!dir)return null;
+ if(dtState!==2)return mon||len?Object.assign({},b,{price:null,nodate:1,wait:1}):null;
+ let best=null;for(const r of dtRows(id,k)){if(mon&&r.da.slice(0,7)!==mon||!lenOk(r.n,len,dm)||dir&&r.st!==0)continue;if(!best||r.p<best.p)best=r}
+ return best?rowBlk(b,best):Object.assign({},b,{price:null,nodate:1})}
+function exactDates(id,b,k){const d=DT[id],L=d&&d[k];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.at||""))return null;if(!Array.isArray(L)||!L.length)return Object.assign({},b,{price:null,nodate:1});
+ const base=Date.parse(d.at+"T00:00:00Z"),off=x=>Math.round((Date.parse(x+"T00:00:00Z")-base)/864e5),A=off(settings.dateFrom),B=off(settings.dateTo);let best=null,bs=1e15;
+ const t0=new Date().setHours(0,0,0,0);for(const r of L){if(!Array.isArray(r)||!(r[2]>0)||base+r[0]*864e5<t0)continue;if(settings.stops==="direct"&&r[3]!==0&&!(GI[id]&&GI[id].region==="국내"))continue;const da=r[0]-A,db=r[0]+r[1]-B;if(Math.abs(da)>3||Math.abs(db)>3)continue;const sc=(Math.abs(da)+Math.abs(db))*1e10+r[2];if(sc<bs){bs=sc;best=[r,da,db]}}
+ if(!best)return Object.assign({},b,{price:null,nodate:1});const[r,da,db]=best,dd=n=>{const t=new Date(base+n*864e5);return t.getUTCFullYear()+"-"+pad(t.getUTCMonth()+1)+"-"+pad(t.getUTCDate())},a=dd(r[0]),z=dd(r[0]+r[1]),sh=x=>(+x.slice(5,7))+"/"+(+x.slice(8,10)),sg=n=>n>0?"+"+n:"−"+(-n);
+ const near=da||db,dnote=near?"고른 날짜에 딱 맞는 값이 없어서 가장 가까운 날짜예요 ("+[da?"가는 날 "+sg(da)+"일":"",db?"오는 날 "+sg(db)+"일":""].filter(Boolean).join(", ")+")":"고른 날짜 그대로예요";
+ return Object.assign({},b,{price:r[2],currency:d.cur||b.currency,da:a,db:z,dates:sh(a)+"~"+sh(z)+(near?" (가까운 날)":""),airline:r[4]||"",stops:r[3]==null?"":r[3]===0?"직항":r[3]+"회 경유",duration:null,picked:null,dnote,exact:!near,priceAt:d.at})}
+function inDates(b){if(!Array.isArray(b.months)||!b.months.length)return b;const td=iso(new Date());let best=null;
+ for(const m of b.months){if(!m||!(m.price>0)||!m.da||m.da<td||!matchDates(datesOf(m)))continue;if(!best||m.price<best.price)best=m}
+ if(!best)return b;if(b.price!=null&&b.da>=td&&matchDates(datesOf(b))&&b.price<=best.price)return b;
+ return Object.assign({},b,{price:best.price,da:best.da,db:best.db,dates:best.dates,airline:best.airline||"",stops:best.stops||"",duration:null,picked:best.m})}
+function judge(id,o=origin,c=cabin){
+ const blk=blockOf(id,o,c);if(!blk)return{blk:null,match:true};
+ const d=datesOf(blk),s=season(blk,d),t0=new Date();t0.setHours(0,0,0,0);const past=!!(d&&blk.price!=null&&d.a<t0),price=past?null:blk.price;
+ let limit=s.usual!=null?s.usual*(1-settings.pct/100):null;
+ if(blk.fixedLimit!=null)limit=blk.fixedLimit;
+ const odd=d&&(d.nights<(GI[id]&&GI[id].region==="국내"?1:2)||d.nights>30);
+ const vsSeason=price!=null&&s.usual?Math.round((price/s.usual-1)*100):null;
+ const vsAvg=price!=null&&blk.avg?Math.round((price/blk.avg-1)*100):null;
+ const match=price==null||(GI[id]&&GI[id].region==="국내")||matchStops(blk);
+ const deal=price!=null&&limit!=null&&price<=limit&&!odd&&match&&matchDates(d);
+ return{blk,d,s,price,past,limit,odd,vsSeason,vsAvg,deal,match,won:krw(price,blk.currency)}}
+const filtersOn=()=>settings.scope!=="domestic"&&settings.stops!=="all";
+const pctTxt=v=>v<0?"보통보다 "+(-v)+"% 싸요":v>0?"보통보다 "+v+"% 비싸요":"보통 값이에요";
+function offTxt(j){if(j.vsSeason==null)return j.deal?"특가":"비교할 값이 아직 적어요";return pctTxt(j.vsSeason)}
+function dateLabel(){const f=settings.dateFrom,t=settings.dateTo,sh=s=>s?(+s.slice(5,7))+"/"+(+s.slice(8,10)):"";if(!f&&!t)return"";return(f?sh(f):"지금")+"~"+(t?sh(t):"언제든")}
+const dom=()=>settings.scope==="domestic";
+const monTxt=k=>{const y=+k.slice(0,4),n=new Date().getFullYear();return(y>n&&+k.slice(5,7)>=new Date().getMonth()+1?y+"년 ":"")+(+k.slice(5,7))+"월"};
+function condParts(){const p=[],d=dateLabel()||[settings.mon?monTxt(settings.mon):"",lenTxt(settings.len,dom())].filter(Boolean).join(" · ");p.push(d||"언제 갈까");if(!dom()&&cabin==="biz")p.push("비즈니스석");if(!dom()&&settings.stops!=="all")p.push(settings.stops==="direct"?"직항만":"경유만");return p}
+function tools(){const b=$("#openCond");b.textContent="📅 "+condParts().join(" · ");b.classList.toggle("on",filtersOn()||!!settings.dateFrom||!!settings.dateTo||!!settings.mon||!!settings.len||(!dom()&&(origin!=="seoul"||cabin!=="econ")));$("#sort").value=settings.sort||"deal";$("#openGlobe").textContent=dom()?"🗺 지도":"🌏 지구본"}
+function ago(d){const n=Math.floor((new Date(iso(new Date())+"T00:00:00")-new Date(String(d).slice(0,10)+"T00:00:00"))/864e5);return n>=2?` (${n}일 전 값)`:""}
+function noTrip(f){const t=tripSel;tripSel=null;try{f()}finally{tripSel=t}}
+function head(){noTrip(head0)}
+function list(){noTrip(list0)}
+function head0(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공권 살펴보는 중";return}if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");return}
+ if(needDT()&&dtState===1&&settings.mon+settings.len){$("#head").textContent="고른 조건으로 찾는 중";return}
+ const vis=G.filter(inScope).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.blk&&j.price!=null&&j.match);const dl=vis.filter(([g,j])=>j.deal);
+ $("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
+ 
+ const last=Object.values(routes).flatMap(r=>r?[r.econ,r.jeju,r.biz].map(x=>x&&x.price!=null&&x.priceAt):[]).filter(Boolean).sort().pop()||pricesAt;$("#lede").textContent=dom()&&!vis.length?"기차·버스나 비행기로 가는 국내 여행지예요":`보통보다 ${settings.pct}% 이상 싸면 특가`+(pricesFull?` · ${stamp(pricesFull)} 값`:last?` · ${md(last)} 기준`:"");
+ const ranked=vis.filter(([g,j])=>j.vsSeason!=null&&!j.odd).sort((a,b)=>a[1].vsSeason-b[1].vsSeason);
+ best=ranked[0]||null;$("#pass").hidden=!best;$(".top").classList.toggle("np",!best);
+ if(!best)return
+ const [g,j]=best;$("#plab").textContent=j.deal?(AUTO?"오늘의 특가":"지금 특가"):"보통보다 가장 싼 곳";
+ $("#pfrom").textContent=origin==="jeju"&&!dom()?"CJU":"SEL";$("#pto").textContent=destCode(g.id)||(g.code.match(/([A-Z]{3})[^A-Z]*$/)||["","---"])[1];
+ $("#pcity").textContent=g.name;$("#pmeta").textContent=[fmtDates(j.blk),j.d?j.d.nights+"박":"",stopShort(j.blk.stops),j.s.hol].filter(Boolean).join(" · ");
+ $("#pprice").textContent=won(j.price,j.blk.currency);$("#porig").textContent="";$("#poff").textContent=offTxt(j);$("#poff").className="off"+(j.deal?" deal":"")}
+function chips(){document.querySelectorAll("[data-sc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sc===settings.scope));const priced=G.length&&G.filter(inScope).some(g=>judge(g.id).price!=null);const all=["전체",...(priced?["특가만"]:[]),"찜한 곳",...(settings.scope==="domestic"?DOMCHIPS:REGIONS.filter(r=>r!=="국내"))];$("#chips").innerHTML=all.map(r=>`<button class="chip" aria-pressed="${r===region}" data-r="${esc(r)}">${esc(r)}</button>`).join("")}
+function list0(){
+ const q=query.trim().toLowerCase();let items=G.filter(g=>q||region==="찜한 곳"||inScope(g)).map(g=>[g,judge(g.id)]);
+ if(q){}else if(region==="비행기로 가는 곳")items=items.filter(([g])=>g.region==="국내"&&!ground(g));else if(region==="기차·버스로 가는 곳")items=items.filter(([g])=>ground(g));else if(region==="특가만")items=items.filter(([g,j])=>j.deal);else if(region==="찜한 곳")items=items.filter(([g])=>settings.fav.includes(g.id));else if(region!=="전체")items=items.filter(([g])=>g.region===region);
+ if(q)items=items.filter(([g])=>[g.name,g.region,g.code,g.know.join(" "),g.food.map(f=>f[0]).join(" "),(g.sights||[]).map(x=>x.name).join(" ")].join(" ").toLowerCase().includes(q));
+ const hidden=items.filter(([g,j])=>!j.match&&!ground(g)).length;items=items.filter(([g,j])=>j.match||ground(g));
+ const sk=settings.sort||"deal";
+ items.sort((a,b)=>{const A=a[1],B=b[1];let ka,kb;
+  if(sk==="cheap"){ka=A.won??1e12;kb=B.won??1e12}
+  else if(sk==="near"){ka=flyMin(a[0])??1e9;kb=flyMin(b[0])??1e9}
+  else{ka=A.vsSeason==null?1e9:A.odd?1e8+A.vsSeason:A.vsSeason;kb=B.vsSeason==null?1e9:B.odd?1e8+B.vsSeason:B.vsSeason}
+  return ka-kb||a[0].name.localeCompare(b[0].name,"ko")});
+ $("#count").textContent=`${items.length}곳`+(q?" · 검색 결과":"")+(hidden?` · ${settings.stops==="direct"?"직항이":"경유가"} 아닌 ${hidden}곳 숨김`:"");
+ $("#list").innerHTML=items.length?items.map(([g,j])=>{const b=j.blk,has=b&&j.price!=null;
+  const right=ground(g)?`<small>${g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"} ${esc(flyTxt(g))}</small>`:has?`<b>${esc(won(j.price,b.currency))}</b><span class="off${j.deal?" deal":""}">${esc(offTxt(j))}</span>`:`<small>${j.past?"찾아 둔 날짜가 지났어요":j.blk&&j.blk.wait?"찾는 중…":j.blk&&j.blk.nodate?"고른 조건엔 값이 없어요":"값 없음"}</small>`;
+  const tr=has?trend(b):null;const meta=has?[esc(fmtDates(b)),j.d?j.d.nights+"박":"",b.stops?esc(stopShort(b.stops)):"",tr?`<span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(won(Math.abs(tr.diff),b.currency))}</span>`:""].filter(Boolean).join(" · "):"";
+  const tags=j.odd?'<span class="tag pk">일정이 너무 짧거나 길어요</span>':"";
+  return`<button class="card${has||ground(g)?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 열고 ♡ 찜하기를 눌러 보세요.":(region==="특가만"?"지금은 특가가 없어요. 새 특가가 뜨면 알려 드릴게요.":"맞는 여행지가 없어요."+(filtersOn()?" 위의 📅 버튼에서 조건을 넓혀 보세요.":""))}</p>`}
+function scopeTheme(){const d=settings.scope==="domestic";document.documentElement.dataset.scope=d?"domestic":"abroad";document.querySelectorAll("meta[name=theme-color]").forEach(m=>{m.content=/dark/.test(m.media)?(d?"#17514f":"#223e80"):(d?"#0d8a85":"#2a62d6")})}
+function all(){scopeTheme();tools();chips();if(!G.length)return;loadDates();head();list();condRes()}
+let lastFocus=null;
+function open(html){if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;try{history.pushState({sheet:1},"")}catch(e){}}$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open");$(".panel").scrollTop=0;document.body.style.overflow="hidden";const m=document.querySelector("main");if(m)m.inert=true;const x=$("#sheet .x");x&&x.focus()}
+function hide(){tripSel=null;$("#sheet").classList.remove("open");setTimeout(()=>{if(!$("#sheet").classList.contains("open"))$("#sheetBody").innerHTML=""},400);document.body.style.overflow="";const m=document.querySelector("main");if(m)m.inert=false;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function close(){if(!$("#sheet").classList.contains("open"))return;if(history.state&&history.state.sheet){try{history.back();return}catch(e){}}hide()}
+window.addEventListener("popstate",()=>{if($("#sheet").classList.contains("open"))hide()});
+function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if(b&&/^[A-Z]{3}$/.test(b.code||""))return b.code}for(const k of["econ","jeju","biz"]){const u=routes[id]&&routes[id][k]&&routes[id][k].url;const m=u&&String(u).match(/-([A-Z]{3})(?:[^A-Z]|$)/g);if(m){const last=m[m.length-1].match(/[A-Z]{3}/)[0];if(last!=="SEL"&&last!=="CJU")return last}}const g=GI[id];const m=g&&g.code.match(/([A-Z]{3})\s*$/);return m?m[1]:null}
+function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
+ return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"&&!(GI[id]&&GI[id].region==="국내")?"/business":""}`}
+function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
+ if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${b&&b.wait?"고른 조건으로 찾는 중이에요.":b&&b.nodate?(settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":"고른 조건엔 찾아 둔 값이 없어요. 아래에서 다른 달을 눌러 보세요."):j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
+ const tr=trend(b);return`<div class="sec"><h3>${title}</h3><div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(fmtDates(b))}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${tr?`<p class="how"><span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(tr.from)}보다 ${esc(won(Math.abs(tr.diff),b.currency))} ${tr.diff<0?"내렸어요":"올랐어요"}</span></p>`:""}${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
+ <div class="grid"><div class="box${j.deal?" hi":""}"><span>${tripSel?"이 날짜 왕복":"최근 최저 왕복"}</span><b>${esc(won(b.price,b.currency))}</b><span>${esc(offTxt(j))}</span></div>
+ <div class="box"><span>이 시기 보통 값</span><b>${esc(won(j.s.usual,b.currency))}</b><span>${esc(j.s.label||"")}</span></div></div>
+ 
+ ${j.odd?`<p class="note">${j.d.nights}박 일정이라 특가로 치지 않았어요.</p>`:""}${!j.match?`<p class="note">고른 직항·경유 조건과 다른 값이에요.</p>`:""}${j.match&&!matchDates(j.d)?`<p class="note">고른 날짜 밖의 값이라 특가로 치지 않았어요.</p>`:""}
+ ${searchBtns(id,o,c,j.d,b)}<p class="src" style="margin-top:8px">${b.source==="tp"&&b.priceAt?"가격 자료 "+esc(md(b.priceAt))+" 기준":b.pageUpdated?"가격 자료 "+esc(md(b.pageUpdated)||b.pageUpdated)+" 기준":""}</p></div>`}
+function searchBtns(id,o,c,d,b){const s=searchUrl(id,o,c,d),own=settings.dateFrom&&settings.dateTo;
+ const a=[];if(s)a.push(`<a class="lnk" href="${esc(s)}" target="_blank" rel="noopener">카약에서 찾아보기 ↗</a>`);
+ return a.length?`<div class="btns">${a.join("")}</div>`:""}
+function staysBlock(id){const h=H[id];if(!h||!h.stays||!h.stays.length)return`<div class="sec"><h3>추천 숙소</h3><p class="how">아직 숙소 자료가 없어요.</p></div>`;
+ const asOf=/^\d{4}-\d{2}-\d{2}/.test(h.asOf||"")?(+h.asOf.slice(0,4))+"년 "+(+h.asOf.slice(5,7))+"월 "+(+h.asOf.slice(8,10))+"일":"";const old=!asOf||Date.now()-Date.parse(h.asOf.slice(0,10))>30*864e5;
+ return`<div class="sec"><h3>${old?"참고 숙소 (지난 가격)":"추천 특가 숙소"}</h3>${old?`<p class="note">${asOf?asOf+"에 본 값이라 ":""}지금 값과 다를 수 있어요. 위치와 평점을 보는 용도로 써 주세요.</p>`:""}<div class="stays">${h.stays.map(s=>`<div class="stay"><span class="sn">${esc(s.name)}</span><span class="sa">${esc(s.type||"")}${s.type&&s.area?" · ":""}${esc(String(s.area||"").replace(/\s*\([^)]*\)/g,""))}</span><span class="sp"><b>${esc(won(s.price,"KRW"))}</b><small>1박</small>${s.rating!=null?`<small>평점 ${esc(s.rating)}${s.ratingScale?"/"+esc(s.ratingScale):""}</small>`:""}${s.reviews?`<small>후기 ${esc(Number(s.reviews).toLocaleString("ko-KR"))}개</small>`:""}</span>${okUrl(s.url)?`<a class="sl" href="${esc(s.url)}" target="_blank" rel="noopener">숙소 예약 ↗</a>`:""}</div>`).join("")}</div>
+ <p class="how" style="margin-top:10px">호텔스컴바인에 ${asOf?asOf+" 기준으로 ":""}표시된 1박 요금이에요. 세금 포함 여부는 표시되지 않았고, 날짜에 따라 달라요.</p>${okUrl(h.page)?`<div class="btns"><a class="lnk ghost" href="${esc(h.page)}" target="_blank" rel="noopener">이 도시 숙소 더 보기</a></div>`:""}</div>`}
+const hasStays=id=>!!(H[id]&&H[id].stays&&H[id].stays.length);
+function favBtn(id){const on=settings.fav.includes(id);return`<button data-fav="${esc(id)}" aria-pressed="${on}">${on?"♥ 찜했어요":"♡ 찜하기"}</button>`}
+function cheapStay(id){const h=H[id];const v=(h&&h.stays||[]).map(s=>+s.price).filter(n=>n>0);return v.length?{price:Math.min(...v),old:!h.asOf||Date.now()-Date.parse(String(h.asOf).slice(0,10))>30*864e5}:null}
+function budget(id){const j=judge(id),n=settings.people,st=cheapStay(id);
+ const ppl=`<div class="ppl" role="group" aria-label="인원">${[1,2,3,4].map(k=>`<button data-ppl="${k}" aria-pressed="${k===n}">${k}명</button>`).join("")}</div>`;
+ if(j.won==null||!j.d)return`<div class="sec"><h3>여행 예산</h3>${ppl}<p class="how">이 좌석의 항공권 값과 날짜가 있어야 계산할 수 있어요.</p></div>`;
+ const nt=j.d.nights,rooms=Math.ceil(n/2),fl=j.won*n,ho=st?st.price*nt*rooms:null,r=v=>(j.blk.currency==="KRW"&&v===fl?"":"약 ")+(Math.round(v/1000)*1000).toLocaleString("ko-KR")+"원";
+ return`<div class="sec"><h3>여행 예산</h3>${ppl}<div class="bud"><span>항공권 ${n}명 (왕복)</span><b>${r(fl)}</b>${ho!=null?`<span>숙소 ${nt}박 · 방 ${rooms}개</span><b>${r(ho)}</b><span class="tot">합계</span><b class="tot">${r(fl+ho)}</b>`:`<span>숙소</span><b>자료 없음</b>`}</div>
+ <p class="how" style="margin-top:8px">${st?"아래 숙소 가운데 가장 싼 곳을 2명에 방 1개로 잡았어요."+(st.old?" 숙소 값은 지난 가격이라 지금과 다를 수 있어요.":"")+" ":""}식비·교통비는 빠져 있어요.</p></div>`}
+async function share(id){const g=GI[id],j=judge(id),u=searchUrl(id,origin,cabin,j.d),app=location.origin+location.pathname;
+ const text=ground(g)?`${g.name} · ${g.code}, ${g.flight} · CH 어디 갈까`:`${g.name} 왕복 ${j.won!=null?won(j.price,j.blk.currency):"값 없음"}${j.blk&&j.blk.dates?" ("+j.blk.dates+")":""} · CH 어디 갈까`;
+ try{if(navigator.share){await navigator.share({title:g.name+(ground(g)?" 가는 법":" 항공권"),text:text+(u?"\n항공권: "+u:""),url:app});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(text+(u?"\n항공권: "+u:"")+"\n앱: "+app);($("#shmsg")||{}).textContent="복사했어요. 카톡 등에 붙여 넣으면 돼요."}catch(e){($("#shmsg")||{}).textContent=text}}
+// 언제 가면 싸요: 달마다 가장 싼 값 막대와, 고른 달의 싼 날짜 목록
+let calM="",calL="",calId="";
+const calKey=()=>!(GI[calId]&&GI[calId].region==="국내")&&origin==="jeju"?"j":"s";
+function calDraw(){const el=$("#cal"),id=calId;if(!el)return;const dm=GI[id].region==="국내",all_=dtRows(id,calKey()),sec=$("#j-cal");if(!all_.length){sec&&sec.remove();const jb=$('[data-jump="j-cal"]');jb&&jb.remove();return}
+ const R=all_.filter(r=>lenOk(r.n,calL,dm)),cur=all_[0].cur,t=new Date(),ms=Array.from({length:12},(_,i)=>{const d=new Date(t.getFullYear(),t.getMonth()+i,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)}),lo={};
+ for(const r of R){const m=r.da.slice(0,7);if(ms.includes(m)&&(lo[m]==null||r.p<lo[m]))lo[m]=r.p}
+ const has=ms.filter(m=>lo[m]!=null),seg=`<div class="lseg" style="display:flex" role="group" aria-label="여행 길이">${["","s","m","l"].map(k=>`<button style="flex:1;padding:0 4px" data-cl="${k}" aria-pressed="${calL===k}">${k?(k==="l"?"9박~":lenTxt(k,dm)):"전체"}</button>`).join("")}</div>`;
+ if(!has.length){el.innerHTML=seg+'<p class="how" style="margin-top:10px">이 길이로 찾아 둔 값이 없어요. 다른 길이를 눌러 보세요.</p>';return}
+ const mn=has.reduce((a,b)=>lo[b]<lo[a]?b:a),mx=Math.max(...has.map(m=>lo[m]));if(!has.includes(calM))calM=mn;
+ const T=R.filter(r=>r.da.slice(0,7)===calM).sort((a,b)=>a.p-b.p||(a.da<b.da?-1:1)).slice(0,6),mo=m=>(+m.slice(5,7))+"월";
+ el.innerHTML=seg+`<p style="margin:12px 0 0">${has.length>1?`<b>${mo(mn)}</b>에 떠나는 게 가장 싸요. ${esc(won(lo[mn],cur))}부터예요.`:`${mo(mn)} 값만 있어요. ${esc(won(lo[mn],cur))}부터예요.`}</p>
+ <div class="cal" role="group" aria-label="달마다 가장 싼 값">${ms.map(m=>lo[m]==null?`<button disabled aria-label="${mo(m)} 값 없음"><span>${+m.slice(5,7)}월</span></button>`:`<button class="${m===mn?"lo":""}" data-cm="${m}" aria-pressed="${m===calM}" aria-label="${mo(m)} 최저 ${esc(won(lo[m],cur))}" title="${mo(m)} ${esc(won(lo[m],cur))}"><i style="height:${Math.max(4,Math.round(lo[m]/mx*98))}px"></i><span>${+m.slice(5,7)}월</span></button>`).join("")}</div>
+ <h4>${mo(calM)}에 싼 날짜</h4><div class="trips">${T.map(r=>`<button data-trip="${r.da}_${r.db}" aria-pressed="${!!tripSel&&tripSel.key===r.da+"_"+r.db}"><span>${esc(fmtDates(r))}<small>${r.n}박 · ${r.st===0?"직항":r.st==null?"":"경유 "+r.st+"회"}${r.air?" · "+esc(r.air):""}</small></span><b>${esc(won(r.p,cur))}</b></button>`).join("")}</div>
+ <p class="how" style="margin-top:8px">날짜를 누르면 위의 항공권과 예산이 그 날짜로 바뀌어요. 최근에 검색된 값만 모아서 빈 달이 있어요.</p>`}
+function calPick(key){const r=dtRows(calId,calKey()).find(r=>r.da+"_"+r.db===key),b=routes[calId]&&routes[calId][calKey()==="j"?"jeju":"econ"];if(!r||!b)return;tripSel={id:calId,key,blk:rowBlk(b,r)};
+ const f=$("#fbox"),bu=$("#budget");if(f)f.innerHTML=flightBlock(calId,f.dataset.t,origin,cabin);if(bu)bu.innerHTML=budget(calId);document.querySelectorAll("[data-trip]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.trip===key));
+ if(f)f.scrollIntoView({behavior:calm()?"auto":"smooth",block:"start"})}
+function detail(id){const g=GI[id];if(!g)return;tripSel=null;calId=id;calL=settings.len;calM=settings.mon||String((blockOf(id,origin,cabin)||{}).da||"").slice(0,7);const calOn=!ground(g)&&cabin!=="biz"&&!!(routes[id]&&routes[id][calKey()==="j"?"jeju":"econ"]);
+ const dom=g.region==="국내";const cur=dom?"항공권 (김포 출발)":cabin==="biz"?"비즈니스석 (서울 출발)":origin==="jeju"?"제주 출발 일반석":"서울 출발 일반석";const others=[["seoul","econ","서울 출발 일반석"],["seoul","biz","비즈니스석 (서울 출발)"],["jeju","econ","제주 출발 일반석"]].filter(x=>x[2]!==cur&&!(dom&&x[1]==="biz")&&!(id==="jejudo"&&x[0]==="jeju"));
+ const go=waysSec(g),mapOk=!!(GEO&&GEO.pts[id]);
+ const flyP=`<div id="j-fly">${ground(g)?go:`<div id="fbox" data-t="${esc(cur)}">${flightBlock(id,cur,origin,cabin)}</div>`+(calOn?`<div class="sec" id="j-cal"><h3>언제 가면 싸요</h3><div id="cal"><p class="how">날짜별 값을 불러오는 중이에요.</p></div></div>`:"")+(dom?go:"")}</div>${ground(g)||judge(id).won==null?"":`<div id="budget">${budget(id)}</div>`}`;
+ const stayP=hasStays(id)?`<div id="j-stay">${staysBlock(id)}</div>`:(g.stay||[]).length?`<div class="sec" id="j-stay"><h3>숙소는 어디에 잡을까</h3><div class="foods">${g.stay.map(f=>`<div class="food"><span class="fn">${esc(f[0])}</span><span>${esc(f[1])}</span></div>`).join("")}</div></div>`:"";
+ const todoP=(g.todo||[]).length?`<div class="sec" id="j-todo"><h3>해 볼 것</h3><ul>${g.todo.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"";
+ const traitP=`<div class="sec"><h3>어떤 곳이에요</h3><ul>${g.traits.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;
+ const foodP=`<div class="sec" id="j-food"><h3>꼭 먹어 볼 것</h3><div class="foods">${g.food.map(f=>`<div class="food"><span class="fn">${esc(f[0])}</span><span>${esc(f[1])}</span></div>`).join("")}</div></div>`;
+ const sightP=`<div class="sec" id="j-sight"><h3>${dom?"볼 것":"가 볼 만한 곳"}</h3>${(g.sights||[]).length?`<div class="sights">${g.sights.map((x,i)=>`<div class="sight"><b><span class="no" aria-hidden="true">${ykIcon(x)}</span>${esc(x.name)}${x.area?`<span class="sa">${esc(x.area)}</span>`:""}</b><p>${esc(x.desc)}</p></div>`).join("")}</div>`:'<p class="how">아직 명소 정보가 없어요.</p>'}</div>`;
+ const mapP=mapOk?`<div class="sec" id="j-map"><h3>지도</h3><div class="gwrap"><canvas id="pmap" class="globe" role="img" aria-label="${esc(g.name)} 지도"></canvas><div class="zoom"><button id="pin" aria-label="확대">+</button><button id="pout" aria-label="축소">−</button></div></div><p class="how">점은 ${ground(g)?"역·터미널":"공항"} 자리예요. 손가락으로 움직이고 벌리면 확대돼요. 지도 © OpenStreetMap 기여자</p></div>
+ <div class="sec" id="j-yak"><h3>${esc(g.name)} 약도</h3><div class="gwrap"><canvas id="ymap" class="globe" role="img" aria-label="${esc(g.name)} 그림 약도"></canvas><div class="zoom"><button id="yhome" aria-label="약도 처음 화면으로">⌂</button><button id="yin" aria-label="약도 확대">+</button><button id="yout" aria-label="약도 축소">−</button></div></div><div class="chips" id="ychips" aria-label="주요 위치로 이동"></div><p class="how" id="ymsg" role="status">약도를 준비하고 있어요.</p></div>`:"";
+ open(`<div class="sh"><div><h2 id="sheetTitle">${esc(g.name)}</h2><p class="sub">${esc(g.region)} · ${esc(g.code)}</p><p class="sub">${ground(g)?(g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"):"✈"} ${esc(g.flight)}</p><p class="sub">추천 시기: ${esc(g.season)}</p><div class="acts">${favBtn(id)}<button data-share="${esc(id)}">공유하기</button></div><span id="shmsg" role="status" class="how"></span></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <nav class="jump" aria-label="바로가기">${dom?`<button data-jump="j-sight">볼 것</button>${mapOk?'<button data-jump="j-map">지도</button><button data-jump="j-yak">약도</button>':""}${(g.todo||[]).length?'<button data-jump="j-todo">할 것</button>':""}${(g.stay||[]).length?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-fly">가는 법</button>${calOn?'<button data-jump="j-cal">싼 날짜</button>':""}`:`<button data-jump="j-fly">${ground(g)?"가는 법":"항공권"}</button>${calOn?'<button data-jump="j-cal">싼 날짜</button>':""}${hasStays(id)?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-sight">명소</button>${mapOk?'<button data-jump="j-map">지도</button><button data-jump="j-yak">약도</button>':""}`}<button data-jump="j-know">알아 둘 것</button></nav>
+ ${dom?sightP+mapP+todoP+stayP+foodP+traitP+flyP:flyP+stayP+traitP+foodP+sightP+mapP}
+ <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="src" style="margin-top:10px">2026년 12월 기준 정보예요.</p></div>`);placeMap(id);if(calOn)getDates().then(()=>{if(calId===id)calDraw()}).catch(()=>{const c=$("#cal");if(c&&calId===id)c.innerHTML='<p class="how">날짜별 값을 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
+// 여행지 자세히 보기 안의 작은 실제 지도
+// 여행지 약도: 명소 자리·사진·숨은 스팟은 미리 모아 둔 yakdo.json에서 바로 꺼내 쓴다(그때그때 검색하지 않음). 바탕은 글자 없는 회색 지도(Esri)를 종이색으로 물들여 그림처럼 보이게 한다.
+const YKIMG=new Map();let YKD=null,YKDP=null;
+try{Object.keys(localStorage).filter(k=>/^yakdo\d:/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}
+const kmOf=(a,b)=>Math.hypot((a[0]-b[0])*111*Math.cos(a[1]*Math.PI/180),(a[1]-b[1])*111);
+function yakdoAll(){if(YKD)return Promise.resolve(YKD);if(!YKDP)YKDP=fetch("yakdo.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>YKD=j).catch(e=>{YKDP=null;throw e});return YKDP}
+const ykUrl=f=>f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(String(f).replace(/ /g,"_"))+"?width=120":"";
+// 한 곳의 약도 자료: 가운데, 명소 [번호,경도,위도,사진], 숨은 스팟 [이름,경도,위도,사진]. 시내에서 45km 넘게 떨어진 명소는 뺀다.
+function yakdoData(id){return yakdoAll().then(all=>{const r=all[id],a=GEO.pts[id];const ctr=r&&r.c||a;const d={ctr,pts:(r&&r.s||[]).filter(x=>kmOf([x[1],x[2]],ctr)<=45).map(x=>[x[0],x[1],x[2],ykUrl(x[3])]),hid:(r&&r.h||[]).map(x=>[x[0],x[1],x[2],ykUrl(x[3])]),x:(r&&r.x||[]).map(x=>[x[0],x[1],x[2],ykUrl(x[3]),x[4]||"📍"])};ykFit(d);return d})}
+function ykFit(d){const xs=[d.ctr[0],...d.pts.map(x=>x[1])],ys=[d.ctr[1],...d.pts.map(x=>x[2])];let w=Math.min(...xs),e=Math.max(...xs),s=Math.min(...ys),n=Math.max(...ys);
+ const cx=(w+e)/2,cy=(s+n)/2,hx=Math.min(.4,Math.max(.03,(e-w)/2*1.18+.01)),hy=Math.min(.3,Math.max(.024,(n-s)/2*1.18+.008));d.bb=[cx-hx,cy-hy,cx+hx,cy+hy]}
+const YKI=[[/공항/,"✈️"],[/포장마차|노점|야타이/,"🍢"],[/판다/,"🐼"],[/병마용/,"🗿"],[/런던아이|관람차|아이$/,"🎡"],[/분수/,"⛲"],[/오페라|극장|공연장/,"🎭"],[/천문대/,"🔭"],[/열차|트램/,"🚃"],[/워크$|스카이워크/,"🎢"],[/소피아|테케/,"🕌"],[/십자가/,"⛪"],[/장성|성벽/,"🏯"],[/피크|마운트|캐니언|동굴/,"⛰️"],[/곶$|정동진|일출|해돋이/,"🌅"],[/댐$|두장옌/,"🏞️"],[/니들/,"🗼"],[/하우스|의 집|생가/,"🏠"],[/박물원|의사당|우체국|동궁|월지|전$|빠뚜싸이|개선문/,"🏛️"],[/운하|와이탄|강변|수변/,"🌊"],[/지$|데라|사원/,"🛕"],[/정$|팔대관/,"🏯"],[/타워|탑$|tower|스카이트리|전망대|케이블카|스카이/i,"🗼"],[/성당|교회|채플|사그라다|대성당|바실리카|수도원/,"⛪"],[/천수각|성$|城/,"🏯"],[/신사|도리이|이나리/,"⛩️"],[/모스크|자미/,"🕌"],
+ [/사원|사찰|암자|암$|사$|왓 |파고다|불탑|불상|대불/,"🛕"],[/박물관|미술관|갤러리|뮤지엄|기념관/,"🏛️"],[/궁$|궁전|왕궁|궁 |신전|유적|콜로세움|서원|향교|릉|능$|성곽|첨성대|요새/,"🏛️"],[/대교|다리|브리지|교$/,"🌉"],
+ [/해변|해수욕장|비치|해안|바닷가/,"🏖️"],[/폭포|호수|계곡|호$/,"🏞️"],[/온천/,"♨️"],[/화산/,"🌋"],[/오름|산$|봉$|봉우리|언덕|고원/,"⛰️"],[/섬|도$/,"🏝️"],[/동물원|아쿠아|수족관/,"🐠"],
+ [/테마파크|유니버설|디즈니|랜드$|놀이/,"🎡"],[/시장|마켓|야시장|골목|쇼핑|상점가|몰$|백화점/,"🛍️"],[/거리|길$|로$|스트리트/,"🚶"],[/항구|항$|포구|부두|마리나/,"⛵"],[/마을|한옥|가옥/,"🏘️"],[/공원|정원|숲|가든|식물원/,"🌳"],
+ [/광장/,"⛲"],[/동상|석상|모아이|상$/,"🗿"],[/역$|터미널/,"🚉"]];
+function ykIcon(s){const n=(s&&s.name)||"",d=(s&&s.desc)||"";for(const[r,e]of YKI)if(r.test(n))return e;for(const[r,e]of YKI)if(r.test(d))return e;return "📍"}
+function ykPal(){return isDark()?{paper:"#20242c",veil:"rgba(28,32,40,.12)",water:"#3f6d8f",water2:"#2f5571",road:"#f3e6c4",roadEdge:"#8a6a43",road1:"#f2c66d",rail:"#9aa3b2",railTie:"#20242c",stick:"#f4f1ea",shadow:"rgba(0,0,0,.55)",lab:"#f4f1ea",labInk:"#1d2028",hid:"#2c3340",hidInk:"#f4f1ea",
+ st:["#3a4a6b","#3d5a4c","#5c4136","#4d3f5f","#5a5131"]}:{paper:"#f8f3e6",veil:"#fff4e0",water:"#a8d3ef",water2:"#7fb6dc",road:"#fffaf0",roadEdge:"#c49a62",road1:"#ffd77e",rail:"#6b7280",railTie:"#fffaf0",stick:"#ffffff",shadow:"rgba(60,45,20,.32)",lab:"#ffffff",labInk:"#2a2f3b",hid:"#fff4d6",hidInk:"#5a4214",
+ st:["#dfe9fb","#dcf1e6","#fde4d8","#ece1f7","#fbf1cf"]}}
+// 사진은 한 번 받으면 다시 안 받는다. 다 받으면 약도를 다시 그린다.
+const YKTRY=new Map();
+function ykPic(u,redraw){if(!u)return null;let im=YKIMG.get(u);if(!im){im=new Image();im.decoding="async";im.cbs=new Set();im.onload=()=>{const c=im.cbs;im.cbs=null;c&&c.forEach(f=>f())};im.onerror=()=>{im.bad=1;const c=im.cbs;im.cbs=null;const t=(YKTRY.get(u)||0)+1;YKTRY.set(u,t);if(t<3)setTimeout(()=>{if(YKIMG.get(u)===im)YKIMG.delete(u);c&&c.forEach(f=>f())},4000*t)};im.src=u;YKIMG.set(u,im);
+  if(YKIMG.size>80){const k=YKIMG.keys().next().value;YKIMG.delete(k)}}
+ if(im.complete&&im.naturalWidth)return im;if(!im.bad&&im.cbs)im.cbs.add(redraw);return null}
+function yakdo(id){const cv=$("#ymap"),msg=$("#ymsg"),g=GI[id],a=GEO&&GEO.pts[id];if(!cv||!a)return;const P=pal(),Y=ykPal(),dpr=Math.min(2,window.devicePixelRatio||1),
+ W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*1.1);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
+ const MIN=256*2**6/(2*Math.PI),MAX=256*2**16/(2*Math.PI);let sx=256*2**11/(2*Math.PI),sx0=sx,lc=a[0]*Math.PI/180,pc=mercY(a[1]),fl=lc,fp=pc,rq=0,D=null,touched=false;const ZT=/[?&]zt=1/.test(location.search);
+ const O=()=>[W/2-sx*lc,H/2+sx*pc],X=(lon,ox)=>ox+sx*lon*Math.PI/180,Yp=(lat,oy)=>oy-sx*mercY(lat),redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
+ // 처음 화면(모든 명소가 보이는 크기)을 기준으로 삼는다. 먼저 손으로 움직였어도 기준은 새로 잡는다.
+ const fit=(bb,keep)=>{const[w,s,e,n]=bb,dx=(e-w)*Math.PI/180,dy=mercY(n)-mercY(s);sx0=Math.max(MIN,Math.min(MAX,Math.min((W-80)/dx,(H-110)/dy)));fl=(w+e)/2*Math.PI/180;fp=(mercY(s)+mercY(n))/2;if(!keep){sx=sx0;lc=fl;pc=fp}},clampS=v=>Math.max(Math.max(MIN,sx0*.3),Math.min(Math.min(MAX,sx0*5),v));
+ function line(p,ox,oy){ctx.beginPath();let px=X(p[0],ox),py=Yp(p[1],oy);ctx.moveTo(px,py);for(let i=2;i<p.length;i+=2){const x=X(p[i],ox),y=Yp(p[i+1],oy);if(i+2<p.length)ctx.quadraticCurveTo(x,y,(x+X(p[i+2],ox))/2,(y+Yp(p[i+3],oy))/2);else ctx.lineTo(x,y)}ctx.stroke()}
+ const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+ const EMO="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
+ // 스티커: 흰 테두리 동그라미 안에 실제 사진(없으면 그림 글자), 아래에 한글 이름. 숨은 스팟은 작게.
+ function sticker(x,y,o,boxes,force,sc){const R=o.small?14:21,fs=o.small?11:12,mx=o.small?10:13,lab=sc>=.6;ctx.font=`700 ${fs}px system-ui,sans-serif`;const nm=(o.small?(o.mark||"✨")+" ":"")+(o.name.length>mx?o.name.slice(0,mx-1)+"…":o.name),tw=ctx.measureText(nm).width+14,bw=(lab?Math.max(2*R+8,tw):2*R+8)*sc,bh=(2*R+(lab?(o.small?22:26):8))*sc,Rs=(R+4)*sc;
+  let at=null,best=null,bo=1e9;for(const[ex,ey]of[[0,0],[0,-36],[0,36],[-48,0],[48,0],[-42,-32],[42,-32],[-42,32],[42,32],[0,-68],[0,68],[-84,0],[84,0],[-70,-56],[70,-56],[-70,56],[70,56],[0,-100],[0,100]]){const bx=Math.max(3,Math.min(W-3-bw,x+ex*sc-bw/2)),by=Math.max(3,Math.min(H-18-bh,y+ey*sc-Rs));
+   let ov=0;for(const b of boxes){const w=Math.min(bx+bw,b[0]+b[2])-Math.max(bx,b[0]),h=Math.min(by+bh,b[1]+b[3])-Math.max(by,b[1]);if(w>0&&h>0)ov+=w*h}
+   if(!ov){at=[bx+bw/2-x,by+Rs-y,bx,by];break}if(ov<bo){bo=ov;best=[bx+bw/2-x,by+Rs-y,bx,by]}}
+  if(!at){if(!force)return false;at=best||[0,0,x-bw/2,y-Rs]}const[dx,dy,bx,by]=at;boxes.push([bx,by,bw,bh]);const cx=x+dx,cy=y+dy;
+  if(Math.abs(dx)+Math.abs(dy)>2){ctx.strokeStyle=Y.roadEdge;ctx.lineWidth=1.6*sc;ctx.setLineDash([3*sc,3*sc]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,3.5*sc,0,7);ctx.fillStyle=Y.roadEdge;ctx.fill()}
+  ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);
+  ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=7*sc;ctx.shadowOffsetY=3*sc;ctx.beginPath();ctx.arc(0,0,R+3,0,7);ctx.fillStyle=Y.stick;ctx.fill();ctx.restore();
+  const im=ykPic(o.img,redraw);ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.clip();
+  if(im){const s=Math.max(2*R/im.naturalWidth,2*R/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;ctx.drawImage(im,-iw/2,-ih/2,iw,ih)}
+  else{ctx.fillStyle=o.tint;ctx.fillRect(-R,-R,2*R,2*R);ctx.font=`${o.small?15:22}px ${EMO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.em,0,1)}ctx.restore();
+  if(im&&!o.small&&lab){const bx2=R*.72,by2=R*.72;ctx.beginPath();ctx.arc(bx2,by2,10,0,7);ctx.fillStyle=Y.stick;ctx.fill();ctx.font=`12px ${EMO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.em,bx2,by2+1)}
+  if(lab){ctx.font=`700 ${fs}px system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";const ly=R+5,lh=o.small?17:19;ctx.save();ctx.shadowColor=Y.shadow;ctx.shadowBlur=4*sc;ctx.shadowOffsetY=sc;rr(-tw/2,ly,tw,lh,lh/2);ctx.fillStyle=o.small?Y.hid:Y.lab;ctx.fill();ctx.restore();
+  ctx.fillStyle=o.small?Y.hidInk:Y.labInk;ctx.fillText(nm,0,ly+lh/2+.5)}ctx.restore();ctx.textAlign="left";ctx.textBaseline="alphabetic";return true}
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=Y.paper;ctx.fillRect(0,0,W,H);const[ox,oy]=O();const tdp=Math.min(1.5,dpr),ts_=isDark()?"dark":"light";drawTiles(ctx,W,H,tdp,sx,ox,oy,redraw,ts_);
+  ctx.globalCompositeOperation=isDark()?"source-over":"multiply";ctx.fillStyle=Y.veil;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation="source-over";const rz=drawRoads(ctx,W,H,1,sx,ox,oy,redraw,Y,Math.round(Math.log2(2*Math.PI*sx0/256)));
+  // 처음 화면보다 멀어지면 스티커가 바로 작아지고(이름표 먼저 사라짐), 처음의 0.6배쯤 되면 모두 사라진다
+  const boxes=[],ax=X(a[0],ox),ay=Yp(a[1],oy),zk=sx/sx0,sc=zk>=1?1:Math.pow(zk,3);if(sc>=.3){
+  if(D)for(const[i,lon,lat,img]of D.pts){const s=g.sights[i]||{};sticker(X(lon,ox),Yp(lat,oy),{em:ykIcon(s),name:s.name||"",img,tint:Y.st[i%Y.st.length]},boxes,true,sc)}
+  if(ax>-20&&ax<W+20&&ay>-20&&ay<H+20)sticker(ax,ay,{em:ground(g)?"🚉":"✈️",name:ground(g)?"역·터미널":"공항",img:"",tint:Y.st[0]},boxes,false,sc);
+  if(D&&zk>=1.15){for(const[nm,lon,lat,img]of D.hid)sticker(X(lon,ox),Yp(lat,oy),{em:"✨",name:nm,img,tint:Y.hid,small:1},boxes,false,sc);for(const[nm,lon,lat,img,em]of D.x)sticker(X(lon,ox),Yp(lat,oy),{em,name:nm,img,tint:Y.hid,small:1,mark:em},boxes,false,sc)}}
+  ctx.font="600 10px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.globalAlpha=.7;ctx.fillText("지도 © Esri · OpenStreetMap  사진 위키미디어 공용",8,H-7);ctx.globalAlpha=1;if(ZT&&msg)msg.textContent=`[점검] 배율 ${zk.toFixed(2)} · 스티커 ${sc<.3?"숨김":sc.toFixed(2)+(sc>=.6?" 이름표":"")} · 작은 스티커 ${sc>=.3&&zk>=1.15?"보임":"숨김"} · 길 z${rz}`}
+ gestures(cv,{pan(dx,dy){touched=true;lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){touched=true;const ns=clampS(sx*f),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},"#yin","#yout",ZT?1.1:1.35);
+ const home=()=>{sx=sx0;lc=fl;pc=fp;redraw()},hb=$("#yhome");if(hb)hb.onclick=home;
+ // 점검용(zt=1): 휠·손가락 동작을 실제 이벤트로 흉내 내서 같은 길로 보낸다
+ if(ZT&&msg){const tb=document.createElement("div");tb.className="chips";tb.innerHTML=["wo:마우스 휠 축소","wi:마우스 휠 확대","to:터치패드 축소","tp:터치패드 두 손가락 오므리기","po:손가락 오므리기","pi:손가락 벌리기"].map(t=>{const[k,n]=t.split(":");return`<button type="button" data-t="${k}">${n}</button>`}).join("");msg.after(tb);
+  const wh=(dy,ctrl)=>{const r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent("wheel",{deltaY:dy,deltaMode:0,ctrlKey:!!ctrl,clientX:r.left+r.width/2,clientY:r.top+r.height/2,bubbles:true,cancelable:true}))};
+  const pe=(ty,id,x,y)=>{const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent(ty,{pointerId:id,pointerType:"touch",isPrimary:id===71,clientX:r.left+x,clientY:r.top+y,bubbles:true,cancelable:true}))};
+  const pin=async(a,b)=>{const r=cv.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;pe("pointerdown",71,cx-a,cy);pe("pointerdown",72,cx+a,cy);for(let i=1;i<=10;i++){const d=a+(b-a)*i/10;pe("pointermove",71,cx-d,cy);pe("pointermove",72,cx+d,cy);await new Promise(q=>setTimeout(q,30))}pe("pointerup",71,cx-b,cy);pe("pointerup",72,cx+b,cy)};
+  tb.onclick=async e=>{const t=e.target.dataset.t;if(!t)return;if(t==="wo")wh(100);else if(t==="wi")wh(-100);else if(t==="to")for(let i=0;i<10;i++){wh(6);await new Promise(q=>setTimeout(q,16))}else if(t==="tp")for(let i=0;i<6;i++){wh(3,true);await new Promise(q=>setTimeout(q,16))}else if(t==="po")await pin(90,60);else if(t==="pi")await pin(60,90)}}
+ const say=t=>{if(msg)msg.textContent=t},tot=(g.sights||[]).length;say("");draw();
+ yakdoData(id).then(d=>{if(!cv.isConnected)return;D=d;fit(d.bb,touched);redraw();
+  // 주요 위치 버튼: 누르면 그곳으로 가서 조금 크게 보여 준다. "전체"는 처음 화면.
+  const ch=$("#ychips");if(ch){ch.innerHTML="";const mk=(t,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=fn;ch.appendChild(b)};mk("⌂ 전체",home);
+   for(const[i,lon,lat]of d.pts){const s=g.sights[i];if(!s||!s.name)continue;mk(s.name,()=>{touched=true;sx=clampS(sx0*1.8);lc=lon*Math.PI/180;pc=mercY(lat);redraw()})}}
+  const miss=tot-d.pts.length,hn=d.hid.length+d.x.length;say("큰 사진 스티커는 꼭 가 볼 명소"+(hn?", 작은 스티커(숨은 스팟·다른 볼거리)는 + 로 조금 확대하면 나와요. 멀리 보면 스티커가 작아지다가 사라져요.":"예요.")+(miss>0?` 명소 ${miss}곳은 시내에서 멀어 약도 밖에 있어요.`:""))})
+  .catch(()=>say("약도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요."))}
+ function placeMap(id){const ll=GEO&&GEO.pts[id];if(!ll)return;yakdoData(id).catch(()=>{});const lazy=(cv,go)=>{if(!cv)return;if(!("IntersectionObserver" in window))return go();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"200px"});io.observe(cv)};
+ lazy($("#pmap"),()=>mapAt($("#pmap"),ll,GI[id].name,"#pin","#pout",GI[id].region==="국내"?11:10));lazy($("#ymap"),()=>yakdo(id))}
+function mapAt(cv,ll,name,zi,zo,lv){if(!cv||!ll)return;const P=pal(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(240,Math.min(560,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*.7);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");
+ const MIN=256*2**3/(2*Math.PI),MAX=256*2**18/(2*Math.PI);let sx=256*2**lv/(2*Math.PI),lc=ll[0]*Math.PI/180,pc=mercY(ll[1]),rq=0;
+ const O=()=>[W/2-sx*lc,H/2+sx*pc],redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);const[ox,oy]=O();drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw);osmNote(ctx,W,H);
+  const x=ox+sx*ll[0]*Math.PI/180,y=oy-sx*mercY(ll[1]);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle=P.deal;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=P.halo;ctx.stroke();label(ctx,P,name,x+12,y+5,"700 14px system-ui,sans-serif")}
+ gestures(cv,{pan(dx,dy){lc-=dx/sx;pc+=dy/sx;redraw()},zoom(f,cx=W/2,cy=H/2){const ns=Math.max(MIN,Math.min(MAX,sx*f)),[ox,oy]=O(),l=(cx-ox)/sx,p=(oy-cy)/sx;sx=ns;lc=l-(cx-W/2)/sx;pc=p+(cy-H/2)/sx;redraw()},tap(){}},zi,zo);
+ draw()}
+function setSheet(){
+ const inst=!standalone()&&(AUTO||deferredPrompt)?`<div class="sec"><h3>앱 설치</h3><button class="go ghost" id="openInstall">홈 화면에 설치하기</button></div>`:"";
+ const shareSec=AUTO?`<div class="sec"><h3>친구에게 앱 보내기</h3><button class="go ghost" id="shareApp">설치 안내 보내기</button><span id="samsg" role="status"></span></div>`:"";
+ open(`<div class="sh"><div><h2 id="sheetTitle">설정</h2></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <div class="sec set"><h3>특가 알림</h3><div class="lseg" role="group" aria-label="특가 알림">${[["","끄기"],["all","모든 특가"],["fav","찜한 곳만"]].map(([v,t])=>`<button data-al="${v}" aria-pressed="${settings.alert===v}">${t}</button>`).join("")}</div>
+ <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 하루 세 번쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
+ <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
+ ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
+const APP_VER="3.26",APP_DATE="2026년 12월 22일";
+// 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
+const AKEY="./__alert-cfg";
+async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
+async function saveAlert(v){await(await caches.open("flight-alert")).put(AKEY,new Response(JSON.stringify(v),{headers:{"Content-Type":"application/json"}}))}
+const routeNames=()=>Object.fromEntries(G.map(g=>[g.id,g.name]));
+async function alertSet(v){const m=t=>{const e=$("#amsg");if(e)e.textContent=t};
+ const mark=()=>document.querySelectorAll("[data-al]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.al===settings.alert));
+ if(!v){settings.alert="";persist();mark();const c=await alertCfg();if(c){c.on=false;await saveAlert(c)}
+  try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;r.periodicSync&&await r.periodicSync.unregister("deals")}catch(e){}m("알림을 껐어요.");return}
+ if(!("Notification" in window)||!("serviceWorker" in navigator)||!window.caches){m("알림을 받으려면 먼저 홈 화면에 설치해 주세요. 설정 아래 설치하기를 눌러 보세요.");return}
+ let perm=Notification.permission;if(perm!=="granted"){try{perm=await Notification.requestPermission()}catch(e){perm="denied"}}
+ if(perm!=="granted"){m("폰 설정 → 알림 → 'CH 어디 갈까'에서 알림을 켜 주세요.");return}
+ const old=await alertCfg(),seen=new Set(old&&old.seen||[]);deals.forEach(d=>d&&d.key&&seen.add(d.key));
+ settings.alert=v;persist();mark();await saveAlert({on:true,pct:settings.pct,scope:v,fav:settings.fav,names:routeNames(),seen:[...seen].slice(-500)});
+ try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;
+  if(r.periodicSync){let ok=true;try{const st=await navigator.permissions.query({name:"periodic-background-sync"});ok=st.state==="granted"}catch(e){}if(ok)await r.periodicSync.register("deals",{minInterval:12*3600e3}).catch(()=>{})}
+  await r.showNotification("특가 알림이 켜졌어요",{body:v==="fav"?"찜한 곳에 새 특가가 뜨면 알려 드릴게요.":"새 특가가 뜨면 알려 드릴게요.",icon:"icon-192.png",tag:"deals-on"})}catch(e){}
+ m(v==="fav"?"찜한 곳 특가 알림을 켰어요.":"모든 특가 알림을 켰어요.")}
+let lastAC=0;
+async function alertCheck(force){if(!G.length||(!force&&Date.now()-lastAC<18e5))return;lastAC=Date.now();if(!settings.alert||!("serviceWorker" in navigator)||!window.caches)return;if(window.Notification&&Notification.permission!=="granted")return;
+ const c=await alertCfg();if(!c||!c.on)return;c.scope=settings.alert;c.pct=settings.pct;c.fav=settings.fav;c.names=routeNames();await saveAlert(c);
+ try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;r.active&&r.active.postMessage("check-deals")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alertCheck()});
+function condSheet(){const today=iso(new Date()),pb=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
+ const seat=dom()?"":`<div class="sec set"><h3>좌석</h3><div class="lseg" role="group" aria-label="좌석">${pb("c","econ","일반석",cabin==="econ")}${pb("c","biz","비즈니스석",cabin==="biz")}</div><p class="how" style="margin-top:8px">비즈니스석은 서울 출발만 있고, 고른 달·날짜와 상관없이 가장 싼 날 값을 보여 줘요.</p></div>`;
+ const stops=dom()?"":`<div class="sec set"><h3>직항·경유</h3><div class="lseg" role="group" aria-label="직항 경유">${pb("s","all","모두",settings.stops==="all")}${pb("s","direct","직항만",settings.stops==="direct")}</div></div>`;
+ const t=new Date(),ms=Array.from({length:12},(_,i)=>{const d=new Date(t.getFullYear(),t.getMonth()+i,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)}),ch=(k,v,x,on)=>`<button class="chip" data-${k}="${v}" aria-pressed="${on}">${x}</button>`;
+ open(`<div class="sh"><div><h2 id="sheetTitle">언제 갈까</h2><p class="sub">고르면 바로 반영돼요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <div class="sec set"><h3>대충 정했다면</h3><p class="how">떠나는 달</p><div class="wrapc" role="group" aria-label="떠나는 달">${ch("mon","","언제든",!settings.mon)}${ms.map(m=>ch("mon",m,monTxt(m),settings.mon===m)).join("")}</div>
+ <p class="how">여행 길이</p><div class="wrapc" role="group" aria-label="여행 길이">${ch("len","","상관없어요",!settings.len)}${["s","m","l"].map(k=>ch("len",k,lenTxt(k,dom()),settings.len===k)).join("")}</div>
+ <p id="condRes" role="status" style="margin:0"></p><button class="go" data-close>여행지 보기</button></div>
+ <div class="sec set"><h3>날짜가 정해졌다면</h3><div class="dl"><label>가는 날<input type="date" id="df" min="${today}" value="${esc(settings.dateFrom)}"></label><label>오는 날<input type="date" id="dt" min="${esc(settings.dateFrom||today)}" value="${esc(settings.dateTo)}"></label></div>
+ <p class="how" style="margin-top:10px">두 날짜를 고르면 그 날짜 왕복 값을 보여 줘요. 딱 맞는 값이 없으면 앞뒤 3일 중 가장 가까운 날로 보여 줘요.</p><span id="msg" role="status"></span></div>${seat}${stops}
+ <button class="go ghost" id="clearDates">고른 조건 모두 지우기</button>`);condRes()}
+// 지금 조건에 값이 있는 곳 수와 가장 싼 곳을 바로 알려 준다
+function condRes(){const e=$("#condRes");if(!e)return;if(needDT()&&dtState!==2){e.textContent="찾는 중이에요…";return}
+ const v=G.filter(g=>inScope(g)&&!ground(g)).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.price!=null&&j.match&&j.won!=null).sort((a,b)=>a[1].won-b[1].won);
+ e.innerHTML=v.length?`값이 있는 곳 <b>${v.length}곳</b>, 가장 싼 곳은 <b>${esc(v[0][0].name)} ${esc(won(v[0][1].price,v[0][1].blk.currency))}</b>이에요.`:"이 조건으로 찾아 둔 값이 없어요. 달이나 길이를 넓혀 보세요."}
+let GEO=null;
+fetch("geo.json").then(r=>r.json()).then(d=>{GEO=d}).catch(()=>{});
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
+const pal=()=>isDark()?{sea:"#15284a",land:"#3b4252",near:"#283247",edge:"#56627a",dot:settings.scope==="domestic"?"#6fdcd0":"#86aeff",deal:"#ff9f80",good:"#63d6aa",ink:"#e0e4ec",sel:"#ffd36b",halo:"#14171e"}:{sea:"#a9d4f5",land:"#f4efdf",near:"#e1ebf3",edge:"#93a4bb",dot:settings.scope==="domestic"?"#0b7f86":"#2a62d6",deal:"#c2411b",good:"#13805c",ink:"#222a3a",sel:"#c2411b",halo:"#fdfdfe"};
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pickCard(id,note){const g=GI[id];if(!g)return"";const j=judge(id);
+ const line=ground(g)?`🚆 ${esc(g.flight)}`:j.price!=null?`<b>${esc(won(j.price,j.blk.currency))}</b> · ${esc(offTxt(j))}${j.blk.dates?" · "+esc(fmtDates(j.blk)):""}`:"항공권 값 없음";
+ return`<div class="sec pick"><span class="plabel">${esc(note)}</span><h3>${esc(g.name)}</h3><p class="how">${esc(g.region)}${!ground(g)&&flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):""} · 추천 시기 ${esc(g.season)}</p>${ground(g)?"":`<p class="pp">${line}</p>`}${g.ways?`<p class="plabel" style="margin-top:10px">서울에서 가는 방법</p>${waysHTML(g)}`:""}<div class="btns"><button class="lnk" data-open="${esc(id)}">자세히 보기</button>${g.ways?bookBtns(g).replace(/^<div class="btns">|<\/div>$/g,""):""}</div></div>`}
+function canvasOf(h){const cv=$("#globe"),dpr=Math.min(1.5,window.devicePixelRatio||1),W=Math.max(240,Math.min(400,(cv.parentElement&&cv.parentElement.clientWidth)||340)),H=Math.round(W*h);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{cv,ctx,W,H}}
+function globeSheet(){const d=dom();
+ if(!window.d3||!GEO){open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도":"지구본"}</h2><p class="sub" id="geomsg">지도를 불러오는 중이에요…</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);
+  fetch("geo.json").then(r=>r.json()).then(x=>{GEO=x;if($("#geomsg"))globeSheet()}).catch(()=>{const m=$("#geomsg");if(m)m.textContent="지도를 못 불러왔어요. 인터넷 연결을 확인하고 다시 눌러 주세요."});return}
+ open(`<div class="sh"><div><h2 id="sheetTitle">${d?"지도에서 고르기":"지구본 돌리기"}</h2><p class="sub">${d?"점이나 이름을 누르면 가는 방법이 나와요. 두 손가락으로 벌리면 길과 동네까지 확대돼요.":"손가락으로 돌려 보세요. 멈춘 곳을 아래에 알려 드려요."}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <div class="gwrap"><canvas id="globe" class="globe" role="img" aria-label="${d?"국내 여행지 지도":"여행지 지구본"}"></canvas><div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div></div><button class="go" id="spin">${d?"🎲 아무 곳이나 골라 줘":"🌏 돌리기"}</button><div id="pick" aria-live="polite"></div>`);
+ d?koreaMap():globe()}
+let GEO2=null,geo2Req=false;
+function loadGeo2(){if(geo2Req)return;geo2Req=true;fetch("geo2.json").then(r=>r.json()).then(d=>{GEO2=d}).catch(()=>{geo2Req=false})}
+const MI={air:"✈",train:"🚆",bus:"🚌"};
+function waysHTML(g){if(!g.ways)return"";return`<ul class="ways">${g.ways.map(w=>`<li><span class="wm">${MI[w.m]||""} ${esc(w.t)}</span><span>${esc(w.from)} → ${esc(w.to)}</span><span>${w.time?`<b>${esc(w.time)}</b>`:""}${w.fare?` <span class="how">${esc(w.fare)}</span>`:""}</span></li>`).join("")}</ul>`}
+function bookBtns(g){const ms=new Set((g.ways||[]).map(w=>w.m));return(ms.has("train")||ms.has("bus"))?`<div class="btns">${ms.has("train")?'<a class="lnk" href="https://www.letskorail.com/" target="_blank" rel="noopener">기차 예매 (코레일)</a>':""}${ms.has("bus")?'<a class="lnk ghost" href="https://www.kobus.co.kr/" target="_blank" rel="noopener">고속버스 예매</a>':""}</div>`:""}
+function waysSec(g){return g.ways?`<div class="sec"><h3>서울에서 가는 방법</h3>${waysHTML(g)}<p class="how">걸리는 시간과 요금은 어른 1명 편도, 12월 시간표 기준이에요.</p>${bookBtns(g)}</div>`:""}
+function gestures(cv,h,zi="#zin",zo="#zout",step=1.6){const ptrs=new Map();let drag=null,pinch=null;
+ const dist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},mid=()=>{const a=[...ptrs.values()],r=cv.getBoundingClientRect();return[(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top]};
+ cv.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,m:0};h.start&&h.start()}else if(ptrs.size===2){drag=null;pinch={d:dist()||1,last:1};h.pinchStart&&h.pinchStart()}});
+ cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size>=2){const f=dist()/pinch.d;h.zoom(f/pinch.last,...mid(),true);pinch.last=f;return}
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m+=Math.abs(dx)+Math.abs(dy);if(drag.m>=8)h.pan(dx,dy)}});
+ const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+  if(pinch){if(ptrs.size<2){pinch=null;drag=null;h.end&&h.end()}return}
+  if(drag){const r=cv.getBoundingClientRect(),t=drag.m<8;drag=null;t?h.tap(e.clientX-r.left,e.clientY-r.top):h.release&&h.release()}};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ // 휠: 줄 단위(파이어폭스)·쪽 단위도 화소로 바꾸고, 노트북 터치패드 두 손가락 확대(ctrl+휠)는 더 크게 움직인다
+ cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();let d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);if(e.ctrlKey)d*=5;d=Math.max(-240,Math.min(240,d));h.zoom(Math.exp(-d*.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ $(zi).addEventListener("click",()=>h.zoom(step));$(zo).addEventListener("click",()=>h.zoom(1/step))}
+// 실제 지도 그림(OpenStreetMap 타일)을 캔버스에 깐다. 화면 x = sx*경도(라디안)+ox, y = -sx*메르카토르y+oy
+const TILES=new Map();let TINF=0;
+const RDIL=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2]];
+// 큰 길만: OSM 그림에서 고속도로·간선도로 색(분홍·주황)만 골라 노란 줄로 다시 칠한다.
+const RTL=new Map();let RINF=0;
+function rdMask(t,col){const k=col.join();if(t.mk&&t.mk[k]!==undefined)return t.mk[k];t.mk=t.mk||{};const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(t,0,0);let d;try{d=x.getImageData(0,0,256,256)}catch(e){return t.mk[k]=null}
+ const p=d.data,[R,G,B]=col,N=256,A=new Float32Array(N*N),lab=new Int32Array(N*N),keep=[0];
+ for(let i=0,j=0;j<N*N;i+=4,j++)A[j]=Math.max(0,Math.min(1,Math.max((p[i]-p[i+1]-45)/20,p[i]>200?Math.max(0,Math.min(1,(p[i]-p[i+2]-62)/16))*Math.max(0,Math.min(1,(p[i]-p[i+1]-18)/10)):0)));
+ // 도로 번호 네모는 속 색(연분홍·연살구)으로 찾아 통째로 지운다. 타일 가장자리에 잘린 것도 지운다.
+ {const SF=[[236,205,209],[245,215,204]],sm=new Uint8Array(N*N);for(let i=0,j=0;j<N*N;i+=4,j++)for(const c of SF)if(Math.abs(p[i]-c[0])+Math.abs(p[i+1]-c[1])+Math.abs(p[i+2]-c[2])<=9){sm[j]=1;break}
+  const sl=new Int32Array(N*N),ss=[];let sn=0;
+  for(let j0=0;j0<N*N;j0++){if(!sm[j0]||sl[j0])continue;sn++;let cnt=0,x0=N,x1=0,y0=N,y1=0;ss.push(j0);sl[j0]=sn;
+   while(ss.length){const j=ss.pop(),x=j%N,y=(j/N)|0;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    if(x>0&&sm[j-1]&&!sl[j-1]){sl[j-1]=sn;ss.push(j-1)}if(x<N-1&&sm[j+1]&&!sl[j+1]){sl[j+1]=sn;ss.push(j+1)}
+    if(y>0&&sm[j-N]&&!sl[j-N]){sl[j-N]=sn;ss.push(j-N)}if(y<N-1&&sm[j+N]&&!sl[j+N]){sl[j+N]=sn;ss.push(j+N)}}
+   const bw=x1-x0+1,bh=y1-y0+1;if(cnt<12||bw<4||bh<3||bw>64||bh>36||cnt<.4*bw*bh)continue;
+   for(let yy=Math.max(0,y0-3);yy<=Math.min(N-1,y1+3);yy++)for(let xx=Math.max(0,x0-3);xx<=Math.min(N-1,x1+3);xx++)A[yy*N+xx]=0}}
+ // 도로 번호 네모(직사각형 테두리)는 지운다
+ {const F=j=>A[j]>=.2,rr=(x,y)=>{let k=0;while(x+k<N&&F(y*N+x+k))k++;return k},cr=(x,y)=>{let k=0;while(y+k<N&&F((y+k)*N+x))k++;return k};
+  for(let y=1;y<N-9;y++)for(let x=1;x<N-9;x++){const j=y*N+x;if(!F(j)||F(j-1)||F(j-N))continue;const rw=rr(x,y),ch=cr(x,y);if(rw<9||ch<8||rw>40||ch>34)continue;
+   for(let w=Math.min(rw,34);w>=9;w--){if(x+w-1>=N)continue;const rc=cr(x+w-1,y);if(rc<ch-2)continue;const h=Math.min(ch,rc);if(rr(x,y+h-1)<w-2)continue;
+    if(w/h>3.2||h/w>2.2)break;for(let yy=Math.max(0,y-2);yy<Math.min(N,y+h+2);yy++)for(let xx=Math.max(0,x-2);xx<Math.min(N,x+w+2);xx++)A[yy*N+xx]=0;break}}}
+ // 도로 번호 네모(속이 빈 직사각형)는 안쪽 빈칸을 찾아 테두리째 지운다
+ {const hl=new Int32Array(N*N),hs=[];let hn=0;
+  for(let j0=0;j0<N*N;j0++){if(A[j0]>=.2||hl[j0])continue;hn++;const pts=[];let x0=N,x1=0,y0=N,y1=0,edge=false,big=false;hs.push(j0);hl[j0]=hn;
+   while(hs.length){const j=hs.pop(),x=j%N,y=(j/N)|0;if(!big){pts.push(j);if(pts.length>800)big=true}
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x<1||y<1||x>N-2||y>N-2)edge=true;
+    if(x>0&&!hl[j-1]&&A[j-1]<.2){hl[j-1]=hn;hs.push(j-1)}if(x<N-1&&!hl[j+1]&&A[j+1]<.2){hl[j+1]=hn;hs.push(j+1)}
+    if(y>0&&!hl[j-N]&&A[j-N]<.2){hl[j-N]=hn;hs.push(j-N)}if(y<N-1&&!hl[j+N]&&A[j+N]<.2){hl[j+N]=hn;hs.push(j+N)}}
+   const bw=x1-x0+1,bh=y1-y0+1;if(edge||big||bw<7||bw>42||bh<5||bh>18||bw<bh*.8||pts.length<.45*bw*bh)continue;
+   let t=0,b=0,l=0,r=0;for(const j of pts){const x=j%N,y=(j/N)|0;if(y===y0)t++;if(y===y1)b++;if(x===x0)l++;if(x===x1)r++}
+   if(t<.6*bw||b<.6*bw||l<.6*bh||r<.6*bh)continue;
+   let rn=0,rm=0;const ring=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return;rn++;if(A[y*N+x]>=.2)rm++};
+   for(let x=x0-4;x<=x1+4;x++){ring(x,y0-4);ring(x,y1+4)}for(let y=y0-3;y<=y1+3;y++){ring(x0-4,y);ring(x1+4,y)}
+   if(!rn||rm>.4*rn)continue;
+   for(let yy=Math.max(0,y0-3);yy<=Math.min(N-1,y1+3);yy++)for(let xx=Math.max(0,x0-3);xx<=Math.min(N-1,x1+3);xx++)A[yy*N+xx]=0}}
+ // 글자 때문에 끊긴 큰길 틈을 메운다 (2칸 닫기)
+ {const bm=new Uint8Array(N*N),t1=new Uint8Array(N*N),t2=new Uint8Array(N*N);for(let j=0;j<N*N;j++)bm[j]=A[j]>=.2?1:0;
+  const pass=(src,dst,horiz,on)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=on?0:1;for(let d=-2;d<=2&&(on?!v:v);d++){const xx=horiz?x+d:x,yy=horiz?y:y+d;const o=xx<0||yy<0||xx>=N||yy>=N;const q=o?(on?0:1):src[yy*N+xx];if(on){if(q)v=1}else if(!q)v=0}dst[y*N+x]=v}};
+  pass(bm,t1,1,1);pass(t1,t2,0,1);pass(t2,t1,1,0);pass(t1,t2,0,0);for(let j=0;j<N*N;j++)if(t2[j]&&A[j]<.9)A[j]=.9}
+ // 이어진 덩어리별로 보고, 짧은 점·조각·글자 테두리는 버리고 길게 이어진 큰 길만 남긴다
+ const st=[];let n=0;for(let j0=0;j0<N*N;j0++){if(A[j0]<.2||lab[j0])continue;n++;let cnt=0,x0=N,x1=0,y0=N,y1=0,edge=false;st.push(j0);lab[j0]=n;
+  while(st.length){const j=st.pop();cnt++;const x=j%N,y=(j/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x<1||y<1||x>N-2||y>N-2)edge=true;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const q=yy*N+xx;if(!lab[q]&&A[q]>=.2){lab[q]=n;st.push(q)}}}
+  const bw=x1-x0+1,bh=y1-y0+1,box=!edge&&Math.max(bw,bh)<=44&&Math.min(bw,bh)/Math.max(bw,bh)>.7;keep[n]=!box&&((edge&&cnt>=12)||(cnt>=50&&Math.max(bw,bh)>=30))}
+ let any=0;for(let i=0,j=0;j<N*N;i+=4,j++){const a=lab[j]&&keep[lab[j]]?A[j]:0;p[i]=R;p[i+1]=G;p[i+2]=B;p[i+3]=a*255;if(a)any=1}x.putImageData(d,0,0);return t.mk[k]=any?c:0}
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function drawRoads(ctx,W,H,dpr,sx,ox,oy,redraw,Y,zmin=3){const TAU=2*Math.PI,z=Math.max(zmin,Math.min(17,zmin+1,13,Math.ceil(Math.log2(TAU*sx*dpr/256)-.6))),n=2**z,ts=TAU*sx/n;
+ const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
+ if((x1-x0+1)*(y1-y0+1)>130)return z;const ec=hexRGB(Y.roadEdge),fc=hexRGB(Y.road1);
+ for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,key=z+"/"+xi+"/"+j;let t=RTL.get(key);
+  if(t&&t.failAt&&Date.now()-t.failAt>30000){RTL.delete(key);t=null}
+  if(t){RTL.delete(key);RTL.set(key,t);if(!t.complete&&t.cbs)t.cbs.add(redraw)}
+  else if(RINF<8){t=new Image();t.crossOrigin="anonymous";t.decoding="async";RINF++;t.cbs=new Set([redraw]);const done=()=>{if(!t.dn){t.dn=1;RINF--}};
+   t.onload=()=>{done();const c=t.cbs;t.cbs=null;c&&c.forEach(f=>f())};t.onerror=()=>{done();t.cbs=null;t.failAt=Date.now()};t.src="https://tile.openstreetmap.org/"+key+".png";RTL.set(key,t);
+   if(RTL.size>140){const k=RTL.keys().next().value,o=RTL.get(k);RTL.delete(k);if(o&&!o.complete){o.onload=null;o.cbs=null;o.src=""}}}
+  if(!t||!t.complete||!t.naturalWidth)continue;const e=rdMask(t,ec);if(!e)continue;const f=rdMask(t,fc),px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n),w=ts+.6;
+  for(const[dx,dy]of RDIL.slice(0,8))ctx.drawImage(e,px+dx,py+dy,w,w);ctx.drawImage(f,px,py,w,w);for(const[dx,dy]of RDIL.slice(0,4))ctx.drawImage(f,px+dx*.5,py+dy*.5,w,w)}return z}
+function drawTiles(ctx,W,H,dpr,sx,ox,oy,redraw,src,zoff=0){const z=Math.max(3,Math.min(src?16:18,Math.round(Math.log2(2*Math.PI*sx*dpr/256)))-zoff),n=2**z,ts=2*Math.PI*sx/n,TAU=2*Math.PI;
+ const x0=Math.floor((-ox/sx+Math.PI)/TAU*n),x1=Math.floor(((W-ox)/sx+Math.PI)/TAU*n),y0=Math.max(0,Math.floor((Math.PI-oy/sx)/TAU*n)),y1=Math.min(n-1,Math.floor((Math.PI-(oy-H)/sx)/TAU*n));
+ if((x1-x0+1)*(y1-y0+1)>80)return false;let all=true;const dim=!src&&isDark(),pf=ctx.filter;const maj=zoff>0,dk=src&&src.startsWith("dark");if(src)ctx.filter=maj?(dk?"brightness(2.1) contrast(7)":"brightness(.535) contrast(16)"):(dk?"brightness(1.15) contrast(.85)":"brightness(1.08) contrast(.7)");if(maj)ctx.globalCompositeOperation="lighten";
+ for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const xi=((i%n)+n)%n,tk=z+"/"+xi+"/"+j,key=(src?(dk?"d":"l"):"")+tk;let im=TILES.get(key);
+  if(im&&im.failAt&&Date.now()-im.failAt>30000){TILES.delete(key);im=null}
+  if(im){TILES.delete(key);TILES.set(key,im);if(!im.complete&&im.cbs)im.cbs.add(redraw)}
+  else if(TINF<8){const t=im=new Image();t.decoding="async";TINF++;t.cbs=new Set([redraw]);const done=()=>{if(!t.dn){t.dn=1;TINF--}};t.onload=()=>{done();const c=t.cbs;t.cbs=null;c&&c.forEach(f=>f())};t.onerror=()=>{done();t.cbs=null;t.failAt=Date.now()};
+   t.src=src?`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dk?"Dark":"Light"}_Gray_Base/MapServer/tile/${z}/${j}/${xi}`:"https://tile.openstreetmap.org/"+tk+".png";TILES.set(key,t);
+   if(TILES.size>90){const k=TILES.keys().next().value,o=TILES.get(k);TILES.delete(k);if(o&&!o.complete){o.onload=null;o.cbs=null;o.src=""}}}
+  if(im&&im.complete&&im.naturalWidth){const px=ox+sx*(i*TAU/n-Math.PI),py=oy-sx*(Math.PI-j*TAU/n);ctx.drawImage(im,px,py,ts+.6,ts+.6);if(maj)for(const[dx,dy]of RDIL)ctx.drawImage(im,px+dx,py+dy,ts+.6,ts+.6);if(dim){ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(px,py,ts+.6,ts+.6)}}else all=false}
+ if(src){ctx.filter=pf||"none";ctx.globalCompositeOperation="source-over"}return all}
+function osmNote(ctx,W,H){ctx.font="500 10px system-ui,sans-serif";const t="© OpenStreetMap",w=ctx.measureText(t).width;const dk=isDark();ctx.fillStyle=dk?"rgba(31,33,38,.85)":"rgba(243,240,233,.85)";ctx.fillRect(W-w-60,0,w+8,15);ctx.fillStyle=dk?"#a9adb5":"#3a3d44";ctx.fillText(t,W-w-56,11)}
+const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
+function label(ctx,P,t,x,y,font){ctx.font=font;ctx.lineWidth=3;ctx.strokeStyle=P.halo;ctx.strokeText(t,x,y);ctx.fillStyle=P.ink;ctx.fillText(t,x,y);return ctx.measureText(t).width}
+function prepGeo(g){const P=Math.PI/180,rings=[],lines=[];
+ const vec=pts=>{const n=pts.length,v=new Float64Array(n*3);let mx=0,my=0,mz=0;for(let i=0;i<n;i++){const l=pts[i][0]*P,f=pts[i][1]*P,c=Math.cos(f),x=c*Math.cos(l),y=c*Math.sin(l),z=Math.sin(f);v[i*3]=x;v[i*3+1]=y;v[i*3+2]=z;mx+=x;my+=y;mz+=z}return{v,n,m:[mx/n,my/n,mz/n]}};
+ const ring=r=>{const a=r.length>1&&r[0][0]===r[r.length-1][0]&&r[0][1]===r[r.length-1][1]?r.slice(0,-1):r;if(a.length>=3)rings.push(vec(a))};
+ if(g.type==="MultiPolygon")g.coordinates.forEach(p=>p.forEach(ring));else if(g.type==="Polygon")g.coordinates.forEach(ring);
+ else if(g.type==="MultiLineString")g.coordinates.forEach(l=>l.length>1&&lines.push(vec(l)));else if(g.type==="LineString")lines.push(vec(g.coordinates));
+ return{rings,lines}}
+let GX=new Float64Array(0),GY=GX,GZ=GX;
+function fastXf(o,rot){const P=Math.PI/180,cl=Math.cos(rot[0]*P),sl=Math.sin(rot[0]*P),cp=Math.cos(rot[1]*P),sp=Math.sin(rot[1]*P);return(v,n)=>{if(GX.length<n){GX=new Float64Array(n*2);GY=new Float64Array(n*2);GZ=new Float64Array(n*2)}
+ for(let i=0,k=0;i<n;i++,k+=3){const x=v[k]*cl-v[k+1]*sl,y=v[k+1]*cl+v[k]*sl,z=v[k+2];GX[i]=x*cp-z*sp;GY[i]=y;GZ[i]=z*cp+x*sp}}}
+// draw polygon rings of prepared geo onto ctx path (caller fills with "evenodd")
+function fastRings(ctx,G,rot,s,cx,cy){const xf=fastXf(G,rot),P=Math.PI/180,cl=Math.cos(rot[0]*P),sl=Math.sin(rot[0]*P),cp=Math.cos(rot[1]*P),sp=Math.sin(rot[1]*P),T=2*Math.PI;
+ const ang=(y,z)=>Math.atan2(-z,y),wrap=d=>d>Math.PI?d-T:d<-Math.PI?d+T:d;
+ for(const R of G.rings){const n=R.n;xf(R.v,n);let i0=-1,hid=0;for(let i=0;i<n;i++){if(GX[i]>0){if(i0<0)i0=i}else hid++}if(i0<0)continue;
+  let px=cx+s*GY[i0],py=cy-s*GZ[i0];ctx.moveTo(px,py);
+  if(!hid){for(let k=1;k<n;k++){const i=(i0+k)%n,x=cx+s*GY[i],y=cy-s*GZ[i];if(Math.abs(x-px)+Math.abs(y-py)>.6){ctx.lineTo(x,y);px=x;py=y}}ctx.closePath();continue}
+  let inH=false,sw=0,pa=0,ea=0,w=0;
+  for(let k=1;k<=n;k++){const i=(i0+k)%n,j=(i0+k-1)%n,vi=GX[i]>0;
+   const za=GZ[j],zb=GZ[i];if((za>0)!==(zb>0)){const yc=GY[j]+(0-za)*(GY[i]-GY[j])/(zb-za);if(yc>0)w+=zb>za?1:-1}
+   if(vi&&!inH){const x=cx+s*GY[i],y=cy-s*GZ[i];if(k===n||Math.abs(x-px)+Math.abs(y-py)>.6){ctx.lineTo(x,y);px=x;py=y}continue}
+   if(!vi&&!inH){const t=GX[j]/(GX[j]-GX[i]),yy=GY[j]+t*(GY[i]-GY[j]),zz=GZ[j]+t*(GZ[i]-GZ[j]),h=Math.hypot(yy,zz)||1;ctx.lineTo(cx+s*yy/h,cy-s*zz/h);ea=pa=ang(yy,zz);sw=0;inH=true}
+   if(!vi){const a=ang(GY[i],GZ[i]);sw+=wrap(a-pa);pa=a;continue}
+   const t=GX[j]/(GX[j]-GX[i]),yy=GY[j]+t*(GY[i]-GY[j]),zz=GZ[j]+t*(GZ[i]-GZ[j]),a=ang(yy,zz);sw+=wrap(a-pa);
+   ctx.arc(cx,cy,s,ea,ea+sw,sw<0);inH=false;const x=cx+s*GY[i],y=cy-s*GZ[i];ctx.lineTo(x,y);px=x;py=y}
+  ctx.closePath();
+  const m=R.m,mx=m[0]*cl-m[1]*sl,mX=mx*cp-m[2]*sp;
+  if(Math.abs(w)===1&&mX<0){ctx.moveTo(cx+s,cy);ctx.arc(cx,cy,s,0,T);ctx.closePath()}}}
+function fastLines(ctx,G,rot,s,cx,cy){const xf=fastXf(G,rot);
+ for(const L of G.lines){const n=L.n;xf(L.v,n);let on=false,px=0,py=0;
+  for(let i=0;i<n;i++){const vi=GX[i]>0;
+   if(i>0&&vi!==(GX[i-1]>0)){const j=i-1,t=GX[j]/(GX[j]-GX[i]),yy=GY[j]+t*(GY[i]-GY[j]),zz=GZ[j]+t*(GZ[i]-GZ[j]),x=cx+s*yy,y=cy-s*zz;if(on)ctx.lineTo(x,y);else ctx.moveTo(x,y);on=vi;px=x;py=y}
+   if(!vi){on=false;continue}const x=cx+s*GY[i],y=cy-s*GZ[i];if(!on){ctx.moveTo(x,y);on=true;px=x;py=y}else if(Math.abs(x-px)+Math.abs(y-py)>.6){ctx.lineTo(x,y);px=x;py=y}}}}
+// 점이 없는 곳: 그 자리가 어느 나라·지역인지 OpenStreetMap에서 찾고, 한국어 위키백과 요약을 보여 준다.
+const SPOT=new Map();let spotN=0,spotT=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function jget(u){const r=await fetch(u,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function rev(lat,lon,zl){const at=Math.max(Date.now(),spotT+1100);spotT=at;if(at>Date.now())await wait(at-Date.now());
+ return jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&zoom=${zl}&extratags=1&accept-language=ko`)}
+async function koTitle(o){const t=o&&o.extratags||{};if(t.wikipedia&&/^ko:/.test(t.wikipedia))return t.wikipedia.slice(3);
+ if(t.wikidata&&/^Q\d+$/.test(t.wikidata)){try{const d=await jget(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${t.wikidata}&props=sitelinks&sitefilter=kowiki&format=json&origin=*`),e=d.entities&&d.entities[t.wikidata];if(e&&e.sitelinks&&e.sitelinks.kowiki)return e.sitelinks.kowiki.title}catch(_){}}return null}
+async function koSum(title){if(!title)return null;try{const d=await jget("https://ko.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")));return d&&d.type==="standard"&&d.extract?d:null}catch(_){return null}}
+async function spotLook(lat,lon,zl){const key=lat.toFixed(2)+","+lon.toFixed(2)+","+zl;if(SPOT.has(key))return SPOT.get(key);
+ const o=await rev(lat,lon,zl);let res;
+ if(!o||o.error){res={sea:1}}else{const a=o.address||{},name=o.name||a.city||a.town||a.state||a.country||"",ctry=a.country||"";
+  let sum=await koSum(await koTitle(o));
+  if(!sum&&name&&name!==ctry)sum=await koSum(name);
+  if(!sum&&ctry)sum=await koSum(ctry);
+  const where=[a.city||a.town||a.county,a.state||a.province||a.region,ctry].filter((v,i,arr)=>v&&arr.indexOf(v)===i&&v!==name).join(", ");
+  res={name:name||ctry,where,sum,cc:String(a.country_code||"").toLowerCase()}}
+ SPOT.set(key,res);return res}
+function firstSent(t,max=140){const p=String(t||"").replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/);let o="";for(const x of p.slice(0,2)){if(o&&(o+" "+x).length>max)break;o+=(o?" ":"")+x}return o.length>max+40?o.slice(0,max)+"…":o}
+function spotInfo(ll,best,km,z,word,onName){const n=++spotN,pk=$("#pick");if(!pk)return;let lon=((ll[0]%360)+540)%360-180,lat=ll[1];const nm=v=>{if(n===spotN&&onName)onName(v)};
+ const g=GI[best],fm=flyMin(g),zl=z<2.5?3:z<6?5:z<40?8:z<300?10:14,kmT=km<30?"바로 근처예요":`약 ${km.toLocaleString("ko-KR")}km 떨어져 있어요`,
+  near=`<div style="margin-top:12px">${pickCard(best,"가장 가까운 여행지")}</div>`,
+  how=kr=>`<p class="plabel" style="margin-top:10px">가는 방법</p>`+(kr?`<p>국내예요. 국내 지도에서 가까운 여행지와 가는 방법을 볼 수 있어요.</p><div class="btns"><button class="lnk" id="sDom">국내 지도 열기</button></div>`
+   :`<p>✈ 서울에서 ${esc(g.name)}까지 비행기로${fm!=null?" 약 "+esc(hm(fm)):""}</p><p>📏 ${esc(g.name)}에서 ${kmT}</p>`);
+ pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>📍 찾는 중이에요…</h3></div>`+near;
+ spotLook(lat,lon,zl).then(r=>{if(n!==spotN||!pk.isConnected)return;
+  if(r.sea){nm("바다");pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>🌊 바다 위예요</h3><p class="how">근처에 땅이 없어서, 가장 가까운 여행지를 대신 보여 드려요.</p></div>`+near;return}
+  const S=r.sum,kr=r.cc==="kr",img=S&&S.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(S.thumbnail.source)?`<img src="${esc(S.thumbnail.source)}" alt="" loading="lazy">`:"";nm(r.name);
+  pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>📍 ${esc(r.name)}</h3>${r.where?`<p class="how">${esc(r.where)}</p>`:""}${img}
+   <p>${S?esc(firstSent(S.extract)):"이곳은 한국어 설명을 찾지 못했어요."}</p>${how(kr)}
+   <div class="btns">${S?'<button class="lnk ghost" id="sMore">설명 더 읽기</button>':""}</div><div id="sBox"></div>
+   <p class="how" style="margin-top:6px">설명: 한국어 위키백과 · 지도: © OpenStreetMap 기여자</p></div>`+(kr?"":near);spotBtns(lat,lon,r.name||word,zl,S&&S.title);
+  const sd=$("#sDom");sd&&sd.addEventListener("click",()=>{settings.scope="domestic";region="전체";persist();all();globeSheet()})})
+  .catch(()=>{if(n!==spotN||!pk.isConnected)return;nm("");pk.innerHTML=`<div class="spot"><span class="plabel">${word}</span><h3>📍 설명을 못 불러왔어요</h3><p class="how">인터넷 연결을 확인하고 지구본을 살짝 다시 돌려 보세요.</p>${how(false)}<div class="btns"></div><div id="sBox"></div></div>`+near;spotBtns(lat,lon,word,zl,null)})}
+function spotBtns(lat,lon,name,zl,title){const box=$("#sBox"),lv={3:5,5:7,8:9,10:12,14:15}[zl]||8;
+ const mb=$("#sMap");mb&&mb.addEventListener("click",()=>{box.innerHTML='<div class="gwrap" style="margin-top:10px"><canvas id="smap" class="globe" role="img" aria-label="멈춘 곳 지도"></canvas><div class="zoom"><button id="sin" aria-label="확대">+</button><button id="sout" aria-label="축소">−</button></div></div>';mapAt($("#smap"),[lon,lat],name,"#sin","#sout",lv);mb.remove()});
+ const rb=$("#sMore");rb&&title&&rb.addEventListener("click",async()=>{rb.disabled=true;rb.textContent="불러오는 중…";
+  try{const d=await jget("https://ko.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&formatversion=2&origin=*&titles="+encodeURIComponent(title)),pg=d.query&&d.query.pages&&d.query.pages[0],t=pg&&pg.extract||"";
+   if(!t)throw 0;let out="",len=0;for(const raw of t.split("\n")){const L=raw.trim();if(!L)continue;const h=L.match(/^(=+)\s*(.+?)\s*\1$/);
+    if(h){if(/같이 보기|각주|외부 링크|참고 문헌|참고 자료|출처|내용주/.test(h[2]))break;out+=`<h4>${esc(h[2])}</h4>`;continue}
+    out+=`<p>${esc(L)}</p>`;len+=L.length;if(len>6000){out+='<p class="how">설명이 길어서 앞부분만 보여 드려요.</p>';break}}
+   const w=document.createElement("div");w.className="long";w.innerHTML=out;box.prepend(w);rb.remove()}
+  catch(_){rb.disabled=false;rb.textContent="다시 불러오기"}})}
+let FG1=null,FG2=null;
+function globe(){const{cv,ctx,W}=canvasOf(1),P=pal(),R=W/2-4,C=W/2,proj=d3.geoOrthographic().translate([C,C]).clipAngle(90);
+ if(!FG1)FG1=prepGeo(GEO.land);
+ const ids=G.filter(g=>g.region!=="국내"&&GEO.pts[g.id]).map(g=>g.id),deals=new Set(ids.filter(id=>judge(id).deal));
+ const dpr=Math.min(1.5,window.devicePixelRatio||1),TZ=4;let inv=null,rot=[-127,-28],vx=0,vy=0,sel=null,moving=false,z=1,vis=[],held=false,dirty=true,last=0,samp=[],anim=null,idleT=0,spotName="",spotTok=0,lastKey="";
+ const MAXV=.4,FRIC=700,MAG=34,MAGKM=500,lat=v=>Math.max(-70,Math.min(70,v)),now=()=>performance.now();
+ function draw(){const s=R*z;proj.rotate(rot).scale(s);ctx.clearRect(0,0,W,W);const TM=z>=TZ,D2=Math.PI/180,lon0=((-rot[0]%360)+540)%360-180,lat0=-rot[1];let mp=null,tiled=false;inv=(x,y)=>proj.invert([x,y]);ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.fillStyle=P.sea;ctx.fill();
+  if(z>=1.7&&GEO2&&!FG2)FG2={rings:prepGeo(GEO2.land).rings,lines:prepGeo(GEO2.borders).lines};
+  const hi=z>=1.7&&FG2&&!held&&!moving&&!anim;ctx.beginPath();fastRings(ctx,hi?FG2:FG1,rot,s,C,C);ctx.fillStyle=P.land;ctx.fill("evenodd");ctx.strokeStyle=P.edge;ctx.lineWidth=.7;ctx.stroke();
+  if(hi){ctx.beginPath();fastLines(ctx,FG2,rot,s,C,C);ctx.strokeStyle=P.edge;ctx.lineWidth=.6;ctx.globalAlpha=.6;ctx.stroke();ctx.globalAlpha=1}
+  if(TM){const sx=s*Math.cos(lat0*D2),ox=C-sx*lon0*D2,oy=C+sx*mercY(lat0);ctx.save();ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.clip();tiled=drawTiles(ctx,W,W,dpr,sx,ox,oy,()=>{dirty=true});ctx.restore();
+   inv=(x,y)=>[(x-ox)/sx/D2,(2*Math.atan(Math.exp((oy-y)/sx))-Math.PI/2)/D2];mp=ll=>{let d=ll[0]-lon0;d=d>180?d-360:d<-180?d+360:d;return[ox+sx*(lon0+d)*D2,oy-sx*mercY(ll[1])]}}
+  const c=[-rot[0],-rot[1]];vis=[];let lab=null;
+  for(const id of ids){const ll=GEO.pts[id];if(d3.geoDistance(ll,c)>1.54)continue;const[x,y]=mp?mp(ll):proj(ll);if(x<-20||y<-20||x>W+20||y>W+20)continue;const dl=deals.has(id),on=id===sel;vis.push([id,x,y]);
+   ctx.beginPath();ctx.arc(x,y,on?7:dl?4.5:3.2+Math.min(2,z/3),0,7);ctx.fillStyle=on?P.sel:dl?P.deal:P.dot;ctx.fill();if(on){ctx.lineWidth=2.5;ctx.strokeStyle=P.halo;ctx.stroke();lab=[x,y]}}
+  if(z>=2.2&&!moving&&!held&&!anim)for(const[id,x,y]of vis)if(id!==sel)label(ctx,P,GI[id].name,x+6,y+4,"500 11px system-ui,sans-serif");
+  if(lab){const t=GI[sel].name;ctx.font="700 14px system-ui,sans-serif";const w=ctx.measureText(t).width,lx=Math.min(W-w-8,Math.max(8,lab[0]-w/2)),ly=lab[1]-14>16?lab[1]-14:lab[1]+24;label(ctx,P,t,lx,ly,"700 14px system-ui,sans-serif")}
+  if(!sel){ctx.strokeStyle=P.ink;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(C,C,8,0,7);ctx.moveTo(C-15,C);ctx.lineTo(C-9,C);ctx.moveTo(C+9,C);ctx.lineTo(C+15,C);ctx.moveTo(C,C-15);ctx.lineTo(C,C-9);ctx.moveTo(C,C+9);ctx.lineTo(C,C+15);ctx.stroke();if(spotName){const f="700 14px system-ui,sans-serif";ctx.font=f;const w=ctx.measureText(spotName).width;label(ctx,P,spotName,Math.min(W-w-8,Math.max(8,C-w/2)),C-24,f)}}
+  if(z<1.05){ctx.beginPath();ctx.arc(C,C,s,0,7);ctx.strokeStyle=P.edge;ctx.lineWidth=1;ctx.stroke()}
+  if(TM)osmNote(ctx,W,W)}
+ const unidle=()=>{clearTimeout(idleT);idleT=0},later=(w,ms)=>{unidle();idleT=setTimeout(()=>settle(w),ms)};
+ function goTo(ll,done){unidle();vx=vy=0;moving=false;let d=-ll[0]-rot[0];d=((d%360)+540)%360-180;const t1=lat(-ll[1]);
+  if(calm()){rot=[rot[0]+d,t1];anim=null;dirty=true;done&&done();return}anim={a:rot.slice(),d0:d,d1:t1-rot[1],t0:now(),dur:380,done}}
+ function settle(word){if(!cv.isConnected)return;unidle();moving=false;vx=vy=0;draw();const c=[((-rot[0]%360)+540)%360-180,-rot[1]];
+  let best=null,bd=1e9;for(const[id,px,py]of vis){const d=Math.hypot(px-C,py-C);if(d<bd){bd=d;best=id}}
+  if(best&&bd<=MAG&&d3.geoDistance(GEO.pts[best],c)*6371<=MAGKM){spotN++;spotTok++;spotName="";lastKey="";if(sel!==best){sel=best;const pk=$("#pick");if(pk)pk.innerHTML=pickCard(best,word+" 가까이 있는 여행지")}goTo(GEO.pts[best]);dirty=true;return}
+  let nb=null,nd=9;for(const id of ids){const x=d3.geoDistance(GEO.pts[id],c);if(x<nd){nd=x;nb=id}}if(!nb)return;
+  const key=c[0].toFixed(2)+","+c[1].toFixed(2)+","+Math.round(Math.log2(z)*2);if(key===lastKey&&!sel)return;lastKey=key;
+  sel=null;spotName="…";dirty=true;const tok=++spotTok;spotInfo(c,nb,Math.round(nd*6371/10)*10,z,word,v=>{if(tok===spotTok){spotName=v;dirty=true}})}
+ const stop=()=>settle("멈춘 곳");
+ const clear=()=>{if(spotName){spotName="";spotTok++}lastKey="";if(!sel)return;sel=null;const pk=$("#pick");if(pk)pk.innerHTML=""};
+ function tick(t){if(!cv.isConnected)return;const dt=last?Math.min(50,Math.max(1,t-last)):16;last=t;
+  if(anim&&!held){const k=Math.min(1,(t-anim.t0)/anim.dur),e=1-Math.pow(1-k,3);rot=[anim.a[0]+anim.d0*e,anim.a[1]+anim.d1*e];dirty=true;if(k>=1){const f=anim.done;anim=null;f&&f()}}
+  if(!held&&moving){const r1=lat(rot[1]+vy*dt);if(r1!==rot[1]+vy*dt)vy=0;rot=[rot[0]+vx*dt,r1];vx*=Math.exp(-dt/FRIC);vy*=Math.exp(-dt/250);
+   if(Math.hypot(vx,vy)<.004)stop();else dirty=true}
+  if(dirty){dirty=false;draw()}requestAnimationFrame(tick)}
+ gestures(cv,{start(){held=true;anim=null;unidle();vx=vy=0;moving=false;samp=[[now(),rot[0],rot[1]]]},pinchStart(){held=true;anim=null;unidle();vx=vy=0;moving=false;samp=[]},
+  pan(dx,dy){clear();const k=57.3/(R*z),kx=z>=TZ?k/Math.max(.2,Math.cos(rot[1]*Math.PI/180)):k,t=now();rot=[rot[0]+dx*kx,lat(rot[1]-dy*k)];samp.push([t,rot[0],rot[1]]);while(samp.length>2&&t-samp[0][0]>100)samp.shift();dirty=true},
+  zoom(f,cx,cy,pinching){z=Math.max(1,Math.min(40000,z*f));if(z>=1.3)loadGeo2();dirty=true;if(!pinching){held=false;if(!moving&&!anim)later("멈춘 곳",700)}},
+  end(){held=false;later("멈춘 곳",450)},
+  tap(x,y){held=false;anim=null;unidle();let best=null,bd=24;for(const[id,px,py]of vis){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=id}}
+   if(best){spotN++;spotTok++;spotName="";lastKey="";sel=best;$("#pick").innerHTML=pickCard(best,"고른 곳");goTo(GEO.pts[best]);return}
+   const ll=inv&&inv(x,y);if(!ll||!isFinite(ll[0])||!isFinite(ll[1])||Math.hypot(x-C,y-C)>R*z)return;clear();goTo(ll,()=>settle("누른 곳"))},
+  release(){held=false;if(z>=TZ){vx=vy=0;moving=false;later("멈춘 곳",450);return}if(calm()){vx=vy=0;stop();return}const t=now(),a=samp[0],b=samp[samp.length-1];vx=vy=0;
+   if(a&&b&&b!==a&&t-b[0]<80){const d=Math.max(16,b[0]-a[0]),m=MAXV/Math.sqrt(z);vx=(b[1]-a[1])/d;vy=(b[2]-a[2])/d*.6;const sp=Math.hypot(vx,vy);if(sp>m){vx*=m/sp;vy*=m/sp}}
+   moving=true}});
+ $("#spin").addEventListener("click",()=>{anim=null;unidle();clear();z=1;if(calm()){rot=[Math.random()*360-180,-(Math.random()*100-50)];stop();return}vx=(.22+Math.random()*.22)/Math.sqrt(z)*(Math.random()<.5?-1:1);vy=(Math.random()-.5)*.06;moving=true});
+ draw();requestAnimationFrame(tick)}
+// 도 경계선: 통계청 자료를 공개 저장소(southkorea-maps)에서 한 번 받아, 두 도가 함께 쓰는 선만 그린다
+let PROV=null,provReq=false;const PROV_URL="https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/2012/json/provinces-topo-simple.json";
+function topoMesh(t){const tf=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(!tf)return p;x+=p[0];y+=p[1];return[x*tf.scale[0]+tf.translate[0],y*tf.scale[1]+tf.translate[1]]})}),cnt=new Map(),add=i=>{const j=i<0?~i:i;cnt.set(j,(cnt.get(j)||0)+1)};
+ for(const g of Object.values(t.objects)[0].geometries){if(g.type==="Polygon")g.arcs.forEach(r=>r.forEach(add));else if(g.type==="MultiPolygon")g.arcs.forEach(p=>p.forEach(r=>r.forEach(add)))}
+ return{type:"MultiLineString",coordinates:[...cnt].filter(([,c])=>c>1).map(([j])=>arcs[j])}}
+function loadProv(cb){if(PROV){cb();return}if(provReq)return;provReq=true;fetch(PROV_URL).then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{PROV=topoMesh(t);cb()}).catch(()=>{provReq=false})}
+function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,window.devicePixelRatio||1),base=d3.geoMercator().fitExtent([[14,14],[W-14,H-14]],GEO.korea),path=d3.geoPath(base,ctx);
+ const ids=G.filter(g=>g.region==="국내"&&GEO.pts[g.id]).map(g=>g.id),LEFT={gyeongju:1,tongyeong:1,yeosu:1},SEA={"동해":[130.3,37.4],"서해":[125.1,36.2],"남해":[127.5,33.95]};
+ let sel=null,timer=0,k=1,tx=0,ty=0,hits=[],rq=0;const S=p=>{const[x,y]=base(p);return[x*k+tx,y*k+ty]};const redraw=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(cv.isConnected)draw()})};
+ const clampT=()=>{tx=Math.min(0,Math.max(W-W*k,tx));ty=Math.min(0,Math.max(H-H*k,ty))};
+ function zoomAt(f,cx=W/2,cy=H/2){const nk=Math.max(1,Math.min(64,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampT();cv.style.touchAction=k>1?"none":"pan-y";redraw()}
+ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=P.sea;ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
+  if(GEO.near){ctx.beginPath();path(GEO.near);ctx.fillStyle=P.near;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.5/k;ctx.stroke()}
+  ctx.beginPath();path(GEO.korea);ctx.fillStyle=P.land;ctx.fill();ctx.strokeStyle=P.edge;ctx.lineWidth=.9/k;ctx.stroke();if(PROV){ctx.beginPath();path(PROV);ctx.strokeStyle=P.edge;ctx.globalAlpha=.6;ctx.setLineDash([3/k,2.5/k]);ctx.lineWidth=.7/k;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}ctx.setTransform(dpr,0,0,dpr,0,0);
+  const[bx,by]=base.translate(),tiled=drawTiles(ctx,W,H,dpr,base.scale()*k,bx*k+tx,by*k+ty,redraw);
+  if(!tiled){ctx.globalAlpha=.55;for(const[n,ll]of Object.entries(SEA)){const[x,y]=S(ll);ctx.font="italic 600 13px system-ui,sans-serif";ctx.fillStyle=P.ink;ctx.fillText(n,x-13,y)}ctx.globalAlpha=1;
+  if(GEO.cities)for(const[n,ll]of Object.entries(GEO.cities)){if(k<1.6&&n!=="서울")continue;const[x,y]=S(ll);ctx.fillStyle=P.edge;ctx.fillRect(x-3,y-3,6,6);ctx.globalAlpha=.75;label(ctx,P,n,x+6,y+4,"500 11px system-ui,sans-serif");ctx.globalAlpha=1}}else osmNote(ctx,W,H);
+  hits=[];for(const id of ids){const[x,y]=S(GEO.pts[id]),on=id===sel,gr=ground(GI[id]);ctx.beginPath();ctx.arc(x,y,on?9:6,0,7);ctx.fillStyle=on?P.sel:gr?P.good:P.dot;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=P.halo;ctx.stroke();
+   const t=GI[id].name,f=(on?"700 15px":"600 13px")+" system-ui,sans-serif";ctx.font=f;const w=ctx.measureText(t).width,lx=LEFT[id]&&k<2.2?x-w-11:x+11;label(ctx,P,t,lx,y+5,f);hits.push([id,x,y,lx,w])}
+  ctx.font="500 11px system-ui,sans-serif";if(tiled){ctx.fillStyle=P.halo;ctx.globalAlpha=.85;ctx.fillRect(6,H-26,138,22);ctx.globalAlpha=1}ctx.fillStyle=P.dot;ctx.beginPath();ctx.arc(16,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("비행기",24,H-10);ctx.fillStyle=P.good;ctx.beginPath();ctx.arc(78,H-14,4,0,7);ctx.fill();ctx.fillStyle=P.ink;ctx.fillText("기차·버스",86,H-10)}
+ function show(id,note){sel=id;const[x,y]=S(GEO.pts[id]);if(k>1&&(x<30||y<30||x>W-30||y>H-30)){tx+=W/2-x;ty+=H/2-y;clampT()}draw();$("#pick").innerHTML=pickCard(id,note)}
+ function tap(x,y){let best=null,bd=1e9;for(const[id,px,py,lx,w]of hits){const dd=Math.hypot(px-x,py-y),inL=x>=lx-6&&x<=lx+w+6&&y>=py-12&&y<=py+12;const s=inL?Math.min(dd,8):dd;if((dd<26||inL)&&s<bd){bd=s;best=id}}if(best){clearTimeout(timer);show(best,"고른 곳")}}
+ gestures(cv,{pan(dx,dy){if(k<=1)return;tx+=dx;ty+=dy;clampT();redraw()},zoom:zoomAt,tap});cv.style.touchAction="pan-y";
+ $("#spin").addEventListener("click",()=>{clearTimeout(timer);const n=ids.length;let i=Math.floor(Math.random()*n),left=calm()?1:14+Math.floor(Math.random()*n),wait=55;$("#pick").innerHTML="";
+  const step=()=>{if(!cv.isConnected)return;sel=ids[i%n];draw();i++;left--;if(left>0){wait*=1.13;timer=setTimeout(step,wait)}else show(sel,"이번 여행지")};step()});
+ draw();loadProv(redraw)}
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(typeof showTopInstall==="function")showTopInstall()});
+window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=$("#topInstall");if(b)b.hidden=true});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const showTopInstall=()=>{const b=$("#topInstall");if(b)b.hidden=standalone()||!(AUTO||deferredPrompt)};showTopInstall();
+try{if(history.state&&history.state.sheet)history.replaceState(null,"")}catch(e){}
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function installSheet(){
+ if(!AUTO&&!deferredPrompt&&!standalone()){open(`<div class="sh"><div><h2 id="sheetTitle">여기서는 설치할 수 없어요</h2><p class="sub">폰의 크롬(아이폰은 사파리)에서 이 앱 주소를 열면 설치할 수 있어요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);return}
+ if(standalone()){open(`<div class="sh"><div><h2 id="sheetTitle">이미 설치됐어요</h2><p class="sub">홈 화면 아이콘으로 열고 계세요</p></div><button class="x" data-close aria-label="닫기">×</button></div>`);return}
+ const one=deferredPrompt?`<div class="sec"><button class="go" id="doInstall">지금 설치하기</button><span id="msg" role="status"></span><p class="how" style="margin-top:8px">누르고 나오는 창에서 <b>설치</b>만 누르면 홈 화면에 아이콘이 생겨요.</p></div>`:"";
+ const ios=`<div class="sec"><h3>아이폰</h3><ol class="steps"><li>이 화면을 <b>사파리</b>에서 열어 주세요.</li><li>아래쪽 <b>공유</b> 버튼(네모에 위쪽 화살표)을 눌러요.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 눌러요.</li></ol></div>`;
+ const and=`<div class="sec"><h3>안드로이드(갤럭시 등)</h3><ol class="steps"><li>이 화면을 <b>크롬</b>에서 열어 주세요.</li><li>오른쪽 위 <b>점 세 개</b> → <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러요.</li></ol></div>`;
+ open(`<div class="sh"><div><h2 id="sheetTitle">앱처럼 설치하기</h2><p class="sub">홈 화면에 아이콘이 생기고, 누르면 바로 열려요. 로그인은 필요 없어요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>${one}${deferredPrompt?"":isIOS()?ios:and+ios}`)}
+async function shareApp(){const u=new URL("install.html",location.href).href,t="CH 어디 갈까: 싼 항공권과 여행지 정보 앱이에요. 무료, 가입 없이 써요.";const m=x=>{const e=$("#samsg");if(e)e.textContent=x};
+ try{if(navigator.share){await navigator.share({title:"CH 어디 갈까",text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(t+"\n"+u);m("주소를 복사했어요. 카톡 등에 붙여 넣으면 돼요.")}catch(e){m(u)}}
+async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();try{const r=await deferredPrompt.userChoice;($("#msg")||{}).textContent=r&&r.outcome==="accepted"?"설치했어요. 홈 화면을 확인해 보세요.":"설치를 취소했어요."}catch(e){}deferredPrompt=null}
+window.addEventListener("pagehide",()=>{if(saveT){clearTimeout(saveT);saveT=null;try{localStorage.setItem("fa-settings",JSON.stringify(settings))}catch(e){}}});
+function persist(){settings.origin=origin;settings.cabin=cabin;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem("fa-settings",JSON.stringify(settings))}catch(e){}},300)}
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("[data-close]")){close();return}
+ const fv=t.closest("[data-fav]");if(fv){const id=fv.dataset.fav,i=settings.fav.indexOf(id);if(i>=0)settings.fav.splice(i,1);else settings.fav.push(id);fv.outerHTML=favBtn(id);persist();list();if(settings.alert==="fav")alertCheck(true);return}
+ const sh=t.closest("[data-share]");if(sh){share(sh.dataset.share);return}
+ const pp=t.closest("[data-ppl]");if(pp){settings.people=+pp.dataset.ppl;persist();const b=$("#budget"),id=$("[data-fav]")&&$("[data-fav]").dataset.fav;if(b&&id)b.innerHTML=budget(id);return}
+ const jp=t.closest("[data-jump]");if(jp){const el=document.getElementById(jp.dataset.jump);el&&el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return}
+ const op=t.closest("[data-open]");if(op){detail(op.dataset.open);return}
+ if(t.closest("#openGlobe")){globeSheet();return}
+ const c=t.closest(".card");if(c){detail(c.dataset.id);return}
+ if(t.closest("#pass")){if(best)detail(best[0].id);return}
+ const sc=t.closest("[data-sc]");if(sc){settings.scope=sc.dataset.sc;region="전체";persist();all();return}
+ const ch=t.closest("#chips .chip");if(ch){region=ch.dataset.r;chips();list();return}
+ const s=t.closest("[data-s]");if(s){settings.stops=s.dataset.s;document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",b===s));all();persist();return}
+ const o=t.closest("[data-o]");if(o){origin=o.dataset.o;persist();document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b===o));if(origin==="jeju"&&cabin==="biz"){cabin="econ";document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==="econ"))}all();return}
+ const cb=t.closest("[data-c]");if(cb){cabin=cb.dataset.c;persist();document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b===cb));if(cabin==="biz"&&origin==="jeju"){origin="seoul";document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o==="seoul"))}all();return}
+ if(t.closest("#openSet")){setSheet();return}
+ if(t.closest("#openInstall,#topInstall")){installSheet();return}
+ if(t.closest("#shareApp")){shareApp();return}
+ if(t.closest("[data-al]")){alertSet(t.closest("[data-al]").dataset.al);return}
+ if(t.closest("#openCond")){condSheet();return}
+ const mo=t.closest("[data-mon],[data-len]");if(mo){const k="mon" in mo.dataset?"mon":"len";settings[k]=mo.dataset[k];settings.dateFrom=settings.dateTo="";const f=$("#df"),z=$("#dt");if(f)f.value="";if(z)z.value="";document.querySelectorAll("[data-"+k+"]").forEach(b=>b.setAttribute("aria-pressed",b===mo));persist();all();return}
+ const cm=t.closest("[data-cm]");if(cm){calM=cm.dataset.cm;calDraw();const n=$('[data-cm="'+calM+'"]');n&&n.focus({preventScroll:true});return}
+ const cl=t.closest("[data-cl]");if(cl){calL=cl.dataset.cl;calDraw();return}
+ const tp=t.closest("[data-trip]");if(tp){calPick(tp.dataset.trip);return}
+ if(t.closest("#clearDates")){settings.mon=settings.len="";settings.dateFrom="";settings.dateTo="";settings.stops="all";origin="seoul";all();persist();close();return}
+ if(t.closest("#doInstall")){doInstall();return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="pct"){$("#pctv").textContent=e.target.value}else if(e.target.id==="q"){query=e.target.value;clearTimeout(qT);qT=setTimeout(list,150)}});
+document.addEventListener("change",e=>{const id=e.target.id;if(id==="sort"){settings.sort=e.target.value;list();persist()}
+ else if(id==="pct"){settings.pct=+e.target.value;all();persist();($("#msg")||{}).textContent="바꿨어요."}
+ else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){($("#msg")||{}).textContent="오는 날은 가는 날 뒤로 골라 주세요.";return}settings.dateFrom=f;settings.dateTo=to;if(f||to){settings.mon=settings.len="";document.querySelectorAll("[data-mon],[data-len]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.mon??b.dataset.len)===""))}($("#msg")||{}).textContent="";if(f)$("#dt").min=f;all();persist();loadDates()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("open"))close()});
+fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.</p><p class="empty"><button class="go ghost" type="button" onclick="location.reload()">다시 불러오기</button></p>';$("#head").textContent="여행지 정보를 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인해 주세요";$("#pass").hidden=true;$(".top").classList.add("np")});
+fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
+const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
+try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:"",mon:/^\d{4}-\d{2}$/.test(v.mon||"")&&v.mon>=iso(new Date()).slice(0,7)?v.mon:"",len:["s","m","l"].includes(v.len)?v.len:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";try{scopeTheme()}catch(e){}const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
+let lastLoad=0;
+function takePrices(d){clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pLoaded=true;loadErr=false;pricesFull=String(d&&d.updatedAt||"");pricesAt=pricesFull.slice(0,10);all()}
+const getJ=f=>fetch(f,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+function loadData(){lastLoad=Date.now();getJ("beta-prices.json").then(d=>{takePrices(d);setTimeout(()=>alertCheck(true),1500)}).catch(()=>{if(pLoaded)return;clearTimeout(timer);loadErr=true;all()});
+ getJ("deals.json").then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});if(dtState===2)getJ("dates.json").then(d=>{takeDates(d);all()}).catch(()=>{})}
+loadData();
+// 앱을 켜 둔 채 나중에 다시 보면 새 값을 받아 온다
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>30*60e3)loadData()});
+// 인터넷이 느려 저장해 둔 값을 먼저 보여 줬다면, 새 값이 도착하는 대로 바꿔 끼운다
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",async e=>{const f=e.data&&e.data.fresh;if(!f||!window.caches)return;try{const r=await caches.match(new URL(f,location.href).href);if(!r)return;const d=await r.json();if(f==="beta-prices.json")takePrices(d);else if(f==="deals.json")deals=Array.isArray(d)?d:[];else if(f==="dates.json"){takeDates(d);all()}}catch(_){}});
+window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator){const sw=navigator.serviceWorker;if(sw.controller){let rl=0;sw.addEventListener("controllerchange",()=>{if(!rl){rl=1;location.reload()}})}sw.register("sw.js").catch(()=>{})}}catch(e){}});
+}
+</script>
+</body>
+</html>
