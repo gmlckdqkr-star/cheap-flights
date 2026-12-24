@@ -188,7 +188,16 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 .trips small{display:block;font-size:12px;color:var(--mute)}.trips b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.wrapc .chip{padding:0 13px}
 .sec h4{margin:14px 0 0;font-size:15px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* 미오: 항공권 위에 앉은 고양이. 글과 겹치지 않게 안내 글 오른쪽을 비워 둔다 */
+.top>.wrap{position:relative}.lede{padding-right:92px;text-wrap:balance}
+.mio{position:absolute;z-index:1;right:12px;bottom:-24px;height:116px;aspect-ratio:93/128;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;border-radius:50% 50% 0 0;background:radial-gradient(closest-side,light-dark(rgba(255,255,255,0),rgba(160,190,255,.14)),transparent)}
+.mio::before{content:"";position:absolute;left:9%;right:26%;bottom:2.5%;height:6px;border-radius:50%;background:rgba(10,16,34,.3);filter:blur(2.5px)}
+.mio img,.mio canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mio canvas,.mio.live img{opacity:0}.mio.live canvas{opacity:1}
+.top.np .mio{bottom:-26px}
+@media(min-width:800px){.mio{height:148px;bottom:-26px;right:18px}.top.np .mio{bottom:-27px}}
+#list>.empty:first-child::before{content:"";display:block;width:200px;height:112px;margin:-8px auto 6px;background:url(mio/sleep.webp) center/158px auto no-repeat,radial-gradient(closest-side,light-dark(#cfdcf3,#5f739b),transparent);transform-origin:50% 100%;animation:zz 4.6s ease-in-out infinite}
+@keyframes zz{50%{transform:scaleY(1.03)}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -200,6 +209,7 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
  <div class="segs">
   <div class="seg" role="group" aria-label="여행 범위"><button data-sc="abroad" aria-pressed="true">해외</button><button data-sc="domestic" aria-pressed="false">국내</button></div>
  </div>
+ <div class="mio" id="mio" aria-hidden="true"><img src="mio/sit.webp" alt="" width="238" height="328" decoding="async" draggable="false"></div>
 </div></div>
 
 <div class="wrap">
@@ -531,7 +541,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 하루 세 번쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.26",APP_DATE="2026년 12월 22일";
+const APP_VER="3.27",APP_DATE="2026년 12월 25일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -895,6 +905,34 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",async e=>{const f=e.data&&e.data.fresh;if(!f||!window.caches)return;try{const r=await caches.match(new URL(f,location.href).href);if(!r)return;const d=await r.json();if(f==="prices.json")takePrices(d);else if(f==="deals.json")deals=Array.isArray(d)?d:[];else if(f==="dates.json"){takeDates(d);all()}}catch(_){}});
 window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator){const sw=navigator.serviceWorker;if(sw.controller){let rl=0;sw.addEventListener("controllerchange",()=>{if(!rl){rl=1;location.reload()}})}sw.register("sw.js").catch(()=>{})}}catch(e){}});
 }
+</script>
+<script>
+// 미오: 꼬리를 흔들고, 눈을 깜빡이고, 손이 닿은 쪽을 보고, 쓰다듬으면 눈을 감는다. 앱과 따로 돌아서, 여기서 문제가 나도 멈춘 그림(mio/sit.webp)만 남고 앱은 그대로다.
+// mio/cat.webp 자르는 값: 꼬리 25칸(가로 10), 머리 23칸(가로 6: 뜬 눈 13 + 반쯤 5 + 감은 눈 5), 몸 1칸
+(()=>{try{
+const box=document.getElementById("mio"),slow=matchMedia("(prefers-reduced-motion: reduce)");if(!box||navigator.connection&&navigator.connection.saveData)return;
+const T=[102,178,17.56,-66.52,40,69.69],H=[162,146,-31.75,-121.14,63.44,57.19],B=[132,250,-26.19,-94.64,51.56,97.81],HY=540,BY=1132,REST=[2,4,6,8,10],FPS=14;
+let im=null,cv=null,ctx=null,on=false,seen=true,timer=0,last="",tail=0,dir=1,rest=20,hx=4,want=4,hold=0,wander=40,blink=50,pat=0;
+const rnd=(a,b)=>Math.round((a+Math.random()*(b-a))*FPS),near=x=>REST.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
+function draw(){const eye=pat>0?2:blink===2||blink===0?1:blink===1?2:0,r=REST.indexOf(hx),i=eye&&r>=0?8+eye*5+r:hx,d=Math.min(3,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d),key=[tail,i,w,h].join();if(key===last||!w)return;last=key;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const s=h/128;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.setTransform(s,0,0,s,34*s,123*s);
+ ctx.drawImage(im,tail%10*104,(tail/10|0)*180,T[0],T[1],T[2],T[3],T[4],T[5]);ctx.drawImage(im,0,BY,B[0],B[1],B[2],B[3],B[4],B[5]);ctx.drawImage(im,i%6*164,HY+(i/6|0)*148,H[0],H[1],H[2],H[3],H[4],H[5])}
+function step(){timer=0;if(!on||!seen||document.hidden||slow.matches)return;
+ if(document.querySelector(".sheet.open")){timer=setTimeout(step,500);return}
+ if(rest>0)rest--;else{tail+=dir;if(tail<=0||tail>=24){dir=-dir;rest=rnd(.4,3.5)}}
+ if(hold>0)hold--;else if(--wander<=0){want=REST[Math.random()*4|0];wander=rnd(2.5,6)}
+ if(hx!==want&&!pat)hx+=Math.sign(want-hx);
+ if(pat>0)pat--;else if(--blink<0||blink<3&&hx!==want)blink=blink<0?rnd(2.5,6):3;
+ draw();timer=setTimeout(()=>requestAnimationFrame(step),1000/FPS)}
+const go=()=>{if(on&&!timer&&!slow.matches&&seen&&!document.hidden)timer=setTimeout(step,0)};
+function look(e){if(!on||!seen||pat)return;const r=box.getBoundingClientRect(),dx=(e.clientX-r.left-r.width*.37)/(innerWidth*.45);want=near(6+Math.max(-1,Math.min(1,dx))*5);hold=rnd(2,3)}
+function start(){if(on||im||slow.matches)return;im=new Image();im.decoding="async";im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{cv=document.createElement("canvas");ctx=cv.getContext("2d");if(!ctx)return;box.append(cv);on=true;draw();box.classList.add("live");go()})};im.onerror=()=>{im=null};im.src="mio/cat.webp"}
+addEventListener("pointerdown",look,{passive:true});addEventListener("pointermove",e=>{if(e.pointerType==="mouse")look(e)},{passive:true});
+box.addEventListener("click",()=>{if(!on)return;hx=want=near(hx);pat=rnd(1.3,1.6);hold=pat+FPS;last="";if(slow.matches){pat=0;draw()}});
+document.addEventListener("visibilitychange",go);slow.addEventListener&&slow.addEventListener("change",()=>{if(slow.matches){box.classList.remove("live")}else{on&&box.classList.add("live");start();go()}});
+if("IntersectionObserver" in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;go()}).observe(box);
+const idle=()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(start,{timeout:3000});if(document.readyState==="complete")idle();else addEventListener("load",idle);
+}catch(e){}})();
 </script>
 </body>
 </html>

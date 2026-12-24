@@ -33,5 +33,6 @@ async function lay(w,p){const f=await frame(p,w,800),$=f.$,$$=f.$$,D=f.contentDo
  if(/[?&]f=1/.test(location.search)){const a=N===O?null:await func(O),b=await func(N);for(const k in b){if(k[0]==="_"||!a)say(k+": "+b[k]);else say((a[k]===b[k]?"같음 ":"다름 ")+k+": "+b[k]+(a[k]===b[k]?"":"  ← 전: "+a[k]))}if(a)say("전 판 오류: "+a._오류)}
  if(/[?&]s=1/.test(location.search)){say(await still(N));say(await broke(N))}
  if(/[?&]l=1/.test(location.search))for(const w of[320,360,390,412,430,600,768,1200])say(await lay(w,N));
+ if(/[?&]c=1/.test(location.search)){const reg=await navigator.serviceWorker.getRegistration();say("저장소 이름: "+(await caches.keys()).join(","));const t=await(await fetch("sw.js",{cache:"no-store"})).text(),list=JSON.parse(t.match(/SHELL = (\[.*?\]);/)[1]),name=t.match(/CACHE = "([^"]+)"/)[1],c=await caches.open(name),miss=[];for(const u of list)if(!await c.match(new URL(u,location.href).href))miss.push(u);say("새 저장소 "+name+" 파일 "+list.length+"개 중 빠진 것: "+(miss.join(",")||"없음"));const h=await(await c.match(new URL("./",location.href).href)).text();say("인터넷 없이 열릴 첫 화면 판: "+h.match(/APP_VER="([^"]+)"/)[1]+", 미오 "+h.includes('id="mio"'));say("일꾼 상태: "+(reg&&reg.active&&reg.active.state))}
  localStorage.setItem("fa-settings","null");say("끝")})().catch(e=>say("시험 멈춤 "+e.stack));
 </script>

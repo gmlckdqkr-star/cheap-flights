@@ -13,7 +13,7 @@
 @media(prefers-color-scheme:dark){:root{--ink:#e9edf5;--sub:#a3acbd;--card:#1d2433;--bg:#121722;--line:#2c3548}}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
 .top{background:var(--blue);color:#fff;text-align:center;padding:28px 18px 64px}
-.top img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.pair{display:flex;justify-content:center;align-items:flex-end;gap:18px}.pair .app{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.2)}.pair .mio{height:138px;width:auto;margin-right:-6px}
 h1{margin:12px 0 4px;font-size:26px}.top p{margin:0;opacity:.92}
 .wrap{max-width:560px;margin:-44px auto 40px;padding:0 16px}
 .card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 10px 30px rgba(30,40,70,.08)}
@@ -26,7 +26,7 @@ h2{font-size:19px;margin:0 0 10px}ol{margin:0;padding-left:22px}li{margin:6px 0;
 </style>
 </head>
 <body>
-<div class="top"><img src="icon-192.png" alt=""><h1>CH 어디 갈까</h1><p>싼 항공권과 여행지 정보를 한 앱에서</p></div>
+<div class="top"><div class="pair"><img class="app" src="icon-192.png" alt=""><img class="mio" src="mio/trip.webp" alt="여행 가방 위에 앉은 고양이 미오" width="307" height="425"></div><h1>CH 어디 갈까</h1><p>싼 항공권과 여행지 정보를 한 앱에서</p></div>
 <div class="wrap">
  <div class="card"><a class="go" href="./">앱 열기</a><p class="sub">무료예요. 가입이나 로그인은 필요 없어요. 찜과 알림 설정은 내 폰에만 저장돼요.</p></div>
  <div class="card" id="and"><h2>안드로이드 (갤럭시 등)</h2><ol>
