@@ -1,7 +1,8 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>미오 시험 (확인 뒤 지움)</title><body style="margin:0;background:#888"><script>
-const q=new URLSearchParams(location.search),f=document.createElement("iframe");f.style.cssText=`border:0;display:block;width:${+q.get("w")||390}px;height:${+q.get("h")||844}px`;const p=q.get("p")||"",a=q.get("a")||"";localStorage.setItem("fa-settings","null");
-f.src=(/^[\w-]+\.html$/.test(p)?p:"mio-test.html")+(["dark","light"].includes(q.get("t"))?"?theme="+q.get("t"):"");
-setTimeout(()=>{document.body.append(f);f.onload=()=>setTimeout(()=>{const D=f.contentDocument,$=s=>D.querySelector(s);
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>미오 시험 (확인 뒤 지움)</title><body style="margin:0;background:#888;display:flex;gap:6px"><script>
+const V={g:[[390,"mio-test.html?theme=dark","fav"],[360,"mio-test.html?theme=light","np"],[390,"mio-test.html?theme=light","dom long"],[390,"mio-test-install.html",""]],pc:[[1300,"mio-test.html?theme=light",""]],pd:[[1300,"mio-test.html?theme=dark","none"]]};
+const v=V[new URLSearchParams(location.search).get("v")]||V.g;localStorage.setItem("fa-settings","null");
+setTimeout(()=>v.forEach(([w,p,a])=>{const f=document.createElement("iframe");f.style.cssText=`border:0;flex:none;width:${w}px;height:860px`;f.src=p;document.body.append(f);f.onload=()=>setTimeout(()=>{const D=f.contentDocument,$=s=>D.querySelector(s);
  if(a.includes("dom"))$("[data-sc=domestic]").click();if(a.includes("fav"))[...D.querySelectorAll("#chips .chip")].find(b=>b.textContent==="찜한 곳").click();
+ if(a.includes("none")){$("#q").value="zzzz";$("#q").dispatchEvent(new f.contentWindow.Event("input",{bubbles:true}))}
  if(a.includes("np")){$("#pass").hidden=true;$(".top").classList.add("np");$("#head").textContent="여행지 정보를 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인해 주세요"}
- if(a.includes("long"))$("#head").textContent="지금은 특가가 없어요";if(a.includes("pat"))setInterval(()=>$("#mio").click(),1200);if(a.includes("scr"))f.contentWindow.scrollTo(0,300)},4000)},2500)</script>
+ if(a.includes("long"))setTimeout(()=>$("#head").textContent="지금은 특가가 없어요",200)},4000)}),9000)</script>
