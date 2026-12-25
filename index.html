@@ -188,14 +188,14 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 .trips small{display:block;font-size:12px;color:var(--mute)}.trips b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.wrapc .chip{padding:0 13px}
 .sec h4{margin:14px 0 0;font-size:15px}
-/* 미오: 항공권 위의 고양이. 뜻은 다른 앱과 같다: 자면 볼 것 없음 · 일어나면 볼 것 있음 · 털을 세우면 조심 · 딴청(세수)이면 아직 판단할 값이 없음. 글과 겹치지 않게 안내 글 오른쪽을 비워 둔다 */
+/* 미오: 항공권 위의 고양이. 뜻은 다른 앱과 같다: 자면 볼 것 없음 · 일어나면 볼 것 있음 · 엎드려 눈을 뜨고 있으면 본 그대로이거나 기다리는 중 · 털을 세우면 조심 · 딴청(세수)이면 판단할 값이 없음. 글과 겹치지 않게 안내 글 오른쪽을 비워 둔다 */
 .top>.wrap{position:relative}.lede{padding-right:104px;text-wrap:balance}
 .miobox{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .miobox canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}.miobox.on canvas{opacity:1}
 .mio{position:absolute;z-index:1;right:11px;bottom:-26px;width:110px;height:118px;border-radius:50% 50% 0 0;background:radial-gradient(closest-side,light-dark(rgba(255,255,255,0),rgba(160,190,255,.16)),transparent)}
 .top.np .mio{bottom:-28px}
 @media(min-width:800px){.mio{width:140px;height:150px;bottom:-28px;right:18px}.top.np .mio{bottom:-29px}}
-.say{position:relative;display:flex;align-items:center;width:calc(100% - 116px);min-height:36px;margin:8px 0 0;padding:5px 13px;border:0;border-radius:14px;background:light-dark(#fff,#e9eefb);color:#1f3a7a;font-size:14px;font-weight:700;text-align:left;cursor:pointer}.say::after{content:"";position:absolute;right:-9px;bottom:9px;border:solid transparent;border-width:6px 0 6px 11px;border-left-color:light-dark(#fff,#e9eefb)}.say:disabled{cursor:default}
+.say{position:relative;display:flex;align-items:center;width:calc(100% - 116px);min-height:36px;margin:8px 0 0;padding:5px 13px;border:0;border-radius:14px;background:light-dark(#fff,#e9eefb);color:#1f3a7a;font-size:14px;font-weight:700;text-align:left;cursor:pointer}.say::after{content:"";position:absolute;right:-9px;bottom:9px;border:solid transparent;border-width:6px 0 6px 11px;border-left-color:light-dark(#fff,#e9eefb)}.say.low::after{right:7px;bottom:-9px;border-width:10px 0 0 13px;border-color:light-dark(#fff,#e9eefb) transparent transparent}.say:disabled{cursor:default}
 :root[data-scope=domestic] .say{color:#0b4f4b}
 .mband{display:flex;align-items:stretch;min-height:100px;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#e9eef4;background:linear-gradient(light-dark(#e9eef4,#3b4553),light-dark(#dfe6ee,#323b48));border-bottom:2px solid light-dark(#bcc8d6,#566477);color:light-dark(#1d2126,#eef1f5);--ms:light-dark(#4e5864,#bcc6d3);--mg:light-dark(#fff,#93a8c2)}
 .mband.up{background:#e2edf9;background:linear-gradient(light-dark(#e2edf9,#2f435a),light-dark(#d3e3f5,#293a4e));border-color:light-dark(#93b7dd,#4f78a6);--ms:light-dark(#44586e,#b7c9dc);--mg:light-dark(#fff,#82a7d0)}
@@ -367,19 +367,28 @@ function mioNews(dl){const el=$("#miosay");if(!el)return dl.length?"up":"nap";le
   const ids=dl.map(([g])=>g.id),td=iso(new Date());if(!m||!Array.isArray(m.now))m={d:td,was:null,now:ids};else if(m.d!==td)m={d:td,was:m.now,now:ids};else m.now=[...new Set([...m.now,...ids])];
   try{localStorage.setItem("fa-mio",JSON.stringify(m))}catch(e){}if(Array.isArray(m.was)){n=dl.filter(([g])=>!m.was.includes(g.id));same=!n.length}}
  el.hidden=!n.length&&!same;el.disabled=same;el.textContent=same?"지난번에 본 특가 그대로예요":n.length===1?`${n[0][0].name} 특가가 새로 떴어요 ›`:`새로 뜬 특가 ${n.length}곳을 찾았어요 ›`;el.dataset.go=n.length===1?n[0][0].id:"";
- return dl.length&&!same?"up":"nap"}
-function mioFare(j,b){const p=settings.pct,v=j.vsSeason,W=(s,b,t)=>({s,b,t});
- if(!b||j.price==null)return W("wash","미오가 딴청을 부려요","");
- if(j.old)return W("wash","미오가 딴청을 부려요",`${j.age}일 전에 본 값이라 판단하지 않아요.`);
- if(v==null&&!j.deal)return W("wash","미오가 딴청을 부려요","비교할 값이 아직 적어요.");
- if(j.deal)return W("up","미오가 일어났어요",v==null?"특가로 볼 만큼 싸요.":`이 시기 보통 값보다 ${-v}% 싸요.`);
- if(v>=10)return W("care","미오가 털을 세웠어요",`이 시기 보통 값보다 ${v}% 비싸요.`);
- return W("nap","미오가 자고 있어요",v<=-p?"싸지만 특가로 치지 않는 값이에요.":v<0?`보통 값보다 ${-v}% 싸요. ${p}% 이상 싸지면 일어나요.`:v>0?`보통 값보다 ${v}% 비싸요. ${p}% 이상 싸지면 일어나요.`:"딱 보통 값이에요.")}
-const mioBand=(title,m,t)=>`<div class="mband ${m.s}"><div><h3>${title}</h3><b>${m.b}</b>${t||m.t?`<p>${t||m.t}</p>`:""}</div><div class="miobox" data-mio="${m.s}" aria-hidden="true"></div></div>`;
+ el.classList.toggle("low",same);return same?"rest":dl.length?"up":"nap"}
+// f = 굵게 보일 사실, t = 왜 그 자세인지
+function mioFare(j,b){const p=settings.pct,v=j.vsSeason,W=(s,f,t)=>({s,f,t}),D="그래서 미오가 딴청을 부려요.";
+ if(!b||j.price==null)return W("wash","아직 값이 없어요",D);
+ if(j.old)return W("wash",`${j.age}일 전에 본 값이에요`,D);
+ if(v==null&&!j.deal)return W("wash","비교할 값이 아직 적어요",D);
+ if(j.deal)return W("up",v==null?"특가로 볼 만큼 싸요":`보통 값보다 ${-v}% 싸요`,"특가라서 미오가 일어났어요.");
+ if(v>=10)return W("care",`보통 값보다 ${v}% 비싸요`,"비싼 편이라 미오가 털을 세웠어요.");
+ return W("nap",v<0?`보통 값보다 ${-v}% 싸요`:v>0?`보통 값보다 ${v}% 비싸요`:"딱 보통 값이에요",v<=-p?"특가로 치지 않는 값이라 미오는 자고 있어요.":`${p}% 이상 싸지면 미오가 일어나요.`)}
+function mioNone(j,b,c,o){const W=(s,f,t)=>({s,f,t:t||"그래서 미오가 딴청을 부려요."});
+ if(b&&b.wait)return b.wait===2?W("wash","날짜별 값을 못 불러왔어요","인터넷 연결을 확인해 주세요."):W("rest","고른 조건으로 찾는 중이에요","미오가 결과를 기다려요.");
+ if(b&&b.nodate)return W("wash","찾아 둔 값이 없어요",settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 없어요.":"고른 조건엔 없어요. 아래에서 다른 달을 눌러 보세요.");
+ if(j.past)return W("wash","찾아 둔 날짜가 지났어요",`${esc(b.dates||"")} 값이라 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.`);
+ if(b&&b.url)return W("wash","최근에 찾은 값이 없어요");
+ if(c==="biz")return W("wash","비즈니스석 값이 아직 없어요");
+ if(o==="jeju")return W("wash","제주에서 바로 가는 값이 없어요","보통 서울이나 부산에서 갈아타요.");
+ return W("wash","아직 값이 없어요")}
+const mioBand=(title,m)=>`<div class="mband ${m.s}"><div><h3>${title}</h3><b>${m.f}</b><p>${m.t}</p></div><div class="miobox" data-mio="${m.s}" aria-hidden="true"></div></div>`;
 // 여행지 창의 미오: 날짜를 바꿔 값이 달라지면 하던 자세에서 새 자세로 움직인다
 function mioStand(fresh){const b=document.querySelector("#fbox [data-mio]");if(!b||!window.Mio)return;const s=b.dataset.mio;if(!fresh&&MO.f&&MO.fb){b.replaceWith(MO.fb);MO.f.set(s);return}if(MO.f)MO.f.stop();MO.fb=b;try{MO.f=new Mio(b,{base:"mio/m/",state:s,from:"nap"})}catch(e){MO.f=null}}
 function head0(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공권 살펴보는 중";return}if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");mioHero("wash");return}
- if(needDT()&&dtState===1&&settings.mon+settings.len){$("#head").textContent="고른 조건으로 찾는 중";mioHero("wash");return}
+ if(needDT()&&dtState===1&&settings.mon+settings.len){$("#head").textContent="고른 조건으로 찾는 중";mioHero("rest");return}
  const vis=G.filter(inScope).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.blk&&j.price!=null&&j.match);const dl=vis.filter(([g,j])=>j.deal);
  mioHero(mioNews(dl));$("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
  
@@ -420,7 +429,7 @@ function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if
 function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
  return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"&&!(GI[id]&&GI[id].region==="국내")?"/business":""}`}
 function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
- if(!b||j.price==null)return`<div class="sec">${mioBand(title,mioFare(j,b),`${b&&b.wait?(b.wait===2?"날짜별 값을 못 불러왔어요. 인터넷 연결을 확인해 주세요.":"고른 조건으로 찾는 중이에요."):b&&b.nodate?(settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":"고른 조건엔 찾아 둔 값이 없어요. 아래에서 다른 달을 눌러 보세요."):j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}`)}${searchBtns(id,o,c,null,b)}</div>`;
+ if(!b||j.price==null)return`<div class="sec">${mioBand(title,mioNone(j,b,c,o))}${searchBtns(id,o,c,null,b)}</div>`;
  const tr=trend(b);return`<div class="sec">${mioBand(title,mioFare(j,b))}<div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(fmtDates(b))}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${tr?`<p class="how"><span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(tr.from)}보다 ${esc(won(Math.abs(tr.diff),b.currency))} ${tr.diff<0?"내렸어요":"올랐어요"}</span></p>`:""}${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
  <div class="grid"><div class="box${j.deal?" hi":""}"><span>${tripSel?"이 날짜 왕복":"최근 최저 왕복"}</span><b>${esc(won(b.price,b.currency))}</b><span>${esc(offTxt(j))}</span></div>
  <div class="box"><span>이 시기 보통 값</span><b>${esc(won(j.s.usual,b.currency))}</b><span>${esc(j.s.label||"")}</span></div></div>
@@ -939,7 +948,7 @@ window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator){c
 // 첫 화면의 미오. 여기서 문제가 나도 앱은 그대로다
 (()=>{try{
 const box=document.getElementById("mio"),MO=window.mioApp;if(!box||!window.Mio||!MO)return;
-const start=()=>{if(MO.h)return;MO.h=new Mio(box,{base:"mio/m/",state:"nap",look:-.5,paused:()=>!!document.querySelector(".sheet.open")});if(MO.hero)MO.h.set(MO.hero);else setTimeout(()=>{if(!MO.hero)MO.h.set("wash")},2500)};
+const start=()=>{if(MO.h)return;MO.h=new Mio(box,{base:"mio/m/",state:"nap",look:-.5,paused:()=>!!document.querySelector(".sheet.open")});if(MO.hero)MO.h.set(MO.hero);else setTimeout(()=>{if(!MO.hero)MO.h.set("rest")},2500)};
 addEventListener("pointerdown",e=>{if(!MO.h||box.contains(e.target))return;const r=box.getBoundingClientRect();MO.h.see((e.clientX-r.left-r.width/2)/(innerWidth*.45))},{passive:true});
 document.getElementById("miosay").addEventListener("click",e=>{const id=e.currentTarget.dataset.go;if(id)MO.open(id);else{const c=[...document.querySelectorAll("#chips .chip")].find(x=>x.dataset.r==="특가만");if(c)c.click();document.getElementById("chips").scrollIntoView({block:"start"})}});
 const idle=()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(start,{timeout:1500});if(document.readyState==="complete")idle();else addEventListener("load",idle);
