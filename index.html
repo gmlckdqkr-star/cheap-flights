@@ -195,14 +195,14 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 .mio{position:absolute;z-index:1;right:11px;bottom:-26px;width:110px;height:118px;border-radius:50% 50% 0 0;background:radial-gradient(closest-side,light-dark(rgba(255,255,255,0),rgba(160,190,255,.16)),transparent)}
 .top.np .mio{bottom:-28px}
 @media(min-width:800px){.mio{width:140px;height:150px;bottom:-28px;right:18px}.top.np .mio{bottom:-29px}}
-.say{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:5px 13px;border:0;border-radius:14px 14px 4px 14px;background:light-dark(#fff,#e9eefb);color:#1f3a7a;font-size:14px;font-weight:700;text-align:left;cursor:pointer;max-width:calc(100% - 112px)}
+.say{position:relative;display:flex;align-items:center;width:calc(100% - 116px);min-height:36px;margin:8px 0 0;padding:5px 13px;border:0;border-radius:14px;background:light-dark(#fff,#e9eefb);color:#1f3a7a;font-size:14px;font-weight:700;text-align:left;cursor:pointer}.say::after{content:"";position:absolute;right:-9px;bottom:9px;border:solid transparent;border-width:6px 0 6px 11px;border-left-color:light-dark(#fff,#e9eefb)}.say:disabled{cursor:default}
 :root[data-scope=domestic] .say{color:#0b4f4b}
-.mband{display:flex;align-items:stretch;min-height:112px;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#e9eef4;background:linear-gradient(light-dark(#e9eef4,#3b4553),light-dark(#dfe6ee,#323b48));border-bottom:2px solid light-dark(#bcc8d6,#566477);color:light-dark(#1d2126,#eef1f5);--ms:light-dark(#4e5864,#bcc6d3);--mg:light-dark(#fff,#93a8c2)}
+.mband{display:flex;align-items:stretch;min-height:100px;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#e9eef4;background:linear-gradient(light-dark(#e9eef4,#3b4553),light-dark(#dfe6ee,#323b48));border-bottom:2px solid light-dark(#bcc8d6,#566477);color:light-dark(#1d2126,#eef1f5);--ms:light-dark(#4e5864,#bcc6d3);--mg:light-dark(#fff,#93a8c2)}
 .mband.up{background:#e2edf9;background:linear-gradient(light-dark(#e2edf9,#2f435a),light-dark(#d3e3f5,#293a4e));border-color:light-dark(#93b7dd,#4f78a6);--ms:light-dark(#44586e,#b7c9dc);--mg:light-dark(#fff,#82a7d0)}
-.mband.care{background:#f5eddd;background:linear-gradient(light-dark(#f5eddd,#4c4335),light-dark(#eee3cd,#433b2f));border-color:light-dark(#d6c29b,#7b6c52);--ms:light-dark(#61533a,#d3c6af);--mg:light-dark(#fff,#b5a07a)}
-.mband>div:first-child{flex:1;min-width:0;padding:12px 0 12px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mband.care{background:#f5eddd;background:linear-gradient(light-dark(#f3e8d3,#4c4335),light-dark(#e6d6b6,#433b2f));border-color:light-dark(#cbb383,#7b6c52);--ms:light-dark(#61533a,#d3c6af);--mg:light-dark(#fff,#b5a07a)}
+.mband>div:first-child{flex:1;min-width:0;padding:9px 0 9px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .mband h3{margin:0 0 3px;font-size:14px;color:var(--ms)}.mband b{font-size:17px;letter-spacing:-.02em}.mband p{margin:0;font-size:14px;color:var(--ms);line-height:1.45}
-.mband .miobox{flex:none;align-self:flex-end;width:101px;height:108px;margin:0 4px 0 2px}.mband .miobox::before{content:"";position:absolute;inset:14% 0 0;border-radius:50%;background:radial-gradient(closest-side,var(--mg,#fff),transparent);opacity:.7}
+.mband .miobox{flex:none;align-self:flex-end;width:92px;height:99px;margin:0 4px 0 2px}.mband .miobox::before{content:"";position:absolute;inset:14% 0 0;border-radius:50%;background:radial-gradient(closest-side,var(--mg,#fff),transparent);opacity:.7}
 #list>.empty:first-child::before{content:"";display:block;width:200px;height:112px;margin:-8px auto 6px;background:url(mio/sleep.webp) center/158px auto no-repeat,radial-gradient(closest-side,light-dark(#cfdcf3,#5f739b),transparent);transform-origin:50% 100%;animation:zz 4.6s ease-in-out infinite}
 @keyframes zz{50%{transform:scaleY(1.03)}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -363,15 +363,16 @@ function list(){noTrip(list0)}
 const MO=window.mioApp={hero:"",h:null,f:null,fb:null,open:id=>detail(id)};
 function mioHero(s){if(s===MO.hero)return;MO.hero=s;if(MO.h)MO.h.set(s)}
 // 지난번에 열었을 때 없던 특가를 찾아 알려 준다(이 폰에만 적어 둔다). 같은 날 다시 열어도 그날 새로 뜬 것은 그대로 알려 준다
-function mioNews(dl){const el=$("#miosay");if(!el)return;let n=[];if(!dom()&&!filtersOn()&&!settings.dateFrom&&!settings.dateTo&&!settings.mon&&!settings.len&&origin==="seoul"&&cabin==="econ"&&dl.length){let m=null;try{m=JSON.parse(localStorage.getItem("fa-mio")||"null")}catch(e){}
+function mioNews(dl){const el=$("#miosay");if(!el)return dl.length?"up":"nap";let n=[],same=false;if(!dom()&&!filtersOn()&&!settings.dateFrom&&!settings.dateTo&&!settings.mon&&!settings.len&&origin==="seoul"&&cabin==="econ"&&dl.length){let m=null;try{m=JSON.parse(localStorage.getItem("fa-mio")||"null")}catch(e){}
   const ids=dl.map(([g])=>g.id),td=iso(new Date());if(!m||!Array.isArray(m.now))m={d:td,was:null,now:ids};else if(m.d!==td)m={d:td,was:m.now,now:ids};else m.now=[...new Set([...m.now,...ids])];
-  try{localStorage.setItem("fa-mio",JSON.stringify(m))}catch(e){}if(Array.isArray(m.was))n=dl.filter(([g])=>!m.was.includes(g.id))}
- el.hidden=!n.length;if(n.length)el.textContent=(n.length===1?`${n[0][0].name} 특가가 새로 떴어요`:`새로 뜬 특가 ${n.length}곳을 찾았어요`)+" ›";el.dataset.go=n.length===1?n[0][0].id:""}
+  try{localStorage.setItem("fa-mio",JSON.stringify(m))}catch(e){}if(Array.isArray(m.was)){n=dl.filter(([g])=>!m.was.includes(g.id));same=!n.length}}
+ el.hidden=!n.length&&!same;el.disabled=same;el.textContent=same?"지난번에 본 특가 그대로예요":n.length===1?`${n[0][0].name} 특가가 새로 떴어요 ›`:`새로 뜬 특가 ${n.length}곳을 찾았어요 ›`;el.dataset.go=n.length===1?n[0][0].id:"";
+ return dl.length&&!same?"up":"nap"}
 function mioFare(j,b){const p=settings.pct,v=j.vsSeason,W=(s,b,t)=>({s,b,t});
  if(!b||j.price==null)return W("wash","미오가 딴청을 부려요","");
  if(j.old)return W("wash","미오가 딴청을 부려요",`${j.age}일 전에 본 값이라 판단하지 않아요.`);
  if(v==null&&!j.deal)return W("wash","미오가 딴청을 부려요","비교할 값이 아직 적어요.");
- if(j.deal)return W("up","미오가 일어났어요",v==null?"특가로 볼 만큼 싸요.":`이 시기 보통 값보다 ${-v}% 싸요. ${p}% 이상 싸면 일어나요.`);
+ if(j.deal)return W("up","미오가 일어났어요",v==null?"특가로 볼 만큼 싸요.":`이 시기 보통 값보다 ${-v}% 싸요.`);
  if(v>=10)return W("care","미오가 털을 세웠어요",`이 시기 보통 값보다 ${v}% 비싸요.`);
  return W("nap","미오가 자고 있어요",v<=-p?"싸지만 특가로 치지 않는 값이에요.":v<0?`보통 값보다 ${-v}% 싸요. ${p}% 이상 싸지면 일어나요.`:v>0?`보통 값보다 ${v}% 비싸요. ${p}% 이상 싸지면 일어나요.`:"딱 보통 값이에요.")}
 const mioBand=(title,m,t)=>`<div class="mband ${m.s}"><div><h3>${title}</h3><b>${m.b}</b>${t||m.t?`<p>${t||m.t}</p>`:""}</div><div class="miobox" data-mio="${m.s}" aria-hidden="true"></div></div>`;
@@ -380,7 +381,7 @@ function mioStand(fresh){const b=document.querySelector("#fbox [data-mio]");if(!
 function head0(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공권 살펴보는 중";return}if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");mioHero("wash");return}
  if(needDT()&&dtState===1&&settings.mon+settings.len){$("#head").textContent="고른 조건으로 찾는 중";mioHero("wash");return}
  const vis=G.filter(inScope).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.blk&&j.price!=null&&j.match);const dl=vis.filter(([g,j])=>j.deal);
- mioHero(dl.length?"up":"nap");mioNews(dl);$("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
+ mioHero(mioNews(dl));$("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
  
  const last=Object.values(routes).flatMap(r=>r?[r.econ,r.jeju,r.biz].map(x=>x&&x.price!=null&&x.priceAt):[]).filter(Boolean).sort().pop()||pricesAt;$("#lede").textContent=dom()&&!vis.length?"기차·버스나 비행기로 가는 국내 여행지예요":`보통보다 ${settings.pct}% 이상 싸면 특가`+(pricesFull?` · ${stamp(pricesFull)}에 받은 값`:last?` · ${md(last)} 기준`:"");
  const ranked=vis.filter(([g,j])=>j.vsSeason!=null&&!j.odd).sort((a,b)=>a[1].vsSeason-b[1].vsSeason);
