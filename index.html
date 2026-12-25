@@ -188,13 +188,21 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
 .trips small{display:block;font-size:12px;color:var(--mute)}.trips b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wrapc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.wrapc .chip{padding:0 13px}
 .sec h4{margin:14px 0 0;font-size:15px}
-/* 미오: 항공권 위에 앉은 고양이. 글과 겹치지 않게 안내 글 오른쪽을 비워 둔다 */
-.top>.wrap{position:relative}.lede{padding-right:92px;text-wrap:balance}
-.mio{position:absolute;z-index:1;right:12px;bottom:-24px;height:116px;aspect-ratio:93/128;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;border-radius:50% 50% 0 0;background:radial-gradient(closest-side,light-dark(rgba(255,255,255,0),rgba(160,190,255,.14)),transparent)}
-.mio::before{content:"";position:absolute;left:9%;right:26%;bottom:2.5%;height:6px;border-radius:50%;background:rgba(10,16,34,.3);filter:blur(2.5px)}
-.mio img,.mio canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mio canvas,.mio.live img{opacity:0}.mio.live canvas{opacity:1}
-.top.np .mio{bottom:-26px}
-@media(min-width:800px){.mio{height:148px;bottom:-26px;right:18px}.top.np .mio{bottom:-27px}}
+/* 미오: 항공권 위의 고양이. 뜻은 다른 앱과 같다: 자면 볼 것 없음 · 일어나면 볼 것 있음 · 털을 세우면 조심 · 딴청(세수)이면 아직 판단할 값이 없음. 글과 겹치지 않게 안내 글 오른쪽을 비워 둔다 */
+.top>.wrap{position:relative}.lede{padding-right:104px;text-wrap:balance}
+.miobox{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.miobox canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}.miobox.on canvas{opacity:1}
+.mio{position:absolute;z-index:1;right:11px;bottom:-26px;width:110px;height:118px;border-radius:50% 50% 0 0;background:radial-gradient(closest-side,light-dark(rgba(255,255,255,0),rgba(160,190,255,.16)),transparent)}
+.top.np .mio{bottom:-28px}
+@media(min-width:800px){.mio{width:140px;height:150px;bottom:-28px;right:18px}.top.np .mio{bottom:-29px}}
+.say{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:5px 13px;border:0;border-radius:14px 14px 4px 14px;background:light-dark(#fff,#e9eefb);color:#1f3a7a;font-size:14px;font-weight:700;text-align:left;cursor:pointer;max-width:calc(100% - 112px)}
+:root[data-scope=domestic] .say{color:#0b4f4b}
+.mband{display:flex;align-items:stretch;min-height:112px;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#e9eef4;background:linear-gradient(light-dark(#e9eef4,#3b4553),light-dark(#dfe6ee,#323b48));border-bottom:2px solid light-dark(#bcc8d6,#566477);color:light-dark(#1d2126,#eef1f5);--ms:light-dark(#4e5864,#bcc6d3);--mg:light-dark(#fff,#93a8c2)}
+.mband.up{background:#e2edf9;background:linear-gradient(light-dark(#e2edf9,#2f435a),light-dark(#d3e3f5,#293a4e));border-color:light-dark(#93b7dd,#4f78a6);--ms:light-dark(#44586e,#b7c9dc);--mg:light-dark(#fff,#82a7d0)}
+.mband.care{background:#f5eddd;background:linear-gradient(light-dark(#f5eddd,#4c4335),light-dark(#eee3cd,#433b2f));border-color:light-dark(#d6c29b,#7b6c52);--ms:light-dark(#61533a,#d3c6af);--mg:light-dark(#fff,#b5a07a)}
+.mband>div:first-child{flex:1;min-width:0;padding:12px 0 12px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mband h3{margin:0 0 3px;font-size:14px;color:var(--ms)}.mband b{font-size:17px;letter-spacing:-.02em}.mband p{margin:0;font-size:14px;color:var(--ms);line-height:1.45}
+.mband .miobox{flex:none;align-self:flex-end;width:101px;height:108px;margin:0 4px 0 2px}.mband .miobox::before{content:"";position:absolute;inset:14% 0 0;border-radius:50%;background:radial-gradient(closest-side,var(--mg,#fff),transparent);opacity:.7}
 #list>.empty:first-child::before{content:"";display:block;width:200px;height:112px;margin:-8px auto 6px;background:url(mio/sleep.webp) center/158px auto no-repeat,radial-gradient(closest-side,light-dark(#cfdcf3,#5f739b),transparent);transform-origin:50% 100%;animation:zz 4.6s ease-in-out infinite}
 @keyframes zz{50%{transform:scaleY(1.03)}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -206,10 +214,11 @@ input[type=date],select.big{min-height:48px;border-radius:12px;border:1px solid 
  <div class="icons"><button class="ib" id="topInstall" hidden>앱 설치</button><button class="ib" id="openSet">설정</button></div></div>
  <h1 class="head" id="head">항공권 살펴보는 중</h1>
  <p class="lede" id="lede">그 시기 보통 값보다 많이 싸면 알려 드려요</p>
+ <button class="say" id="miosay" type="button" hidden></button>
  <div class="segs">
   <div class="seg" role="group" aria-label="여행 범위"><button data-sc="abroad" aria-pressed="true">해외</button><button data-sc="domestic" aria-pressed="false">국내</button></div>
  </div>
- <div class="mio" id="mio" aria-hidden="true"><img src="mio/sit.webp" alt="" width="238" height="328" decoding="async" draggable="false"></div>
+ <div class="mio miobox" id="mio" aria-hidden="true"></div>
 </div></div>
 
 <div class="wrap">
@@ -350,10 +359,28 @@ function ago(d){const n=Math.floor((new Date(iso(new Date())+"T00:00:00")-new Da
 function noTrip(f){const t=tripSel;tripSel=null;try{f()}finally{tripSel=t}}
 function head(){noTrip(head0)}
 function list(){noTrip(list0)}
-function head0(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공권 살펴보는 중";return}if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");return}
- if(needDT()&&dtState===1&&settings.mon+settings.len){$("#head").textContent="고른 조건으로 찾는 중";return}
+// 미오가 할 일. 값과 문턱은 앱의 특가 판단(judge)을 그대로 쓴다
+const MO=window.mioApp={hero:"",h:null,f:null,fb:null,open:id=>detail(id)};
+function mioHero(s){if(s===MO.hero)return;MO.hero=s;if(MO.h)MO.h.set(s)}
+// 지난번에 열었을 때 없던 특가를 찾아 알려 준다(이 폰에만 적어 둔다). 같은 날 다시 열어도 그날 새로 뜬 것은 그대로 알려 준다
+function mioNews(dl){const el=$("#miosay");if(!el)return;let n=[];if(!dom()&&!filtersOn()&&!settings.dateFrom&&!settings.dateTo&&!settings.mon&&!settings.len&&origin==="seoul"&&cabin==="econ"&&dl.length){let m=null;try{m=JSON.parse(localStorage.getItem("fa-mio")||"null")}catch(e){}
+  const ids=dl.map(([g])=>g.id),td=iso(new Date());if(!m||!Array.isArray(m.now))m={d:td,was:null,now:ids};else if(m.d!==td)m={d:td,was:m.now,now:ids};else m.now=[...new Set([...m.now,...ids])];
+  try{localStorage.setItem("fa-mio",JSON.stringify(m))}catch(e){}if(Array.isArray(m.was))n=dl.filter(([g])=>!m.was.includes(g.id))}
+ el.hidden=!n.length;if(n.length)el.textContent=(n.length===1?`${n[0][0].name} 특가가 새로 떴어요`:`새로 뜬 특가 ${n.length}곳을 찾았어요`)+" ›";el.dataset.go=n.length===1?n[0][0].id:""}
+function mioFare(j,b){const p=settings.pct,v=j.vsSeason,W=(s,b,t)=>({s,b,t});
+ if(!b||j.price==null)return W("wash","미오가 딴청을 부려요","");
+ if(j.old)return W("wash","미오가 딴청을 부려요",`${j.age}일 전에 본 값이라 판단하지 않아요.`);
+ if(v==null&&!j.deal)return W("wash","미오가 딴청을 부려요","비교할 값이 아직 적어요.");
+ if(j.deal)return W("up","미오가 일어났어요",v==null?"특가로 볼 만큼 싸요.":`이 시기 보통 값보다 ${-v}% 싸요. ${p}% 이상 싸면 일어나요.`);
+ if(v>=10)return W("care","미오가 털을 세웠어요",`이 시기 보통 값보다 ${v}% 비싸요.`);
+ return W("nap","미오가 자고 있어요",v<=-p?"싸지만 특가로 치지 않는 값이에요.":v<0?`보통 값보다 ${-v}% 싸요. ${p}% 이상 싸지면 일어나요.`:v>0?`보통 값보다 ${v}% 비싸요. ${p}% 이상 싸지면 일어나요.`:"딱 보통 값이에요.")}
+const mioBand=(title,m,t)=>`<div class="mband ${m.s}"><div><h3>${title}</h3><b>${m.b}</b>${t||m.t?`<p>${t||m.t}</p>`:""}</div><div class="miobox" data-mio="${m.s}" aria-hidden="true"></div></div>`;
+// 여행지 창의 미오: 날짜를 바꿔 값이 달라지면 하던 자세에서 새 자세로 움직인다
+function mioStand(fresh){const b=document.querySelector("#fbox [data-mio]");if(!b||!window.Mio)return;const s=b.dataset.mio;if(!fresh&&MO.f&&MO.fb){b.replaceWith(MO.fb);MO.f.set(s);return}if(MO.f)MO.f.stop();MO.fb=b;try{MO.f=new Mio(b,{base:"mio/m/",state:s,from:"nap"})}catch(e){MO.f=null}}
+function head0(){if(!pLoaded&&!loadErr&&!dom()){$("#head").textContent="항공권 살펴보는 중";return}if(loadErr&&!Object.keys(routes).length&&!dom()){$("#head").textContent="가격을 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인하고 앱을 다시 열어 주세요";$("#pass").hidden=true;$(".top").classList.add("np");mioHero("wash");return}
+ if(needDT()&&dtState===1&&settings.mon+settings.len){$("#head").textContent="고른 조건으로 찾는 중";mioHero("wash");return}
  const vis=G.filter(inScope).map(g=>[g,judge(g.id)]).filter(([g,j])=>j.blk&&j.price!=null&&j.match);const dl=vis.filter(([g,j])=>j.deal);
- $("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
+ mioHero(dl.length?"up":"nap");mioNews(dl);$("#head").textContent=dl.length?`${AUTO?"오늘":"지금"} 특가 ${dl.length}곳`:dom()&&!vis.length?`국내 여행지 ${G.filter(inScope).length}곳`:"지금은 특가가 없어요";
  
  const last=Object.values(routes).flatMap(r=>r?[r.econ,r.jeju,r.biz].map(x=>x&&x.price!=null&&x.priceAt):[]).filter(Boolean).sort().pop()||pricesAt;$("#lede").textContent=dom()&&!vis.length?"기차·버스나 비행기로 가는 국내 여행지예요":`보통보다 ${settings.pct}% 이상 싸면 특가`+(pricesFull?` · ${stamp(pricesFull)}에 받은 값`:last?` · ${md(last)} 기준`:"");
  const ranked=vis.filter(([g,j])=>j.vsSeason!=null&&!j.odd).sort((a,b)=>a[1].vsSeason-b[1].vsSeason);
@@ -392,8 +419,8 @@ function destCode(id){{const b=routes[id]&&(routes[id].econ||routes[id].jeju);if
 function searchUrl(id,o,c,d){const dc=destCode(id);if(!dc)return null;let a,b;if(settings.dateFrom&&settings.dateTo){a=settings.dateFrom;b=settings.dateTo}else if(d){a=iso(d.a);b=iso(d.b)}else return null;
  return`https://www.kayak.co.kr/flights/${o==="jeju"?"CJU":"SEL"}-${dc}/${a}/${b}${c==="biz"&&!(GI[id]&&GI[id].region==="국내")?"/business":""}`}
 function flightBlock(id,title,o,c){const b=blockOf(id,o,c),j=judge(id,o,c);
- if(!b||j.price==null)return`<div class="sec"><h3>${title}</h3><p class="how">${b&&b.wait?(b.wait===2?"날짜별 값을 못 불러왔어요. 인터넷 연결을 확인해 주세요.":"고른 조건으로 찾는 중이에요."):b&&b.nodate?(settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":"고른 조건엔 찾아 둔 값이 없어요. 아래에서 다른 달을 눌러 보세요."):j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}</p>${searchBtns(id,o,c,null,b)}</div>`;
- const tr=trend(b);return`<div class="sec"><h3>${title}</h3><div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(fmtDates(b))}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${tr?`<p class="how"><span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(tr.from)}보다 ${esc(won(Math.abs(tr.diff),b.currency))} ${tr.diff<0?"내렸어요":"올랐어요"}</span></p>`:""}${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
+ if(!b||j.price==null)return`<div class="sec">${mioBand(title,mioFare(j,b),`${b&&b.wait?(b.wait===2?"날짜별 값을 못 불러왔어요. 인터넷 연결을 확인해 주세요.":"고른 조건으로 찾는 중이에요."):b&&b.nodate?(settings.dateFrom&&settings.dateTo?"고른 날짜(앞뒤 3일 포함)엔 찾아 둔 값이 없어요.":"고른 조건엔 찾아 둔 값이 없어요. 아래에서 다른 달을 눌러 보세요."):j.past?"찾아 둔 항공권 날짜("+esc(b.dates||"")+")가 지나서 비워 뒀어요. 새 값이 들어오면 다시 보여 드려요.":b&&b.url?"최근에 찾은 값이 없어요.":c==="biz"?"비즈니스석 값이 아직 없어요.":o==="jeju"?"제주에서 바로 가는 노선 값이 없어요. 보통 서울이나 부산에서 갈아타요.":(GI[id]&&GI[id].region==="국내"?"아직 값이 없어요.":"아직 값이 없어요.")}`)}${searchBtns(id,o,c,null,b)}</div>`;
+ const tr=trend(b);return`<div class="sec">${mioBand(title,mioFare(j,b))}<div class="fly"><span>✈ <b>${esc(b.stops||"직항 여부 표시 없음")}</b></span><span>${esc(fmtDates(b))}${j.d?" · "+j.d.nights+"박":""}</span><span>${esc(b.airline||"")}</span></div>${tr?`<p class="how"><span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(tr.from)}보다 ${esc(won(Math.abs(tr.diff),b.currency))} ${tr.diff<0?"내렸어요":"올랐어요"}</span></p>`:""}${b.dnote?`<p class="how">${esc(b.dnote)}</p>`:""}
  <div class="grid"><div class="box${j.deal?" hi":""}"><span>${tripSel?"이 날짜 왕복":"최근 최저 왕복"}</span><b>${esc(won(b.price,b.currency))}</b><span>${esc(offTxt(j))}</span></div>
  <div class="box"><span>이 시기 보통 값</span><b>${esc(won(j.s.usual,b.currency))}</b><span>${esc(j.s.label||"")}</span></div></div>
  
@@ -434,7 +461,7 @@ function calDraw(){const el=$("#cal"),id=calId;if(!el)return;const dm=GI[id].reg
  <h4>${mo(calM)}에 싼 날짜</h4><div class="trips">${T.map(r=>`<button data-trip="${r.da}_${r.db}" aria-pressed="${!!tripSel&&tripSel.key===r.da+"_"+r.db}"><span>${esc(fmtDates(r))}<small>${r.n}박 · ${r.st===0?"직항":r.st==null?"":"경유 "+r.st+"회"}${r.air?" · "+esc(r.air):""}</small></span><b>${esc(won(r.p,cur))}</b></button>`).join("")}</div>
  <p class="how" style="margin-top:8px">날짜를 누르면 위의 항공권과 예산이 그 날짜로 바뀌어요. 최근에 검색된 값만 모아서 빈 달이 있어요.</p>`}
 function calPick(key){const r=dtRows(calId,calKey()).find(r=>r.da+"_"+r.db===key),b=routes[calId]&&routes[calId][calKey()==="j"?"jeju":"econ"];if(!r||!b)return;tripSel={id:calId,key,blk:rowBlk(b,r)};
- const f=$("#fbox"),bu=$("#budget");if(f)f.innerHTML=flightBlock(calId,f.dataset.t,origin,cabin);if(bu)bu.innerHTML=budget(calId);document.querySelectorAll("[data-trip]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.trip===key));
+ const f=$("#fbox"),bu=$("#budget");if(f){f.innerHTML=flightBlock(calId,f.dataset.t,origin,cabin);mioStand()}if(bu)bu.innerHTML=budget(calId);document.querySelectorAll("[data-trip]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.trip===key));
  if(f)f.scrollIntoView({behavior:calm()?"auto":"smooth",block:"start"})}
 function detail(id){const g=GI[id];if(!g)return;tripSel=null;calId=id;calL=settings.len;calM=settings.mon||String((blockOf(id,origin,cabin)||{}).da||"").slice(0,7);const calOn=!ground(g)&&cabin!=="biz"&&!!(routes[id]&&routes[id][calKey()==="j"?"jeju":"econ"]);
  const dom=g.region==="국내";const cur=dom?"항공권 (김포 출발)":cabin==="biz"?"비즈니스석 (서울 출발)":origin==="jeju"?"제주 출발 일반석":"서울 출발 일반석";const others=[["seoul","econ","서울 출발 일반석"],["seoul","biz","비즈니스석 (서울 출발)"],["jeju","econ","제주 출발 일반석"]].filter(x=>x[2]!==cur&&!(dom&&x[1]==="biz")&&!(id==="jejudo"&&x[0]==="jeju"));
@@ -450,7 +477,7 @@ function detail(id){const g=GI[id];if(!g)return;tripSel=null;calId=id;calL=setti
  open(`<div class="sh"><div><h2 id="sheetTitle">${esc(g.name)}</h2><p class="sub">${esc(g.region)} · ${esc(g.code)}</p><p class="sub">${ground(g)?(g.ways&&g.ways[0].m==="bus"?"🚌":"🚆"):"✈"} ${esc(g.flight)}</p><p class="sub">추천 시기: ${esc(g.season)}</p><div class="acts">${favBtn(id)}<button data-share="${esc(id)}">공유하기</button></div><span id="shmsg" role="status" class="how"></span></div><button class="x" data-close aria-label="닫기">×</button></div>
  <nav class="jump" aria-label="바로가기">${dom?`<button data-jump="j-sight">볼 것</button>${mapOk?'<button data-jump="j-map">지도</button><button data-jump="j-yak">약도</button>':""}${(g.todo||[]).length?'<button data-jump="j-todo">할 것</button>':""}${(g.stay||[]).length?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-fly">가는 법</button>${calOn?'<button data-jump="j-cal">싼 날짜</button>':""}`:`<button data-jump="j-fly">${ground(g)?"가는 법":"항공권"}</button>${calOn?'<button data-jump="j-cal">싼 날짜</button>':""}${hasStays(id)?'<button data-jump="j-stay">숙소</button>':""}<button data-jump="j-food">먹거리</button><button data-jump="j-sight">명소</button>${mapOk?'<button data-jump="j-map">지도</button><button data-jump="j-yak">약도</button>':""}`}<button data-jump="j-know">알아 둘 것</button></nav>
  ${dom?sightP+mapP+todoP+stayP+foodP+traitP+flyP:flyP+stayP+traitP+foodP+sightP+mapP}
- <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="src" style="margin-top:10px">2026년 12월 기준 정보예요.</p></div>`);placeMap(id);if(calOn)getDates().then(()=>{if(calId===id)calDraw()}).catch(()=>{const c=$("#cal");if(c&&calId===id)c.innerHTML='<p class="how">날짜별 값을 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
+ <div class="sec" id="j-know"><h3>가기 전에 알아 둘 것</h3><ul>${g.know.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="src" style="margin-top:10px">2026년 12월 기준 정보예요.</p></div>`);mioStand(1);placeMap(id);if(calOn)getDates().then(()=>{if(calId===id)calDraw()}).catch(()=>{const c=$("#cal");if(c&&calId===id)c.innerHTML='<p class="how">날짜별 값을 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
 // 여행지 자세히 보기 안의 작은 실제 지도
 // 여행지 약도: 명소 자리·사진·숨은 스팟은 미리 모아 둔 yakdo.json에서 바로 꺼내 쓴다(그때그때 검색하지 않음). 바탕은 글자 없는 회색 지도(Esri)를 종이색으로 물들여 그림처럼 보이게 한다.
 const YKIMG=new Map();let YKD=null,YKDP=null;
@@ -541,7 +568,7 @@ function setSheet(){
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 하루 세 번쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
  ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.27",APP_DATE="2026년 12월 25일";
+const APP_VER="3.28",APP_DATE="2026년 12월 25일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
@@ -906,32 +933,15 @@ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",as
 window.addEventListener("load",()=>{try{if(AUTO&&"serviceWorker" in navigator){const sw=navigator.serviceWorker;if(sw.controller){let rl=0;sw.addEventListener("controllerchange",()=>{if(!rl){rl=1;location.reload()}})}sw.register("sw.js").catch(()=>{})}}catch(e){}});
 }
 </script>
+<script src="mio/mio.js"></script>
 <script>
-// 미오: 꼬리를 흔들고, 눈을 깜빡이고, 손이 닿은 쪽을 보고, 쓰다듬으면 눈을 감는다. 앱과 따로 돌아서, 여기서 문제가 나도 멈춘 그림(mio/sit.webp)만 남고 앱은 그대로다.
-// mio/cat.webp 자르는 값: 꼬리 25칸(가로 10), 머리 23칸(가로 6: 뜬 눈 13 + 반쯤 5 + 감은 눈 5), 몸 1칸
+// 첫 화면의 미오. 여기서 문제가 나도 앱은 그대로다
 (()=>{try{
-const box=document.getElementById("mio"),slow=matchMedia("(prefers-reduced-motion: reduce)");if(!box||navigator.connection&&navigator.connection.saveData)return;
-const T=[102,178,17.56,-66.52,40,69.69],H=[162,146,-31.75,-121.14,63.44,57.19],B=[132,250,-26.19,-94.64,51.56,97.81],HY=540,BY=1132,REST=[2,4,6,8,10],FPS=14;
-let im=null,cv=null,ctx=null,on=false,seen=true,timer=0,last="",tail=0,dir=1,rest=20,hx=4,want=4,hold=0,wander=40,blink=50,pat=0;
-const rnd=(a,b)=>Math.round((a+Math.random()*(b-a))*FPS),near=x=>REST.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
-function draw(){const eye=pat>0?2:blink===2||blink===0?1:blink===1?2:0,r=REST.indexOf(hx),i=eye&&r>=0?8+eye*5+r:hx,d=Math.min(3,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d),key=[tail,i,w,h].join();if(key===last||!w)return;last=key;
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const s=h/128;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.setTransform(s,0,0,s,34*s,123*s);
- ctx.drawImage(im,tail%10*104,(tail/10|0)*180,T[0],T[1],T[2],T[3],T[4],T[5]);ctx.drawImage(im,0,BY,B[0],B[1],B[2],B[3],B[4],B[5]);ctx.drawImage(im,i%6*164,HY+(i/6|0)*148,H[0],H[1],H[2],H[3],H[4],H[5])}
-function step(){timer=0;if(!on||!seen||document.hidden||slow.matches)return;
- if(document.querySelector(".sheet.open")){timer=setTimeout(step,500);return}
- if(rest>0)rest--;else{tail+=dir;if(tail<=0||tail>=24){dir=-dir;rest=rnd(.4,3.5)}}
- if(hold>0)hold--;else if(--wander<=0){want=REST[Math.random()*4|0];wander=rnd(2.5,6)}
- if(hx!==want&&!pat)hx+=Math.sign(want-hx);
- if(pat>0)pat--;else if(--blink<0||blink<3&&hx!==want)blink=blink<0?rnd(2.5,6):3;
- draw();timer=setTimeout(()=>requestAnimationFrame(step),1000/FPS)}
-const go=()=>{if(on&&!timer&&!slow.matches&&seen&&!document.hidden)timer=setTimeout(step,0)};
-function look(e){if(!on||!seen||pat)return;const r=box.getBoundingClientRect(),dx=(e.clientX-r.left-r.width*.37)/(innerWidth*.45);want=near(6+Math.max(-1,Math.min(1,dx))*5);hold=rnd(2,3)}
-function start(){if(on||im||slow.matches)return;im=new Image();im.decoding="async";im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{cv=document.createElement("canvas");ctx=cv.getContext("2d");if(!ctx)return;box.append(cv);on=true;draw();box.classList.add("live");go()})};im.onerror=()=>{im=null};im.src="mio/cat.webp"}
-addEventListener("pointerdown",look,{passive:true});addEventListener("pointermove",e=>{if(e.pointerType==="mouse")look(e)},{passive:true});
-box.addEventListener("click",()=>{if(!on)return;hx=want=near(hx);pat=rnd(1.3,1.6);hold=pat+FPS;last="";if(slow.matches){pat=0;draw()}});
-document.addEventListener("visibilitychange",go);slow.addEventListener&&slow.addEventListener("change",()=>{if(slow.matches){box.classList.remove("live")}else{on&&box.classList.add("live");start();go()}});
-if("IntersectionObserver" in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;go()}).observe(box);
-const idle=()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(start,{timeout:3000});if(document.readyState==="complete")idle();else addEventListener("load",idle);
+const box=document.getElementById("mio"),MO=window.mioApp;if(!box||!window.Mio||!MO)return;
+const start=()=>{if(MO.h)return;MO.h=new Mio(box,{base:"mio/m/",state:"nap",look:-.5,paused:()=>!!document.querySelector(".sheet.open")});if(MO.hero)MO.h.set(MO.hero);else setTimeout(()=>{if(!MO.hero)MO.h.set("wash")},2500)};
+addEventListener("pointerdown",e=>{if(!MO.h||box.contains(e.target))return;const r=box.getBoundingClientRect();MO.h.see((e.clientX-r.left-r.width/2)/(innerWidth*.45))},{passive:true});
+document.getElementById("miosay").addEventListener("click",e=>{const id=e.currentTarget.dataset.go;if(id)MO.open(id);else{const c=[...document.querySelectorAll("#chips .chip")].find(x=>x.dataset.r==="특가만");if(c)c.click();document.getElementById("chips").scrollIntoView({block:"start"})}});
+const idle=()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(start,{timeout:1500});if(document.readyState==="complete")idle();else addEventListener("load",idle);
 }catch(e){}})();
 </script>
 </body>
