@@ -1,8 +1,8 @@
 // 앱을 홈 화면에 설치할 수 있게 하고, 인터넷이 끊겨도 마지막으로 받은 화면을 보여 주는 파일.
 // 화면은 새 판을 먼저 받고, 자주 안 바뀌는 파일(여행 정보, 지도, 아이콘)은 저장해 둔 것을 바로 보여 주고 뒤에서 새로 받음. 새 판이 나오면 설치할 때 통째로 새로 받음.
 // 가격은 새로 받아 오되, 1.5초 안에 안 오거나 서버가 실패하면 저장해 둔 것을 보여 줌.
-const CACHE = "flight-v62";
-const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "install.html", "qr.png", "geo.json", "yakdo.json", "mio/sit.webp", "mio/cat.webp", "mio/sleep.webp", "mio/trip.webp"];
+const CACHE = "flight-v63";
+const SHELL = ["./", "index.html", "guides.json", "hotels.json", "prices.json", "deals.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "install.html", "qr.png", "geo.json", "yakdo.json", "mio/mio.js", "mio/m/nap.webp", "mio/m/wake.webp", "mio/m/sit.webp", "mio/sleep.webp", "mio/trip.webp"];
 const STATIC = /\/(guides|hotels|geo|geo2)\.json$|\.(png|webp|webmanifest)$/;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "flight-alert").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
