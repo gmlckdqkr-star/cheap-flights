@@ -11,7 +11,7 @@ else
 fi
 node android/test/emu.mjs "$1"; R=$?
 # 화면 그림을 작게 줄여 기록에도 남긴다(내려받기가 막힌 곳에서도 볼 수 있게)
-for f in emu_out/*.png; do echo "IMG $(basename "$f") $(python3 -c "
+for f in $(ls emu_out/*.png 2>/dev/null); do echo "IMG $(basename "$f") $(python3 -c "
 import sys,io,base64
 from PIL import Image
 i=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((420,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=62); print(base64.b64encode(b.getvalue()).decode())" "$f")"; done
