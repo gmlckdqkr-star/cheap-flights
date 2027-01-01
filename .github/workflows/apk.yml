@@ -10,7 +10,7 @@ on:
     branches: [main, claude/galaxy-app]
     paths: ['android/**', '.github/workflows/apk.yml']
 permissions: { contents: read }
-concurrency: { group: "apk-${{ github.sha }}", cancel-in-progress: true }
+concurrency: { group: "apk-${{ github.run_id }}", cancel-in-progress: true }
 env: { VERSION_CODE: "1" }   # 설치 파일을 새로 나눠 줄 때마다 1씩 올린다
 jobs:
   build:
