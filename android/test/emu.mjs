@@ -116,7 +116,7 @@ async function live() {
   ok("화면 저장이 준비됨", await until("navigator.serviceWorker.controller&&caches.match('prices.json').then(r=>!!r)", 60));
   sh("am force-stop " + PKG); sh("svc wifi disable; svc data disable; cmd connectivity airplane-mode enable"); await sleep(4000);
   ok("인터넷이 끊겨도 마지막 화면이 열림", await start(), await js("document.querySelectorAll('.card').length+'장'")); shot("3-offline");
-  sh(`pm clear ${PKG}`); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(5000); shot("4-offline-first"); let seen = false; for (let i = 0; i < 6 && !(seen = /인터넷에 연결되지 않았어요/.test(ui())); i++) await sleep(1500); ok("처음 켤 때 인터넷이 없으면 안내가 나옴", seen);
+  sh(`pm clear ${PKG}`); await sleep(4000); console.log(sh(`am start -W -n ${PKG}/.MainActivity`).trim().replace(/\n/g, " / ")); await sleep(5000); shot("4-offline-first"); ok("앱이 앞에 떠 있음", focus().includes(PKG), focus()); let seen = false; for (let i = 0; i < 6 && !(seen = /인터넷에 연결되지 않았어요/.test(ui())); i++) await sleep(1500); ok("처음 켤 때 인터넷이 없으면 안내가 나옴", seen);
   sh("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable"); await sleep(12000); await tapText(/다시 열기/); await sleep(2000); await attach(); ok("연결된 뒤 다시 열기를 누르면 열림", await until(READY, 40));
   sh("input keyevent BACK"); await sleep(1500); ok("첫 화면에서 뒤로 단추를 누르면 앱이 닫힘", !focus().includes(PKG), focus());
   sh("input keyevent HOME"); await sleep(500); 
