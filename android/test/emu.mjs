@@ -115,6 +115,7 @@ async function live() {
   await alertOn("all"); await tapText(/^(Allow|허용)$/); await sleep(2500); ok("알림 켜기", (await conf()).alert === "all" && jobs() === 1); await closeSheet(); await clearNotes(); await away(); console.log(await runJob()); ok("진짜 특가 파일을 확인하고, 이미 본 특가는 조용함", notes().length === 0, JSON.stringify(notes())); await start();
   ok("화면 저장이 준비됨", await until("navigator.serviceWorker.controller&&caches.match('prices.json').then(r=>!!r)", 60));
   sh("am force-stop " + PKG); sh("svc wifi disable; svc data disable; cmd connectivity airplane-mode enable"); await sleep(4000);
+  for (let i = 1; i <= 4; i++) { sh("am force-stop " + PKG); await sleep(3000); sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(5000); ok(`끊긴 채 다시 켜기 ${i}`, pid() !== "" && focus().includes(PKG), focus()); }
   ok("인터넷이 끊겨도 마지막 화면이 열림", await start(), await js("document.querySelectorAll('.card').length+'장'")); shot("3-offline");
   sh(`pm clear ${PKG}`); await sleep(4000); console.log(sh(`am start -W -n ${PKG}/.MainActivity`).trim().replace(/\n/g, " / ")); await sleep(5000); shot("4-offline-first"); ok("앱이 앞에 떠 있음", focus().includes(PKG), focus()); let seen = false; for (let i = 0; i < 6 && !(seen = /인터넷에 연결되지 않았어요/.test(ui())); i++) await sleep(1500); ok("처음 켤 때 인터넷이 없으면 안내가 나옴", seen);
   sh("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable"); await sleep(12000); await tapText(/다시 열기/); await sleep(2000); await attach(); ok("연결된 뒤 다시 열기를 누르면 열림", await until(READY, 40));
@@ -122,5 +123,7 @@ async function live() {
   sh("input keyevent HOME"); await sleep(500); 
 }
 try { console.log("안드로이드", sh("getprop ro.build.version.release").trim(), (sh("dumpsys webviewupdate").match(/Current WebView package[^\n]*/) || [""])[0]); await ({ live, test, wait: wait_ })[MODE](); } catch (e) { ok("시험 도중 멈춤: " + e.message, false); try { shot("fail"); } catch { } }
+const died = () => "  종료 기록: " + (sh(`dumpsys activity exit-info ${PKG}`).match(/timestamp=\S+ \S+|reason=[^\n]*|description=[^\n]*/g) || []).slice(0, 24).join(" ") + "\n  " + sh(`logcat -d -b events | grep -E 'am_(kill|proc_died|proc_start|crash|anr|low_memory)|wm_(finish|create|task_removed|restart)' | grep -E '${PKG}|webview' | tail -30`).replace(/\n/g, "\n  ");
+if (bad) { console.log(died()); console.log(sh("logcat -d | grep -iE 'webviewupdate|WebViewFactory|ActivityTaskManager: (START|Displayed)|Force stopping|lowmemorykiller' | tail -40")); }
 const crash = sh("logcat -d -b crash"); ok("앱이 죽은 기록 없음", !crash.includes(PKG), crash.slice(0, 600));
 writeFileSync(`${OUT}/${MODE}-result.txt`, log.join("\n") + "\n"); console.log(bad ? `실패 ${bad}개` : "모두 통과"); process.exit(bad ? 1 : 0);
