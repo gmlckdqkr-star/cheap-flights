@@ -27,6 +27,11 @@ const DEST = {
   jejudo:["CJU"], busan:["PUS"], yeosu:["RSU"], pohang:["KPO"],
 };
 const DOMESTIC = new Set(["jejudo","busan","yeosu","pohang"]);
+// 비행이 8시간 이상 걸리는 곳(갈아타는 시간 포함, guides.json의 비행 시간 기준)
+const FAR = new Set(["larnaca","paris","london","rome","barcelona","prague","istanbul","zurich","losangeles","newyork","honolulu","lasvegas","vancouver","sydney","auckland",
+  "penang","maldives","dubai","brisbane","melbourne","frankfurt","madrid","amsterdam","vienna","budapest","sanfrancisco","seattle","toronto"]);
+// 보통 휴가 길이(몇 박부터 몇 박까지). 첫 화면과 특가는 이 길이에서 고른다. 앱은 prices.json의 nr로 같은 값을 쓴다
+export const rangeOf = id => DOMESTIC.has(id) ? [1, 8] : FAR.has(id) ? [4, 10] : [2, 8];
 const AIR = {KE:"대한항공",OZ:"아시아나항공",LJ:"진에어",TW:"티웨이항공","7C":"제주항공",BX:"에어부산",ZE:"이스타항공",RS:"에어서울",YP:"에어프레미아",
   JL:"일본항공",NH:"ANA",MM:"피치",GK:"젯스타재팬",ZG:"ZIPAIR",CI:"중화항공",BR:"에바항공",JX:"스타럭스",CX:"캐세이퍼시픽",UO:"홍콩익스프레스",
   VJ:"비엣젯",VN:"베트남항공",TG:"타이항공",PR:"필리핀항공","5J":"세부퍼시픽",SQ:"싱가포르항공",TR:"스쿠트",MH:"말레이시아항공",D7:"에어아시아X",AK:"에어아시아",
@@ -68,27 +73,36 @@ const md = iso => { const d = String(iso || "").slice(0, 10).split("-"); return 
 const stopsTxt = n => n == null ? "" : n === 0 ? "직항" : `${n}회 경유`;
 const airTxt = c => (c && AIR[c]) || c || "";
 
-// 가장 싼 왕복 1건 (출발일 제한 없이)
+// 왕복 하나를 한 가지 모양으로: 가는 날, 오는 날, 몇 박, 값, 경유 수, 항공사
+const trip = (a, b, p, t1, t2, air, dur) => ({ da: String(a).slice(0, 10), db: String(b).slice(0, 10), n: nights(a, b), p: Math.round(+p), st: t1 == null && t2 == null ? null : Math.max(t1 ?? 0, t2 ?? 0), air: airTxt(air), dur: dur || null });
+const inR = (n, nr) => n >= nr[0] && n <= nr[1];
+const lowest = ts => ts.reduce((a, b) => !a || b.p < a.p ? b : a, null);
+// 같은 날짜는 더 싼 값 하나만
+function uniq(ts) { const m = new Map(); for (const t of ts) { const k = t.da + t.db, o = m.get(k); if (!o || t.p < o.p) m.set(k, t); } return [...m.values()]; }
+// 날짜별 값 한 줄([며칠 뒤, 몇 박, 값, 경유, 항공사])을 왕복 모양으로. at = 그 줄을 받은 날
+export const fromRow = (r, at = TODAY) => { const d = n => new Date(Date.parse(at) + n * 864e5).toISOString().slice(0, 10); return trip(d(r[0]), d(r[0] + r[1]), r[2], r[3], null, r[4]); };
+// 가장 싼 왕복 후보들 (출발일 제한 없이, 싼 순서)
 async function cheapest(origin, codes) {
   for (const dest of codes) {
     const j = await get("/aviasales/v3/prices_for_dates", { origin, destination: dest, currency: CUR, one_way: "false", sorting: "price", limit: 30, market: "kr" });
     await sleep(250);
     const rows = (j && Array.isArray(j.data) ? j.data : []).filter(x => x && x.price > 0 && x.departure_at && x.return_at && String(x.departure_at).slice(0, 10) >= MINDAY && okTrip(x.departure_at, x.return_at));
-    if (rows.length) return { dest, row: rows[0], cur: String(j.currency || CUR).toUpperCase() };
+    if (rows.length) return { dest, trips: rows.map(x => trip(x.departure_at, x.return_at, x.price, x.transfers, x.return_transfers, x.airline, x.duration_to)), cur: String(j.currency || CUR).toUpperCase() };
   }
   return null;
 }
-// 달마다 가장 싼 값 (1년 흐름). 날짜까지 같이 남겨서 앱에서 고른 날짜 안의 제일 싼 값을 찾는다
+// 달마다 가장 싼 값 (1년 흐름)
 async function byMonth(origin, dest) {
   const j = await get("/aviasales/v3/grouped_prices", { origin, destination: dest, currency: CUR, group_by: "month", one_way: "false", market: "kr" });
   await sleep(250);
   const d = j && j.data && typeof j.data === "object" ? j.data : {};
-  return Object.entries(d).map(([k, v]) => ({ m: k.slice(0, 7), v: v || {} })).filter(x => /^\d{4}-\d{2}$/.test(x.m) && +x.v.price > 0).sort((a, b) => a.m < b.m ? -1 : 1);
+  return Object.values(d).filter(v => v && +v.price > 0 && v.departure_at && v.return_at && String(v.departure_at).slice(0, 10) >= MINDAY && okTrip(v.departure_at, v.return_at))
+    .map(v => trip(v.departure_at, v.return_at, v.price, v.transfers, v.return_transfers, v.airline));
 }
-function monthList(rows) { // 앱이 쓰는 달별 값: 출발·귀국 날짜가 있고 아직 안 지난 것만
-  return rows.filter(x => x.v.departure_at && x.v.return_at && String(x.v.departure_at).slice(0, 10) >= MINDAY && okTrip(x.v.departure_at, x.v.return_at))
-    .map(x => ({ m: x.m, price: Math.round(+x.v.price), da: String(x.v.departure_at).slice(0, 10), db: String(x.v.return_at).slice(0, 10),
-      dates: `${md(x.v.departure_at)}~${md(x.v.return_at)}`, airline: airTxt(x.v.airline), stops: stopsTxt(Math.max(x.v.transfers ?? 0, x.v.return_transfers ?? 0)) }));
+// 달별 최저: 출발 달마다 가장 싼 왕복 하나. 날짜까지 남겨서 앱에서 고른 날짜 안의 제일 싼 값을 찾는다
+function monthList(ts) {
+  const by = {}; for (const t of ts) { const m = t.da.slice(0, 7); if (!by[m] || t.p < by[m].p) by[m] = t; }
+  return Object.keys(by).sort().map(m => { const t = by[m]; return { m, price: t.p, da: t.da, db: t.db, dates: `${md(t.da)}~${md(t.db)}`, airline: t.air, stops: stopsTxt(t.st) }; });
 }
 // 비즈니스석 최근 값
 async function business(origin, codes) {
@@ -96,7 +110,7 @@ async function business(origin, codes) {
     const j = await get("/aviasales/v3/get_latest_prices", { origin, destination: dest, currency: CUR, trip_class: 1, one_way: "false", period_type: "year", sorting: "price", limit: 30, market: "kr" });
     await sleep(250);
     const rows = (j && Array.isArray(j.data) ? j.data : []).filter(x => x && x.value > 0 && x.depart_date && x.return_date && x.depart_date >= MINDAY && okTrip(x.depart_date, x.return_date));
-    if (rows.length) return { dest, row: rows[0], cur: String(j.currency || CUR).toUpperCase() };
+    if (rows.length) return { dest, trips: rows.map(x => trip(x.depart_date, x.return_date, x.value, x.number_of_changes)), cur: String(j.currency || CUR).toUpperCase() };
   }
   return null;
 }
@@ -126,14 +140,12 @@ async function allDates(origin, dest) {
 }
 const DATES = {};
 
-// 출발 달마다 가장 싼 값: 달별 자료와 날짜별 자료에서 실제로 갈 만한 일정(국내 1박, 해외 2박부터 30박까지)만 모은다
-function monthLows(list, rows) {
-  const lo = {}, all = {};
-  for (const m of list || []) lo[m.m] = Math.min(lo[m.m] ?? Infinity, m.price);
-  for (const x of rows || []) { const k = new Date(Date.parse(TODAY) + x[0] * 864e5).toISOString().slice(0, 7); lo[k] = Math.min(lo[k] ?? Infinity, x[2]); (all[k] = all[k] || []).push(x[2]); }
-  const mm = {}; // 같은 달에 찾은 값이 8개 이상이면 그 가운데값도 남긴다 [개수, 가운데값]
-  for (const [k, v] of Object.entries(all)) if (v.length >= 8) mm[k] = [v.length, v.sort((p, q) => p - q)[Math.floor(v.length / 2)]];
-  return { lows: Object.entries(lo).sort((p, q) => p[0] < q[0] ? -1 : 1), mm };
+// 보통 값을 셈할 재료: 출발 달마다 가장 싼 값과, 같은 달에 찾은 값이 8개 이상이면 그 가운데값 [개수, 가운데값]
+function monthLows(ts) {
+  const all = {}; for (const t of ts) (all[t.da.slice(0, 7)] = all[t.da.slice(0, 7)] || []).push(t.p);
+  const lows = [], mm = {};
+  for (const k of Object.keys(all).sort()) { const v = all[k].sort((p, q) => p - q); lows.push([k, v[0]]); if (v.length >= 8) mm[k] = [v.length, v[Math.floor(v.length / 2)]]; }
+  return { lows, mm };
 }
 function stats(months) { // 세 달치는 있어야 "보통 값"을 말할 수 있다
   if (months.length < 3) return {};
@@ -143,21 +155,31 @@ function stats(months) { // 세 달치는 있어야 "보통 값"을 말할 수 �
   return { avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length), low: s[Math.floor(s.length * 0.25)], high: s[Math.ceil(s.length * 0.75) - 1],
     cheapMonth: mn(lo[0]), cheapPrice: lo[1], peakMonth: mn(hi[0]), peakPrice: hi[1] };
 }
-export function setStats(blk, list, rows) {
+function setStats(blk, ts, at) {
   for (const k of [...STAT_KEYS, "seen", "seenAt"]) delete blk[k];
-  const { lows, mm } = monthLows(list, rows), st = stats(lows);
-  if (st.avg) Object.assign(blk, st, { statsAt: TODAY });
+  const { lows, mm } = monthLows(ts), st = stats(lows);
+  if (st.avg) Object.assign(blk, st, { statsAt: at });
   if (Object.keys(mm).length) blk.mm = mm; else delete blk.mm;
 }
-// 달별 최저가가 바뀐 날만 적어 둔다 [날짜, 값] (앱에서 "일주일 전보다 얼마 내렸는지" 보여 줄 때 씀)
-export function withHist(list, old, oldAt) {
-  const by = Object.fromEntries((old || []).map(m => [m.m, m]));
+// 달별 최저가가 바뀐 날만 적어 둔다 [날짜, 값] (앱에서 "일주일 전보다 얼마 내렸는지" 보여 줄 때 씀). 긴 일정을 대신 보여 주던 달이 보통 길이로 바뀌면 새로 적기 시작한다
+function withHist(list, old, oldAt, nr) {
+  const by = Object.fromEntries((old || []).map(m => [m.m, m])), std = m => inR(nights(m.da, m.db), nr);
   return list.map(m => {
-    const o = by[m.m]; let h = o ? (Array.isArray(o.h) ? o.h.slice() : oldAt ? [[oldAt, o.price]] : []) : [];
+    const o = by[m.m] && std(by[m.m]) === std(m) ? by[m.m] : null; let h = o ? (Array.isArray(o.h) ? o.h.slice() : oldAt ? [[oldAt, o.price]] : []) : [];
     const last = h[h.length - 1];
     if (!last || last[1] !== m.price) { if (last && last[0] === TODAY) h.pop(); const q = h[h.length - 1]; if (!q || q[1] !== m.price) h.push([TODAY, m.price]); }
     return { ...m, h: h.slice(-8) };
   });
+}
+// 찾은 왕복 가운데 보통 휴가 길이(nr)에서 가장 싼 것을 앞에 세운다. 그 길이가 하나도 없을 때만 더 짧거나 긴 일정을 쓴다(앱이 특가로 치지 않음).
+// 달별 최저와 보통 값도 같은 길이끼리만 셈한다. 더 길게 가면 더 싼 값이 있으면 lo에 따로 남긴다.
+export function fill(blk, trips, nr, { cur, code, at = TODAY }) {
+  const all = uniq(trips), ok = all.filter(t => inR(t.n, nr)), use = ok.length ? ok : all, t = lowest(use), low = lowest(all), oldAt = blk.priceAt;
+  sameCurrency(blk, cur);
+  Object.assign(blk, { price: t.p, currency: cur, da: t.da, db: t.db, dates: `${md(t.da)}~${md(t.db)}`, airline: t.air, stops: stopsTxt(t.st), duration: t.dur, priceAt: at, source: "tp", code });
+  if (low.p < t.p && low.n > nr[1]) blk.lo = { price: low.p, da: low.da, db: low.db }; else delete blk.lo;
+  blk.months = withHist(monthList(use), blk.months, oldAt, nr);
+  setStats(blk, ok, at);
 }
 // 연휴 (앱의 PEAKS와 같은 표)
 const PEAKS = [["2026-12-19","2027-01-03"],["2027-02-05","2027-02-09"],["2027-07-17","2027-08-22"],["2027-09-11","2027-09-19"],["2027-12-18","2028-01-02"]];
@@ -169,6 +191,17 @@ export function usualOf(blk, da) {
   const mm = blk.mm && blk.mm[M]; if (mm && (u == null || mm[1] < u)) u = mm[1];
   return u;
 }
+// 이 값이 새 특가면 기록할 한 줄, 아니면 null. 같은 날짜 특가를 이미 적었으면 5% 넘게 더 내렸을 때만 다시 적는다(적을 때마다 폰 알림이 가므로)
+export function dealOf(id, kind, blk, nr, deals) {
+  const usual = usualOf(blk, String(blk.da)), cabin = kind === "biz" ? "biz" : "econ";
+  if (!inR(nights(blk.da, blk.db), nr) || !usual || blk.price > usual * (1 - DEAL_PCT / 100)) return null;
+  const prev = deals.find(d => d.route === id && d.cabin === cabin && d.da === blk.da && d.db === blk.db);
+  if (prev && blk.price > prev.price * 0.95) return null;
+  return { key: `${id}-${kind}-${blk.da}-${blk.db}-${blk.price}`, at: TODAY, route: id, cabin, origin: kind === "jeju" ? "jeju" : "seoul", price: blk.price, currency: blk.currency,
+    dates: blk.dates, da: blk.da, db: blk.db, airline: blk.airline || "", vsSeason: Math.round((blk.price / usual - 1) * 100) };
+}
+// 지난 날짜와, 보통 휴가 길이가 아닌 예전 기록은 뺀다
+export const keepDeal = d => d && d.da && d.db && d.da >= MINDAY && inR(nights(d.da, d.db), rangeOf(d.route));
 const STAT_KEYS = ["avg","low","high","cheapMonth","cheapPrice","peakMonth","peakPrice","lowSeason","highSeason","statsAt"];
 function sameCurrency(blk, cur) { // 통화가 바뀌거나 예전 자료(KAYAK)면 비교 값을 버린다
   if (blk.source !== "tp") for (const k of [...STAT_KEYS, "seen", "seenAt", "fixedLimit", "pageUpdated"]) delete blk[k];
@@ -177,7 +210,7 @@ function sameCurrency(blk, cur) { // 통화가 바뀌거나 예전 자료(KAYAK)
   return blk;
 }
 export function staleOut(blk) {
-  if (blk && blk.price != null && (blk.source !== "tp" || daysAgo(blk.priceAt || "2000-01-01") > STALE_DAYS)) { blk.price = null; blk.dates = ""; blk.da = ""; blk.db = ""; }
+  if (blk && blk.price != null && (blk.source !== "tp" || daysAgo(blk.priceAt || "2000-01-01") > STALE_DAYS)) { blk.price = null; blk.dates = ""; blk.da = ""; blk.db = ""; delete blk.lo; }
 }
 
 async function main() {
@@ -190,56 +223,42 @@ async function main() {
   for (const [id, codes] of Object.entries(DEST)) {
     const r = routes[id] = routes[id] || {};
     const dom = DOMESTIC.has(id); minNights = dom ? 1 : 2;
+    const nr = r.nr = rangeOf(id);
     // 서울 출발 이코노미
-    const e = await cheapest("SEL", codes);
-    const econ = r.econ = r.econ || {};
+    const e = await cheapest("SEL", codes), econ = r.econ = r.econ || {};
     if (e) {
-      const x = e.row; sameCurrency(econ, e.cur); const oldAt = econ.priceAt; Object.assign(econ, { price: Math.round(x.price), currency: e.cur, da: x.departure_at.slice(0, 10), db: x.return_at.slice(0, 10),
-        dates: `${md(x.departure_at)}~${md(x.return_at)}`, airline: airTxt(x.airline), stops: stopsTxt(Math.max(x.transfers ?? 0, x.return_transfers ?? 0)),
-        duration: x.duration_to || null, priceAt: TODAY, source: "tp", code: e.dest });
-      updated++;
-      const list = monthList(await byMonth("SEL", e.dest)), s = await allDates("SEL", e.dest);
-      if (list.length) econ.months = withHist(list, econ.months, oldAt);
+      const g = await byMonth("SEL", e.dest), s = await allDates("SEL", e.dest);
+      fill(econ, [...e.trips, ...g, ...s.map(x => fromRow(x))], nr, { cur: e.cur, code: e.dest });
       if (s.length) (DATES[id] = DATES[id] || {}).s = s;
-      if (list.length || s.length) setStats(econ, econ.months, s);
+      updated++;
     } else staleOut(econ);
     // 제주 출발 이코노미
     const jj = codes.includes("CJU") ? null : await cheapest("CJU", codes);
     if (jj) {
-      const x = jj.row, jeju = sameCurrency(r.jeju = r.jeju || {}, jj.cur), oldAt = jeju.priceAt;
-      Object.assign(jeju, { price: Math.round(x.price), currency: jj.cur, da: x.departure_at.slice(0, 10), db: x.return_at.slice(0, 10),
-        dates: `${md(x.departure_at)}~${md(x.return_at)}`, airline: airTxt(x.airline), stops: stopsTxt(Math.max(x.transfers ?? 0, x.return_transfers ?? 0)),
-        priceAt: TODAY, source: "tp", code: jj.dest });
-      const list = monthList(await byMonth("CJU", jj.dest)), s = await allDates("CJU", jj.dest);
-      if (list.length) jeju.months = withHist(list, jeju.months, oldAt);
+      const g = await byMonth("CJU", jj.dest), s = await allDates("CJU", jj.dest);
+      fill(r.jeju = r.jeju || {}, [...jj.trips, ...g, ...s.map(x => fromRow(x))], nr, { cur: jj.cur, code: jj.dest });
       if (s.length) (DATES[id] = DATES[id] || {}).j = s;
-      if (list.length || s.length) setStats(jeju, jeju.months, s);
     } else if (r.jeju) staleOut(r.jeju);
     // 서울 출발 비즈니스
     const b = dom ? null : await business("SEL", codes);
     if (b) {
-      const x = b.row, biz = sameCurrency(r.biz = r.biz || {}, b.cur);
-      Object.assign(biz, { price: Math.round(x.value), currency: b.cur, da: x.depart_date, db: x.return_date, dates: `${md(x.depart_date)}~${md(x.return_date)}`,
-        stops: stopsTxt(x.number_of_changes), airline: biz.source === "tp" ? biz.airline || "" : "", priceAt: TODAY, source: "tp", code: b.dest });
+      const biz = sameCurrency(r.biz = r.biz || {}, b.cur), ok = b.trips.filter(t => inR(t.n, nr)), x = lowest(ok.length ? ok : b.trips);
+      Object.assign(biz, { price: x.p, currency: b.cur, da: x.da, db: x.db, dates: `${md(x.da)}~${md(x.db)}`,
+        stops: stopsTxt(x.st), airline: biz.source === "tp" ? biz.airline || "" : "", priceAt: TODAY, source: "tp", code: b.dest });
     } else if (r.biz) staleOut(r.biz);
     if (e || jj || b) r.checkedAt = TODAY;
     for (const blk of [r.econ, r.jeju, r.biz]) if (blk) { delete blk.seen; delete blk.seenAt; } // 예전 비교 방식의 기록은 더 쓰지 않는다
-    // 기록용 특가: 그 시기 보통 값보다 DEAL_PCT% 이상 싼 일반석
+    // 기록용 특가: 보통 휴가 길이이고 그 시기 보통 값보다 DEAL_PCT% 이상 싼 일반석
     for (const [kind, blk] of [["econ", r.econ], ["jeju", r.jeju], ["biz", r.biz]]) {
       if (!blk || blk.price == null || blk.priceAt !== TODAY || kind === "jeju") continue;
-      const usual = usualOf(blk, String(blk.da));
-      if (!usual || blk.price > usual * (1 - DEAL_PCT / 100)) continue;
-      const base = `${id}-${kind}-${blk.da}-${blk.db}`, prev = deals.find(d => d.key && d.key.startsWith(base + "-"));
-      if (prev && blk.price > prev.price * 0.95) continue;
-      const key = `${base}-${blk.price}`;
-      deals.unshift({ key, at: TODAY, route: id, cabin: kind === "biz" ? "biz" : "econ", origin: kind === "jeju" ? "jeju" : "seoul", price: blk.price, currency: blk.currency,
-        dates: blk.dates, da: blk.da, db: blk.db, airline: blk.airline || "", vsSeason: Math.round((blk.price / usual - 1) * 100) });
+      const x = dealOf(id, kind, blk, nr, deals);
+      if (x) deals.unshift(x);
     }
   }
   if (updated === 0) { console.log(`새 값을 하나도 받지 못해서 저장하지 않았어요 (요청 ${calls}번, 실패 ${fails}번). 다음 차례에 다시 해요.`); process.exit(1); }
   P.routes = routes; P.updatedAt = new Date().toISOString(); P.source = "travelpayouts";
   await writeFile("prices.json", JSON.stringify(P));
-  deals = deals.filter(d => !d.da || d.da >= MINDAY);
+  deals = deals.filter(keepDeal);
   await writeFile("deals.json", JSON.stringify(deals.slice(0, 100)));
   // 날짜별 값은 한 파일로 (오늘 새로 못 받은 곳은 어제 것을 그대로 둔다)
   let old = {}; try { const o = JSON.parse(await readFile("dates.json", "utf8")); if (o && o.routes) old = o.routes; } catch {}
