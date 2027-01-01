@@ -26,7 +26,7 @@ import android.webkit.WebViewClient;
  * 웹에 없는 일(앱을 안 열어도 오는 특가 알림, 공유 창, 위쪽 줄 색)만 여기서 맡는다.
  */
 public class MainActivity extends Activity {
-    static final String EXTRA_ROUTE = "route";
+    static final String EXTRA_ROUTE = "route", EXTRA_AT = "at";
     private static final String PERM = "android.permission.POST_NOTIFICATIONS";
     /** 이만큼 쉬었다 돌아오면 화면을 통째로 새로 받는다(가격은 웹이 30분마다 스스로 새로 받음). */
     private static final long STALE_MS = 6L * 3600L * 1000L;
@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private boolean offline, failed;
     private long pausedAt;
     private String route;
+    private long routeAt;      // 마지막으로 처리한 알림. 화면이 다시 만들어져도 같은 알림을 두 번 열지 않는다
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -54,14 +55,17 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "ChApp");
-        if (saved == null) takeRoute(getIntent());
+        if (saved != null) routeAt = saved.getLong(EXTRA_AT);
+        takeRoute(getIntent());
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(home);
         try { DealCheck.ensure(this); } catch (Exception ignored) { }   // 알림 준비가 실패해도 화면은 열려야 한다
     }
 
     private void takeRoute(Intent i) {
         String r = i == null ? null : i.getStringExtra(EXTRA_ROUTE);
-        synchronized (this) { if (r != null && r.matches("[a-z0-9_-]{1,40}")) route = r; }
+        long at = i == null ? 0 : i.getLongExtra(EXTRA_AT, 0);
+        if (r == null || at <= routeAt || !r.matches("[A-Za-z0-9_-]{1,40}")) return;
+        synchronized (this) { route = r; routeAt = at; }
     }
 
     @Override
@@ -241,6 +245,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putLong(EXTRA_AT, routeAt);
         if (web != null && !offline) web.saveState(out);
     }
 

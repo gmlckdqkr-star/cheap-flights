@@ -210,7 +210,7 @@ public class DealCheck extends JobService {
         ch.setDescription("새 항공권 특가가 뜨면 알려 드려요");
         nm.createNotificationChannel(ch);
         Intent open = new Intent(c, MainActivity.class);
-        if (route != null) open.putExtra(MainActivity.EXTRA_ROUTE, route);
+        if (route != null) open.putExtra(MainActivity.EXTRA_ROUTE, route).putExtra(MainActivity.EXTRA_AT, System.currentTimeMillis());
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         nm.notify(id, new Notification.Builder(c, CHANNEL)
