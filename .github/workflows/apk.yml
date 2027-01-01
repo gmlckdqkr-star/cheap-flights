@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode: { description: "test(사본으로 모든 기능) 또는 live(진짜 주소)", default: "test" }
+      apis: { description: "안드로이드 판", default: "[34,36]" }
   push:
     branches: [main, claude/galaxy-app]
     paths: ['android/**', '.github/workflows/apk.yml']
@@ -53,7 +54,7 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { api: [34, 36], mode: "${{ fromJSON((inputs.mode || (github.ref == 'refs/heads/main' && 'live' || 'test')) == 'live' && '[\"live\"]' || '[\"test\",\"wait\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[34,36]') }}", mode: "${{ fromJSON((inputs.mode || (github.ref == 'refs/heads/main' && 'live' || 'test')) == 'live' && '[\"live\"]' || '[\"test\",\"wait\"]') }}" } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
