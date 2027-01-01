@@ -1,0 +1,80 @@
+name: 갤럭시 설치 파일
+# 앱 틀(android/)이 바뀔 때만 만든다. 화면과 가격은 웹에서 불러오므로 그쪽이 바뀌어도 다시 만들 필요가 없다.
+# 여기서는 서명하지 않은 파일(unsigned)까지만 만들고 시험한다. 진짜 서명 키는 저장소에 두지 않는다.
+# 시험에 쓰는 파일은 그때 한 번만 쓰고 버리는 키로 서명한다.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "test(사본으로 모든 기능) 또는 live(진짜 주소)", default: "test" }
+  push:
+    branches: [main, claude/galaxy-app]
+    paths: ['android/**', '.github/workflows/apk.yml']
+permissions: { contents: read }
+concurrency: { group: "apk-${{ github.sha }}", cancel-in-progress: true }
+env: { VERSION_CODE: "1" }   # 설치 파일을 새로 나눠 줄 때마다 1씩 올린다
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: 만들기
+        run: |
+          set -euo pipefail
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          mkdir out; K="$RUNNER_TEMP/k"; mkdir -p "$K"
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$K/k.pem" -out "$K/c.pem" -days 30 -subj "/CN=test only" 2>/dev/null
+          openssl pkcs8 -topk8 -nocrypt -inform PEM -outform DER -in "$K/k.pem" -out "$K/k.pk8"
+          sign() { "$BT/apksigner" sign --key "$K/k.pk8" --cert "$K/c.pem" --out "$1" android/build/aligned.apk; }
+          TEST=1 bash android/build.sh; sign out/test1.apk
+          TEST=1 VERSION_CODE=$((VERSION_CODE+1)) bash android/build.sh; sign out/test2.apk
+          INSPECT=1 bash android/build.sh; sign out/live.apk
+          bash android/build.sh; cp android/build/aligned.apk out/unsigned.apk
+          cp "$BT/lib/apksigner.jar" out/
+          "$BT/aapt2" dump badging out/unsigned.apk | grep -E "^package|^sdkV|^minSdk|^targetSdk|^application-label:|^uses-perm|^launchable"
+          rm -rf "$K"; ls -l out; sha256sum out/unsigned.apk out/apksigner.jar
+          for f in unsigned.apk apksigner.jar; do echo "FILE $f BEGIN"; base64 -w 30000 "out/$f" | sed 's/^/B64 /'; echo "FILE $f END"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: out, retention-days: 14 }
+  web:   # 웹으로 여는 사람에게는 그대로인지. 예전 판도 같은 시험으로 돌려 견준다
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          git fetch -q --depth 1 origin backup/before-3.30
+          mkdir old; git archive FETCH_HEAD | tar -x -C old
+          R=0; node android/test/web.mjs "$PWD/old" old || R=1; node android/test/web.mjs "$PWD" new || R=1; exit $R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: web, path: web_out, retention-days: 14 }
+  phone:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { api: [34, 36], mode: "${{ fromJSON((inputs.mode || (github.ref == 'refs/heads/main' && 'live' || 'test')) == 'live' && '[\"live\"]' || '[\"test\",\"wait\"]') }}" } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: 가상 폰 준비
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - run: python3 -c "import PIL" || pip install -q --break-system-packages pillow
+      - name: 깔고 눌러 보기
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash android/test/run.sh ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "phone-${{ matrix.api }}-${{ matrix.mode }}", path: emu_out, retention-days: 14 }
