@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 웹 아이콘(icon-512.png)과 같은 그림. 가운데 2/3가 보이는 자리라 그만큼 안쪽에 둔다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="768" android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path android:fillColor="#FF6138" android:pathData="M292,153.5a66.5,66.5 0 1,0 133,0a66.5,66.5 0 1,0 -133,0z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M77,205L103,205L141,270L245,256L194,153L236,153L296,248L389,235L420,256L389,276L296,283L205,410L163,410L234,288L102,297L102,281z"/>
+    </group>
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 폰이 어두운 화면이면 앱 화면(웹)도 어두운 색으로 나온다 -->
+<resources>
+    <color name="bar">#223e80</color>
+    <color name="page">#14171e</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/bar</item>
+        <item name="android:navigationBarColor">@color/page</item>
+    </style>
+</resources>

@@ -275,6 +275,7 @@ let settings={pct:25,stops:"all",dateFrom:"",dateTo:"",sort:"deal",fav:[],people
 let pricesAt="",pricesFull="";
 function stamp(t){const d=new Date(t);if(isNaN(d))return"";const h=d.getHours();return(d.getMonth()+1)+"월 "+d.getDate()+"일 "+(h<12?"오전 ":"오후 ")+(h%12||12)+"시"}
 const AUTO=/\.github\.io$/.test(location.hostname);
+const APK=window.ChApp||null; // 갤럭시 설치 파일로 연 앱(android/). 웹으로 열면 없음
 let origin="seoul",cabin="econ",region="전체",query="";
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -424,7 +425,7 @@ function list0(){
   const tr=has?trend(b):null;const meta=has?[esc(fmtDates(b)),j.d?j.d.nights+"박":"",b.stops?esc(stopShort(b.stops)):"",tr?`<span class="tr${tr.diff<0?" dn":""}">${tr.diff<0?"▼":"▲"} ${esc(won(Math.abs(tr.diff),b.currency))}</span>`:""].filter(Boolean).join(" · "):"";
   const tags=j.odd?`<span class="tag pk">${oddTxt(g.id,j)} 일정</span>`:"";
   return`<button class="card${has||ground(g)?"":" muted"}${j.deal?" deal":""}" data-id="${esc(g.id)}"><div class="cr"><div class="cl"><span class="cn">${settings.fav.includes(g.id)?'<span class="fav" aria-label="찜한 곳">♥</span> ':""}${esc(g.name)}</span><span class="cc">${ground(g)?esc(g.code):esc(g.code)+(flyMin(g)!=null?" · ✈ 약 "+esc(hm(flyMin(g))):"")}</span></div><div class="cp">${right}</div></div>${has?`<div class="cm">${tags}${meta}</div>`:""}</button>`}).join(""):`<p class="empty">${region==="찜한 곳"?"아직 찜한 곳이 없어요. 여행지를 열고 ♡ 찜하기를 눌러 보세요.":(region==="특가만"?"지금은 특가가 없어요. 새 특가가 뜨면 알려 드릴게요.":"맞는 여행지가 없어요."+(filtersOn()?" 위의 📅 버튼에서 조건을 넓혀 보세요.":""))}</p>`}
-function scopeTheme(){const d=settings.scope==="domestic";document.documentElement.dataset.scope=d?"domestic":"abroad";document.querySelectorAll("meta[name=theme-color]").forEach(m=>{m.content=/dark/.test(m.media)?(d?"#17514f":"#223e80"):(d?"#0d8a85":"#2a62d6")})}
+function scopeTheme(){const d=settings.scope==="domestic";document.documentElement.dataset.scope=d?"domestic":"abroad";document.querySelectorAll("meta[name=theme-color]").forEach(m=>{m.content=/dark/.test(m.media)?(d?"#17514f":"#223e80"):(d?"#0d8a85":"#2a62d6")});if(APK)APK.bar(d?"#0d8a85":"#2a62d6",d?"#17514f":"#223e80")}
 function all(){scopeTheme();tools();chips();if(!G.length)return;loadDates();head();list();condRes()}
 let lastFocus=null;
 function open(html){if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;try{history.pushState({sheet:1},"")}catch(e){}}$("#sheetBody").innerHTML=html;$("#sheet").classList.add("open");$(".panel").scrollTop=0;document.body.style.overflow="hidden";const m=document.querySelector("main");if(m)m.inert=true;const x=$("#sheet .x");x&&x.focus()}
@@ -464,6 +465,7 @@ function budget(id){const j=judge(id),n=settings.people,st=cheapStay(id);
  <p class="how" style="margin-top:8px">${ho!=null?`숙소는 ${esc(st.at)}에 본 값 가운데 가장 싼 곳을 2명에 방 1개로 잡았어요. 식비·교통비는 빠져 있어요.`:st?`숙소는 ${st.at?esc(st.at)+"에 본 ":""}지난 값(1박 ${esc(won(st.price,"KRW"))}부터)뿐이라 합계에 넣지 않았어요. 식비·교통비도 빠져 있어요.`:"식비·교통비는 빠져 있어요."}</p>${st&&st.old&&st.page?`<div class="btns"><a class="lnk ghost" href="${esc(st.page)}" target="_blank" rel="noopener">지금 숙소 값 보기 ↗</a></div>`:""}</div>`}
 async function share(id){const g=GI[id],j=judge(id),u=searchUrl(id,origin,cabin,j.d),app=location.origin+location.pathname;
  const text=ground(g)?`${g.name} · ${g.code}, ${g.flight} · CH 어디 갈까`:`${g.name} 왕복 ${j.won!=null?won(j.price,j.blk.currency):"값 없음"}${j.blk&&j.blk.dates?" ("+j.blk.dates+")":""} · CH 어디 갈까`;
+ if(APK){APK.share(g.name+(ground(g)?" 가는 법":" 항공권"),text+(u?"\n항공권: "+u:"")+"\n앱: "+app);return}
  try{if(navigator.share){await navigator.share({title:g.name+(ground(g)?" 가는 법":" 항공권"),text:text+(u?"\n항공권: "+u:""),url:app});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(text+(u?"\n항공권: "+u:"")+"\n앱: "+app);($("#shmsg")||{}).textContent="복사했어요. 카톡 등에 붙여 넣으면 돼요."}catch(e){($("#shmsg")||{}).textContent=text}}
 // 언제 가면 싸요: 달마다 가장 싼 값 막대와, 고른 달의 싼 날짜 목록
@@ -587,15 +589,26 @@ function setSheet(){
  <div class="sec set"><h3>특가 알림</h3><div class="lseg" role="group" aria-label="특가 알림">${[["","끄기"],["all","모든 특가"],["fav","찜한 곳만"]].map(([v,t])=>`<button data-al="${v}" aria-pressed="${settings.alert===v}">${t}</button>`).join("")}</div>
  <p class="how" style="margin-top:8px">새 특가가 뜨면 폰으로 알려 드려요. 값은 하루 세 번쯤 새로 받아요.</p><span id="amsg" role="status"></span></div>
  <div class="sec"><h3>최근 특가</h3>${deals.some(d=>!d.da||d.da>=iso(new Date()))?`<ul class="ol">${deals.filter(d=>!d.da||d.da>=iso(new Date())).slice(0,5).map(d=>`<li><b>${esc(GI[d.route]?.name||d.route)}</b> ${esc(won(d.price,d.currency))} · ${esc(d.dates||"")}</li>`).join("")}</ul>`:'<p class="how">아직 기록된 특가가 없어요.</p>'}</div>
- ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
-const APP_VER="3.29",APP_DATE="2027년 1월 1일";
+ ${inst}${shareSec}<div class="sec"><p class="how">버전 ${APP_VER} · ${APP_DATE}${APK?" · 설치 파일 "+esc(APK.version()):""} · 지도 © OpenStreetMap 기여자 · 장소 설명 한국어 위키백과</p></div>`)}
+const APP_VER="3.30",APP_DATE="2027년 1월 1일";
 // 특가 알림: 설정은 페이지와 서비스 워커가 함께 보는 저장소에 둔다
 const AKEY="./__alert-cfg";
 async function alertCfg(){try{const r=await(await caches.open("flight-alert")).match(AKEY);return r?await r.json():null}catch(e){return null}}
 async function saveAlert(v){await(await caches.open("flight-alert")).put(AKEY,new Response(JSON.stringify(v),{headers:{"Content-Type":"application/json"}}))}
+// 설치 파일 앱에서는 앱이 스스로 몇 시간마다 특가를 확인하므로 설정만 넘겨준다
+const apkCfg=x=>APK.setAlerts(JSON.stringify({on:!!settings.alert,pct:settings.pct,scope:settings.alert,fav:settings.fav,names:routeNames(),...x}));
+async function apkAlert(v,m,mark){const done=t=>{persist();mark();apkCfg(v?{seen:deals.filter(d=>d&&d.key).map(d=>d.key)}:{});m(t)};
+ if(!v){settings.alert="";done("알림을 껐어요.");return}
+ const ok=APK.notifyOn()||await new Promise(res=>{window.chNotify=res;APK.askNotify()});
+ if(!ok){m("폰에서 이 앱의 알림이 꺼져 있어요. 알림을 켜고 다시 눌러 주세요. ");const e=$("#amsg");if(e){const b=document.createElement("button");b.className="go ghost";b.textContent="폰 알림 설정 열기";b.onclick=()=>APK.notifySettings();e.append(b)}return}
+ settings.alert=v;done(v==="fav"?"찜한 곳 특가 알림을 켰어요.":"모든 특가 알림을 켰어요.");
+ APK.hello("특가 알림이 켜졌어요",v==="fav"?"찜한 곳에 새 특가가 뜨면 알려 드릴게요.":"새 특가가 뜨면 알려 드릴게요.")}
+// 알림을 눌러 들어왔으면 그 여행지를 연다
+window.chRoute=()=>{if(!APK||!G.length||!pLoaded)return;const id=APK.takeRoute();if(id&&GI[id])detail(id)};
 const routeNames=()=>Object.fromEntries(G.map(g=>[g.id,g.name]));
 async function alertSet(v){const m=t=>{const e=$("#amsg");if(e)e.textContent=t};
  const mark=()=>document.querySelectorAll("[data-al]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.al===settings.alert));
+ if(APK){apkAlert(v,m,mark);return}
  if(!v){settings.alert="";persist();mark();const c=await alertCfg();if(c){c.on=false;await saveAlert(c)}
   try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;r.periodicSync&&await r.periodicSync.unregister("deals")}catch(e){}m("알림을 껐어요.");return}
  if(!("Notification" in window)||!("serviceWorker" in navigator)||!window.caches){m("알림을 받으려면 먼저 홈 화면에 설치해 주세요. 설정 아래 설치하기를 눌러 보세요.");return}
@@ -608,7 +621,7 @@ async function alertSet(v){const m=t=>{const e=$("#amsg");if(e)e.textContent=t};
   await r.showNotification("특가 알림이 켜졌어요",{body:v==="fav"?"찜한 곳에 새 특가가 뜨면 알려 드릴게요.":"새 특가가 뜨면 알려 드릴게요.",icon:"icon-192.png",tag:"deals-on"})}catch(e){}
  m(v==="fav"?"찜한 곳 특가 알림을 켰어요.":"모든 특가 알림을 켰어요.")}
 let lastAC=0;
-async function alertCheck(force){if(!G.length||(!force&&Date.now()-lastAC<18e5))return;lastAC=Date.now();if(!settings.alert||!("serviceWorker" in navigator)||!window.caches)return;if(window.Notification&&Notification.permission!=="granted")return;
+async function alertCheck(force){if(!G.length||(!force&&Date.now()-lastAC<18e5))return;lastAC=Date.now();if(APK){if(settings.alert&&APK.notifyOn()){apkCfg();APK.checkNow()}return}if(!settings.alert||!("serviceWorker" in navigator)||!window.caches)return;if(window.Notification&&Notification.permission!=="granted")return;
  const c=await alertCfg();if(!c||!c.on)return;c.scope=settings.alert;c.pct=settings.pct;c.fav=settings.fav;c.names=routeNames();await saveAlert(c);
  try{const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;r.active&&r.active.postMessage("check-deals")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")alertCheck()});
@@ -888,7 +901,7 @@ function koreaMap(){const{cv,ctx,W,H}=canvasOf(1.2),P=pal(),dpr=Math.min(1.5,win
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(typeof showTopInstall==="function")showTopInstall()});
 window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=$("#topInstall");if(b)b.hidden=true});
-const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const standalone=()=>!!APK||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const showTopInstall=()=>{const b=$("#topInstall");if(b)b.hidden=standalone()||!(AUTO||deferredPrompt)};showTopInstall();
 try{if(history.state&&history.state.sheet)history.replaceState(null,"")}catch(e){}
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -900,6 +913,7 @@ function installSheet(){
  const and=`<div class="sec"><h3>안드로이드(갤럭시 등)</h3><ol class="steps"><li>이 화면을 <b>크롬</b>에서 열어 주세요.</li><li>오른쪽 위 <b>점 세 개</b> → <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러요.</li></ol></div>`;
  open(`<div class="sh"><div><h2 id="sheetTitle">앱처럼 설치하기</h2><p class="sub">홈 화면에 아이콘이 생기고, 누르면 바로 열려요. 로그인은 필요 없어요.</p></div><button class="x" data-close aria-label="닫기">×</button></div>${one}${deferredPrompt?"":isIOS()?ios:and+ios}`)}
 async function shareApp(){const u=new URL("install.html",location.href).href,t="CH 어디 갈까: 싼 항공권과 여행지 정보 앱이에요. 무료, 가입 없이 써요.";const m=x=>{const e=$("#samsg");if(e)e.textContent=x};
+ if(APK){APK.share("CH 어디 갈까",t+"\n"+u);return}
  try{if(navigator.share){await navigator.share({title:"CH 어디 갈까",text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(t+"\n"+u);m("주소를 복사했어요. 카톡 등에 붙여 넣으면 돼요.")}catch(e){m(u)}}
 async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();try{const r=await deferredPrompt.userChoice;($("#msg")||{}).textContent=r&&r.outcome==="accepted"?"설치했어요. 홈 화면을 확인해 보세요.":"설치를 취소했어요."}catch(e){}deferredPrompt=null}
@@ -937,12 +951,12 @@ document.addEventListener("change",e=>{const id=e.target.id;if(id==="sort"){sett
  else if(id==="pct"){settings.pct=+e.target.value;all();persist();($("#msg")||{}).textContent="바꿨어요."}
  else if(id==="df"||id==="dt"){const f=$("#df").value,to=$("#dt").value;if(f&&to&&to<f){($("#msg")||{}).textContent="오는 날은 가는 날 뒤로 골라 주세요.";return}settings.dateFrom=f;settings.dateTo=to;if(f||to){settings.mon=settings.len="";document.querySelectorAll("[data-mon],[data-len]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.mon??b.dataset.len)===""))}($("#msg")||{}).textContent="";if(f)$("#dt").min=f;all();persist();loadDates()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("open"))close()});
-fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.</p><p class="empty"><button class="go ghost" type="button" onclick="location.reload()">다시 불러오기</button></p>';$("#head").textContent="여행지 정보를 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인해 주세요";$("#pass").hidden=true;$(".top").classList.add("np")});
+fetch("guides.json").then(r=>r.json()).then(d=>{G=Array.isArray(d)?d:[];G.forEach(g=>GI[g.id]=g);all();chRoute()}).catch(()=>{$("#list").innerHTML='<p class="empty">여행지 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.</p><p class="empty"><button class="go ghost" type="button" onclick="location.reload()">다시 불러오기</button></p>';$("#head").textContent="여행지 정보를 못 불러왔어요";$("#lede").textContent="인터넷 연결을 확인해 주세요";$("#pass").hidden=true;$(".top").classList.add("np")});
 fetch("hotels.json").then(r=>r.json()).then(d=>{(Array.isArray(d)?d:[]).forEach(h=>{if(h&&h.id)H[h.id]=h})}).catch(()=>{});
 const timer=setTimeout(()=>{if(!Object.keys(routes).length)$("#pcity").textContent="가격을 아직 못 불러왔어요"},10000);
 try{const v=JSON.parse(localStorage.getItem("fa-settings")||"null");if(v&&typeof v==="object")settings={pct:+v.pct>=10&&+v.pct<=50?+v.pct:25,stops:["all","direct","stop"].includes(v.stops)?v.stops:"all",dateFrom:/^\d{4}-\d{2}-\d{2}$/.test(v.dateFrom||"")?v.dateFrom:"",dateTo:/^\d{4}-\d{2}-\d{2}$/.test(v.dateTo||"")?v.dateTo:"",sort:["deal","cheap","near"].includes(v.sort)?v.sort:"deal",fav:Array.isArray(v.fav)?v.fav.filter(x=>typeof x==="string").slice(0,100):[],people:[1,2,3,4,5,6].includes(+v.people)?+v.people:2,scope:v.scope==="domestic"?"domestic":"abroad",alert:["all","fav"].includes(v.alert)?v.alert:"",mon:/^\d{4}-\d{2}$/.test(v.mon||"")&&v.mon>=iso(new Date()).slice(0,7)?v.mon:"",len:["s","m","l"].includes(v.len)?v.len:""};origin="seoul";cabin=v.cabin==="biz"?"biz":"econ";try{scopeTheme()}catch(e){}const td=iso(new Date());if(settings.dateTo&&settings.dateTo<td){settings.dateFrom="";settings.dateTo=""}else if(settings.dateFrom&&settings.dateFrom<td)settings.dateFrom=""}catch(e){}
 let lastLoad=0;
-function takePrices(d){clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pLoaded=true;loadErr=false;pricesFull=String(d&&d.updatedAt||"");pricesAt=pricesFull.slice(0,10);all()}
+function takePrices(d){clearTimeout(timer);routes=d&&d.routes&&typeof d.routes==="object"?d.routes:{};pLoaded=true;loadErr=false;pricesFull=String(d&&d.updatedAt||"");pricesAt=pricesFull.slice(0,10);all();chRoute()}
 const getJ=f=>fetch(f,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
 function loadData(){lastLoad=Date.now();getJ("prices.json").then(d=>{takePrices(d);setTimeout(()=>alertCheck(true),1500)}).catch(()=>{if(pLoaded)return;clearTimeout(timer);loadErr=true;all()});
  getJ("deals.json").then(d=>{deals=Array.isArray(d)?d:[]}).catch(()=>{});if(dtState===2)getJ("dates.json").then(d=>{takeDates(d);all()}).catch(()=>{})}
