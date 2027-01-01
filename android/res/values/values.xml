@@ -2,9 +2,11 @@
 <resources>
     <string name="app_name">CH 어디 갈까</string>
     <color name="icon_bg">#2147D6</color>
+    <color name="accent">#2a62d6</color>
     <color name="bar">#2a62d6</color>
     <color name="page">#f3f6fb</color>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
         <item name="android:windowBackground">@color/page</item>
         <item name="android:statusBarColor">@color/bar</item>
         <item name="android:navigationBarColor">@color/page</item>

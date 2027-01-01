@@ -213,6 +213,8 @@ public class DealCheck extends JobService {
         if (route != null) open.putExtra(MainActivity.EXTRA_ROUTE, route).putExtra(MainActivity.EXTRA_AT, System.currentTimeMillis());
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // 알림이 둘이면 폰이 한 묶음으로 접어, 눌러도 그 여행지로 못 간다. 그래서 "켜졌어요" 알림은 특가가 오면 치운다
+        if (id == NOTE_DEALS) nm.cancel(NOTE_HELLO);
         nm.notify(id, new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setColor(c.getColor(R.color.icon_bg))
@@ -221,6 +223,7 @@ public class DealCheck extends JobService {
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
+                .setTimeoutAfter(id == NOTE_HELLO ? 10 * 60000L : 0)
                 .build());
     }
 }

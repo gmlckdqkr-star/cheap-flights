@@ -40,7 +40,7 @@ const click = async q => { const v = await js(`(e=>{if(!e)return false;e.click()
 const openDest = async id => { await js(`mioApp.open('${id}');1`); await sleep(1200); }, closeSheet = async () => { if (await sheetOpen()) await click("[data-close]"); };
 const setText = async () => { await closeSheet(); await click("#openSet"); return js("document.querySelector('#sheetBody').innerText"); };
 const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await sleep(1500); await attach(); return until(READY, 60); };
-const away = async () => { sh("input keyevent HOME"); await sleep(2000); sh(`am kill ${PKG}`); await sleep(1500); return pid() === ""; };
+const away = async () => { sh("input keyevent HOME"); await sleep(2000); for (let i = 0; i < 12 && pid(); i++) { sh(`am kill ${PKG}`); await sleep(2500); } return pid() === ""; };
 let since = 0;
 const notes = () => { const d = sh("dumpsys notification --noredact"); const out = []; for (const b of d.split("NotificationRecord(").slice(1)) if (b.includes(`pkg=${PKG}`) && +((b.match(/mUpdateTimeMs=(\d+)/) || [])[1] || 9e15) > since) { const t = b.match(/android\.title=String \(([^\n]*)\)/), x = b.match(/android\.bigText=String \(([\s\S]*?)\)(?=\n\s*(?:android\.|\}|[a-zA-Z]))/); if (t) out.push({ t: t[1], x: x ? x[1] : "" }); } return out; };
 const clearNotes = async () => { await sleep(1200); since = +sh("date +%s%3N").trim(); };   // 지금까지의 알림은 세지 않는다
@@ -78,7 +78,9 @@ async function test() {
   let n = notes(); ok("앱을 닫아 둔 채로 새 특가 알림이 옴", n.length === 1 && n[0].t === "새 특가가 떴어요" && /오사카 123,400원 \(3\/9~3\/12\)/.test(n[0].x), JSON.stringify(n));
   sh("cmd statusbar expand-notifications"); await sleep(2500); shot("07-note");
   ok("알림을 누르면 앱이 켜짐", (await tapText(/새 특가가 떴어요/)) && (await sleep(5000), focus().includes(PKG)), focus()); await attach();
-  ok("그 여행지가 바로 열림", await until("document.querySelector('#sheet').classList.contains('open')&&/오사카/.test(document.querySelector('#sheetTitle').textContent)", 30), await title()); await sleep(1500); shot("08-open");
+  ok("그 여행지가 바로 열림", await until("document.querySelector('#sheet').classList.contains('open')&&/오사카/.test(document.querySelector('#sheetTitle').textContent)", 30), await title()); await sleep(1500); shot("08-open"); await closeSheet();
+  await clearNotes(); sh("input keyevent HOME"); await sleep(1500); putDeals([mk("tokyo", 133300, -40, 20), ...dealsNow]); await runJob(); sh("cmd statusbar expand-notifications"); await sleep(2500);
+  ok("앱이 뒤에 켜져 있을 때 눌러도 그 여행지가 열림", (await tapText(/새 특가가 떴어요/)) && (await sleep(3000), await attach(), await until("document.querySelector('#sheet').classList.contains('open')&&/도쿄/.test(document.querySelector('#sheetTitle').textContent)", 20)), await title());
   let c = await conf(); ok("껐다 켜도 찜과 알림 설정이 남아 있음", c.fav?.includes("osaka") && c.alert === "all", JSON.stringify(c)); await closeSheet();
   sh("cmd uimode night yes"); await sleep(4000); await attach(); await until(READY); await sleep(1500); shot("09-dark"); ok("폰이 어두운 화면이면 앱도 어둡고, 지난 알림 창이 다시 열리지 않음", (await js("matchMedia('(prefers-color-scheme: dark)').matches")) && (await sheetOpen()) === false); sh("cmd uimode night no"); await sleep(3000);
   await clearNotes(); await away(); await runJob(); ok("같은 특가는 다시 알리지 않음", notes().length === 0, JSON.stringify(notes()));
@@ -97,6 +99,7 @@ async function test() {
   await away(); await clearNotes(); adb("reboot"); await sleep(15000); adb("wait-for-device"); for (let i = 0; i < 90 && sh("getprop sys.boot_completed").trim() !== "1"; i++) await sleep(2000); await sleep(25000); adb("reverse", "tcp:8080", "tcp:8080"); sh("input keyevent 82");
   ok("폰을 다시 켠 뒤에도 확인이 예약돼 있음(앱은 안 엶)", jobs() === 1, jobs());
   console.log("시각", await clock(13)); putDeals([mk("osaka", 100100, -40, 12), ...dealsNow]); await runJob(); n = notes(); ok("다시 켠 뒤 앱을 안 열어도 알림이 옴", n.some(x => /100,100원/.test(x.x)), JSON.stringify(n));
+  sh(`am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${PKG}`); await sleep(4000); shot("12-icon");
   await start(); await setText(); await click('[data-al=""]'); ok("끄면 확인 예약도 사라짐", jobs() === 0 && (await conf()).alert === "", jobs());
 }
 // 저절로 오는지: 앱을 닫고 화면을 끈 뒤 아무것도 시키지 않고 기다린다

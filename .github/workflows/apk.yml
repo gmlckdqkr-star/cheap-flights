@@ -10,7 +10,7 @@ on:
     branches: [main, claude/galaxy-app]
     paths: ['android/**', '.github/workflows/apk.yml']
 permissions: { contents: read }
-concurrency: { group: "apk-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "apk-${{ github.sha }}", cancel-in-progress: true }
 env: { VERSION_CODE: "1" }   # 설치 파일을 새로 나눠 줄 때마다 1씩 올린다
 jobs:
   build:
@@ -45,7 +45,7 @@ jobs:
       - run: |
           git fetch -q --depth 1 origin backup/before-3.30
           mkdir old; git archive FETCH_HEAD | tar -x -C old
-          node android/test/web.mjs "$PWD/old" old; R=$?; node android/test/web.mjs "$PWD" new && exit $R
+          R=0; node android/test/web.mjs "$PWD/old" old || R=1; node android/test/web.mjs "$PWD" new || R=1; exit $R
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: web, path: web_out, retention-days: 14 }
